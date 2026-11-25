@@ -1,3 +1,8 @@
+> **LocalFlow for Windows & Linux** — this branch is LocalFlow's desktop build for Windows and Linux,
+> based on [OpenWhispr](https://github.com/OpenWhispr/openwhispr) by the OpenWhispr Team (MIT License).
+> The original copyright and license are kept in [`LICENSE`](LICENSE); third-party credits are in [`NOTICE.md`](NOTICE.md).
+> LocalFlow is not affiliated with or endorsed by OpenWhispr. The text below is upstream's README until it is rewritten for LocalFlow.
+
 <p align="center">
   <img src="src/assets/logo.svg" alt="OpenWhispr" width="120" />
 </p>

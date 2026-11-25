@@ -147,6 +147,10 @@ test("ElevenLabs onboarding preserves a Cloud recording model inherited from dic
       cloudTranscriptionProvider: "openwhispr",
       cloudTranscriptionModel: "gpt-4o-transcribe",
       meetingFollowsTranscription: "false",
+      // Upstream's hosted defaults; LocalFlow builds start these scopes local.
+      meetingTranscriptionMode: "openwhispr",
+      cloudTranscriptionMode: "openwhispr",
+      meetingCloudTranscriptionMode: "openwhispr",
     },
   });
   const managedProviders = [
@@ -166,7 +170,8 @@ test("ElevenLabs onboarding preserves a Cloud recording model inherited from dic
 });
 
 test("the surcharge notice follows the ElevenLabs dictation choice before Proceed", async (t) => {
-  const step = await mountByokStep(t, {});
+  // Upstream's hosted meeting default; LocalFlow builds start meetings local.
+  const step = await mountByokStep(t, { settings: { meetingTranscriptionMode: "openwhispr" } });
   const notice = "transcription.elevenlabs.keytermsNote";
   assert.equal(step.showsText(notice), false);
   await step.chooseProvider("elevenlabs");

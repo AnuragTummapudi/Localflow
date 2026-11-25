@@ -1,0 +1,83 @@
+# Builds unsigned Windows and Linux packages of LocalFlow and keeps them as workflow artifacts.
+# Nothing is published: download the packages from the run's Artifacts section.
+name: Build Windows & Linux
+
+on:
+  push:
+    branches: [windows-linux]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Native test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libatspi2.0-dev libglib2.0-dev libx11-dev libxtst-dev libxext-dev xvfb
+          npm rebuild better-sqlite3
+      - run: npm run typecheck
+      - run: npm test
+
+  build-linux:
+    needs: test
+    runs-on: ubuntu-22.04
+    env:
+      # Upstream's release-only glibc/CPU baseline check needs QEMU; skipped for these builds.
+      OPENWHISPR_VERIFY_SQLITE_BASELINE: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm install @rollup/rollup-linux-x64-gnu lightningcss-linux-x64-gnu @tailwindcss/oxide-linux-x64-gnu --no-save
+      - name: Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm libx11-dev libxtst-dev libatspi2.0-dev libglib2.0-dev libpipewire-0.3-dev pkg-config libgtk-3-0 libnss3 libasound2
+      - name: Build
+        run: npm run build:linux -- --publish never
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: localflow-linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.rpm
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: ilammy/msvc-dev-cmd@v1
+      - run: npm ci
+      - run: npm install @rollup/rollup-win32-x64-msvc lightningcss-win32-x64-msvc @tailwindcss/oxide-win32-x64-msvc --no-save
+      - name: Build (unsigned)
+        run: npm run build:win -- -c electron-builder.unsigned-win.json --publish never
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: localflow-windows
+          path: dist/*.exe
+          if-no-files-found: error

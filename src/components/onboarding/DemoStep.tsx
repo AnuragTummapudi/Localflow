@@ -16,7 +16,7 @@ import type {
   OnboardingDemoKind,
   OnboardingDemoStatus,
 } from "../../types/electron";
-import founderAvatar from "../../assets/onboarding-founder.webp";
+import senderAvatar from "../../assets/logo.svg";
 import gmailMark from "../../assets/icons/gmail.svg";
 
 /**
@@ -76,16 +76,16 @@ function ConfettiLayer() {
 function FounderAvatar() {
   return (
     <img
-      src={founderAvatar}
-      // Decorative: the demo conversation never names the sender, so a
-      // descriptive alt would announce a person the transcript doesn't mention.
+      src={senderAvatar}
+      // Decorative: the demo conversation never names the sender, so the app's own
+      // mark stands in for an avatar and the alt stays empty.
       alt=""
       aria-hidden="true"
       width={40}
       height={40}
       decoding="async"
       draggable={false}
-      className="size-9 shrink-0 rounded-full object-cover"
+      className="size-9 shrink-0 rounded-xl object-cover"
     />
   );
 }

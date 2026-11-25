@@ -12,6 +12,7 @@ import { DitheredHero } from "./DitheredHero";
 // under the packaged app's file:// origin. See .onboarding-canvas.
 import onboardingBackgroundLight from "@/assets/onboarding-bg-light.svg";
 import onboardingBackgroundDark from "@/assets/onboarding-bg-dark.svg";
+import { ACCOUNT_SERVICE_ENABLED } from "@/config/constants";
 
 interface OnboardingShellProps {
   compact?: boolean;
@@ -349,7 +350,8 @@ export default function OnboardingShell({
 export function CompactOnboardingFrame({
   children,
   showBrandMark = true,
-  showLegalNotice = true,
+  // The notice links to an account service's terms; LocalFlow has none by default.
+  showLegalNotice = ACCOUNT_SERVICE_ENABLED,
   embedded = false,
 }: CompactOnboardingFrameProps) {
   const { t } = useTranslation();
@@ -415,10 +417,14 @@ export function BrandMark({ className = "" }: { className?: string }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <circle cx="512" cy="512" r="314" stroke="currentColor" strokeWidth="74" />
-      <path d="M512 383V641" stroke="currentColor" strokeWidth="74" strokeLinecap="round" />
-      <path d="M627 457V568" stroke="currentColor" strokeWidth="74" strokeLinecap="round" />
-      <path d="M397 457V568" stroke="currentColor" strokeWidth="74" strokeLinecap="round" />
+      {/* LocalFlow's wave mark, the same line as the app icon. */}
+      <polyline
+        points="96,520 240,632 392,392 512,656 632,392 784,600 928,520"
+        stroke="currentColor"
+        strokeWidth="64"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

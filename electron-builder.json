@@ -7,9 +7,7 @@
   "productName": "LocalFlow",
   "protocols": {
     "name": "LocalFlow Protocol",
-    "schemes": [
-      "localflow"
-    ]
+    "schemes": ["localflow"]
   },
   "directories": {
     "output": "dist"
@@ -98,10 +96,7 @@
     {
       "from": "src/assets",
       "to": "src/assets",
-      "filter": [
-        "**/*",
-        "!fonts/yowza/**"
-      ]
+      "filter": ["**/*", "!fonts/yowza/**"]
     },
     {
       "from": "resources/bin/",
@@ -152,10 +147,7 @@
   ],
   "mac": {
     "category": "public.app-category.productivity",
-    "target": [
-      "dmg",
-      "zip"
-    ],
+    "target": ["dmg", "zip"],
     "icon": "src/assets/icon.icns",
     "gatekeeperAssess": false,
     "hardenedRuntime": true,
@@ -179,9 +171,7 @@
     }
   },
   "win": {
-    "target": [
-      "nsis"
-    ],
+    "target": ["nsis"],
     "icon": "src/assets/icon.ico",
     "forceCodeSigning": false,
     "extraResources": [
@@ -192,12 +182,7 @@
     ]
   },
   "linux": {
-    "target": [
-      "AppImage",
-      "deb",
-      "rpm",
-      "tar.gz"
-    ],
+    "target": ["AppImage", "deb", "rpm", "tar.gz"],
     "icon": "src/assets/icon.png",
     "category": "Utility",
     "artifactName": "${productName}-${version}-${os}-${arch}.${ext}"
@@ -224,10 +209,7 @@
   "deb": {
     "afterInstall": "resources/linux/after-install.sh",
     "afterRemove": "resources/linux/after-remove.sh",
-    "depends": [
-      "ydotool",
-      "libpipewire-0.3-0"
-    ],
+    "depends": ["ydotool", "libpipewire-0.3-0"],
     "fpm": [
       "--deb-recommends",
       "ydotoold",

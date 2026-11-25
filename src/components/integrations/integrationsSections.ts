@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { Calendar, Key, Link2, Network, SkillStack, Terminal } from "../icons";
+import { ACCOUNT_SERVICE_ENABLED } from "../../config/constants";
 
 export type IntegrationsSection = "connectors" | "skills" | "calendars" | "api" | "mcp" | "cli";
 
@@ -10,8 +11,9 @@ export const INTEGRATIONS_SECTION_GROUPS: ReadonlyArray<{
   sections: readonly IntegrationsSection[];
 }> = [
   { id: "meetings", sections: ["calendars"] },
-  { id: "assistant", sections: ["connectors", "skills"] },
-  { id: "developer", sections: ["api", "mcp", "cli"] },
+  // Connectors, the hosted API and MCP need a paid account; without an account service they're hidden.
+  { id: "assistant", sections: ACCOUNT_SERVICE_ENABLED ? ["connectors", "skills"] : ["skills"] },
+  { id: "developer", sections: ACCOUNT_SERVICE_ENABLED ? ["api", "mcp", "cli"] : ["cli"] },
 ];
 
 export const INTEGRATIONS_SECTION_ICONS: Record<

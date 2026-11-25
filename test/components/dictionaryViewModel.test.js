@@ -178,7 +178,7 @@ test("buildPicker orders groups and counts applying words", () => {
     { hiddenIds: ["e4"] }
   );
   const picker = buildPicker({
-    personal: ["LocalFlow", "kubernetes"],
+    personal: ["OpenWhispr", "kubernetes"],
     movedPersonal: [],
     snapshot: snap,
     workspaceName: "Acme",
@@ -284,16 +284,16 @@ test("without a workspace the picker names the workspace list generically and ha
 });
 
 test("a moved word leaves Personal only while its shared copy exists", () => {
-  const personal = ["Qdrant", "LocalFlow"];
+  const personal = ["Qdrant", "OpenWhispr"];
   const withCopy = snapshot([entry("e1", "qdrant", null)]);
-  assert.deepEqual(visiblePersonalWords(personal, ["Qdrant"], withCopy), ["LocalFlow"]);
+  assert.deepEqual(visiblePersonalWords(personal, ["Qdrant"], withCopy), ["OpenWhispr"]);
   assert.deepEqual(visiblePersonalWords(personal, ["Qdrant"], snapshot([])), personal);
   assert.deepEqual(visiblePersonalWords(personal, ["Qdrant"], null), personal);
   // Not moved: a teammate's identical word never hides the user's own.
   assert.deepEqual(visiblePersonalWords(personal, [], withCopy), personal);
   // A hidden copy still counts: the server retires the fallback on hide.
   const hiddenCopy = snapshot([entry("e1", "Qdrant", null)], { hiddenIds: ["e1"] });
-  assert.deepEqual(visiblePersonalWords(personal, ["Qdrant"], hiddenCopy), ["LocalFlow"]);
+  assert.deepEqual(visiblePersonalWords(personal, ["Qdrant"], hiddenCopy), ["OpenWhispr"]);
 });
 
 test("the Personal list follows the moved-word rule", () => {
@@ -322,13 +322,13 @@ test("All words never lists a word twice", () => {
   const personalWins = rowsForList(
     "all",
     rowInput({
-      personal: ["LocalFlow"],
+      personal: ["OpenWhispr"],
       snapshot: snapshot([entry("e1", "openwhispr", null)]),
     })
   );
   assert.equal(personalWins.length, 1);
   assert.equal(personalWins[0].kind, "personal");
-  assert.equal(personalWins[0].word, "LocalFlow");
+  assert.equal(personalWins[0].word, "OpenWhispr");
   assert.equal(personalWins[0].badge, null);
 });
 
@@ -429,12 +429,12 @@ test("search is a case-insensitive substring match", () => {
   const rows = rowsForList(
     "all",
     rowInput({
-      personal: ["LocalFlow", "Supabase"],
+      personal: ["OpenWhispr", "Supabase"],
       snapshot: snapshot([entry("e1", "Whisperer", null)]),
       search: " WHISP ",
     })
   );
-  assert.deepEqual(words(rows), ["LocalFlow", "Whisperer"]);
+  assert.deepEqual(words(rows), ["OpenWhispr", "Whisperer"]);
 });
 
 test("sort: a-z and z-a ignore case, newest and oldest use createdAt with personal rows last", () => {
@@ -566,7 +566,7 @@ test("Already shared when the list has the word in another case", () => {
 test("paused or locked: All words and Personal show personal words only, moved words included", () => {
   const snap = snapshot([entry("e1", "Qdrant", null), entry("e2", "Kubernetes", ENGINEERING)]);
   const base = {
-    personal: ["LocalFlow", "Qdrant"],
+    personal: ["OpenWhispr", "Qdrant"],
     movedPersonal: ["Qdrant"],
     snapshot: snap,
     workspaceName: "Acme",
@@ -580,15 +580,15 @@ test("paused or locked: All words and Personal show personal words only, moved w
     assert.equal(count("allShared"), 2, access);
     assert.equal(count("workspace"), 1, access);
     const input = rowInput({ ...base, access });
-    assert.deepEqual(words(rowsForList("all", input)), ["LocalFlow", "Qdrant"], access);
-    assert.deepEqual(words(rowsForList("personal", input)), ["LocalFlow", "Qdrant"], access);
+    assert.deepEqual(words(rowsForList("all", input)), ["OpenWhispr", "Qdrant"], access);
+    assert.deepEqual(words(rowsForList("personal", input)), ["OpenWhispr", "Qdrant"], access);
     assert.deepEqual(words(rowsForList("allShared", input)), ["Kubernetes", "Qdrant"], access);
   }
 });
 
 test("available: a moved word with a live shared copy leaves Personal and All words show shared rows", () => {
   const base = {
-    personal: ["LocalFlow", "Qdrant"],
+    personal: ["OpenWhispr", "Qdrant"],
     movedPersonal: ["Qdrant"],
     snapshot: snapshot([entry("e1", "Qdrant", null), entry("e2", "Kubernetes", ENGINEERING)]),
     workspaceName: "Acme",
@@ -596,13 +596,13 @@ test("available: a moved word with a live shared copy leaves Personal and All wo
   const picker = buildPicker({ ...base, access: "available", t });
   assert.equal(picker.find((item) => item.key === "all").count, 3);
   assert.equal(picker.find((item) => item.key === "personal").count, 1);
-  assert.deepEqual(words(rowsForList("personal", rowInput(base))), ["LocalFlow"]);
+  assert.deepEqual(words(rowsForList("personal", rowInput(base))), ["OpenWhispr"]);
 });
 
 test("shownPersonalWords is what Personal lists and clear-all and export act on", () => {
   const snap = snapshot([entry("e1", "Qdrant", null)]);
-  const personal = ["LocalFlow", "Qdrant"];
-  assert.deepEqual(shownPersonalWords(personal, ["Qdrant"], snap, "available"), ["LocalFlow"]);
+  const personal = ["OpenWhispr", "Qdrant"];
+  assert.deepEqual(shownPersonalWords(personal, ["Qdrant"], snap, "available"), ["OpenWhispr"]);
   // A moved word applies at personal priority while shared words don't.
   for (const access of ["paused", "ssoRequired", "upgradeMember", "unavailable"]) {
     assert.deepEqual(shownPersonalWords(personal, ["Qdrant"], snap, access), personal, access);

@@ -6708,11 +6708,7 @@ registerProcessor("pcm-streaming-processor", PCMStreamingProcessor);
     ) {
       const target = resolveStreamingFallbackTarget(getSettings());
       if (target === "skip") {
-        logger.warn(
-          "Skipping batch fallback: LocalFlow Cloud session signed out",
-          {},
-          "streaming"
-        );
+        logger.warn("Skipping batch fallback: LocalFlow Cloud session signed out", {}, "streaming");
         failBatchFallback(cloudSignInRequiredError());
       } else {
         logger.info(

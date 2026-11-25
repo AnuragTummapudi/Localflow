@@ -54,9 +54,9 @@ test("web search is for anything that may have changed, and when in doubt the mo
   assert.match(prompt, /search rather than decline/);
   assert.match(
     prompt,
-    /OpenWhispr topics outside the offered help catalog, search official LocalFlow documentation/
+    /LocalFlow topics outside the offered help catalog, search official LocalFlow documentation/
   );
-  assert.doesNotMatch(prompt, /documentation for products other than OpenWhispr/);
+  assert.doesNotMatch(prompt, /documentation for products other than LocalFlow/);
 });
 
 test("web search stays on public information the context doesn't already answer", async () => {

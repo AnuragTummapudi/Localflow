@@ -105,11 +105,8 @@ test("does not remove agent name when only surrounding whitespace changes", asyn
 
 test("removes previous agent name when oldName contains surrounding whitespace", async () => {
   const { agentNameDictionaryChanges } = await load();
-  assert.deepEqual(
-    agentNameDictionaryChanges(["LocalFlow", "Alice"], "Jarvis", "  LocalFlow  "),
-    {
-      add: ["Jarvis"],
-      remove: ["LocalFlow"],
-    }
-  );
+  assert.deepEqual(agentNameDictionaryChanges(["LocalFlow", "Alice"], "Jarvis", "  LocalFlow  "), {
+    add: ["Jarvis"],
+    remove: ["LocalFlow"],
+  });
 });

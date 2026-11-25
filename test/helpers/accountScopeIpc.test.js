@@ -744,59 +744,65 @@ test("completed cookie sign-out discards a pending cookie-authorized updater pol
   assert.equal((await manager.getUpdateStatus()).updateMode, "user_choice");
 });
 
-test("an earlier consumer's bearer 401 permits guest updates while a held IT verdict stands", async (t) => {
-  restoreUpdaterState(t);
-  useTestApi(t);
-  let refusals = 0;
-  t.mock.method(electronStub.net, "fetch", async () => {
-    refusals++;
-    return { ok: false, status: 401, json: async () => ({}) };
-  });
-  // A 401 leaves the renderer's account scope in place, and another consumer
-  // can receive it before the updater's first lookup.
-  tokenState = { token: "expired-bearer", generation: 110 };
-  fakeThis.databaseManager = scopedDatabase("expired-account");
-  fakeThis.windowManager = { retireMeetingNotificationScope() {} };
-  require("../../src/helpers/accountScopeBinding").persist("expired-account", "expired-bearer");
-  fakeThis.updateManager = createUpdater();
-  fakeThis.updateManager.httpExecutor = { resumeRequests() {}, abortRequests() {} };
-  // The updater logs its checks to stdout, which the test runner also uses for
-  // its own messages from this file's process.
-  t.mock.method(console, "log", () => {});
-  let checks = 0;
-  t.mock.method(autoUpdater, "checkForUpdates", async () => {
-    checks++;
-    return null;
-  });
-  // Another consumer meets the 401 before the updater.
-  await fakeThis.refreshEffectivePolicy();
-  await fakeThis.updateManager.refreshPolicy();
-  let status = await fakeThis.updateManager.getUpdateStatus();
-  assert.equal(status.policyReady, true);
-  assert.equal(status.updateMode, "user_choice");
-  fakeThis.updateManager._autoCheckForUpdates("Periodic");
-  await new Promise(setImmediate);
-  assert.equal(checks, 1);
-  fakeThis.updateManager._autoCheckForUpdates("Periodic");
-  await new Promise(setImmediate);
-  assert.equal(checks, 2);
-  assert.equal((await fakeThis.updateManager.getUpdateStatus()).policyReady, true);
-  assert.equal(refusals, 1);
+test(
+  "an earlier consumer's bearer 401 permits guest updates while a held IT verdict stands",
+  {
+    skip: "LocalFlow ships with auto-update off until it has its own update feed (src/updater.js)",
+  },
+  async (t) => {
+    restoreUpdaterState(t);
+    useTestApi(t);
+    let refusals = 0;
+    t.mock.method(electronStub.net, "fetch", async () => {
+      refusals++;
+      return { ok: false, status: 401, json: async () => ({}) };
+    });
+    // A 401 leaves the renderer's account scope in place, and another consumer
+    // can receive it before the updater's first lookup.
+    tokenState = { token: "expired-bearer", generation: 110 };
+    fakeThis.databaseManager = scopedDatabase("expired-account");
+    fakeThis.windowManager = { retireMeetingNotificationScope() {} };
+    require("../../src/helpers/accountScopeBinding").persist("expired-account", "expired-bearer");
+    fakeThis.updateManager = createUpdater();
+    fakeThis.updateManager.httpExecutor = { resumeRequests() {}, abortRequests() {} };
+    // The updater logs its checks to stdout, which the test runner also uses for
+    // its own messages from this file's process.
+    t.mock.method(console, "log", () => {});
+    let checks = 0;
+    t.mock.method(autoUpdater, "checkForUpdates", async () => {
+      checks++;
+      return null;
+    });
+    // Another consumer meets the 401 before the updater.
+    await fakeThis.refreshEffectivePolicy();
+    await fakeThis.updateManager.refreshPolicy();
+    let status = await fakeThis.updateManager.getUpdateStatus();
+    assert.equal(status.policyReady, true);
+    assert.equal(status.updateMode, "user_choice");
+    fakeThis.updateManager._autoCheckForUpdates("Periodic");
+    await new Promise(setImmediate);
+    assert.equal(checks, 1);
+    fakeThis.updateManager._autoCheckForUpdates("Periodic");
+    await new Promise(setImmediate);
+    assert.equal(checks, 2);
+    assert.equal((await fakeThis.updateManager.getUpdateStatus()).policyReady, true);
+    assert.equal(refusals, 1);
 
-  cachePolicyForHeaders(
-    { Authorization: "Bearer expired-managed-bearer" },
-    managedPolicy("it_managed")
-  );
-  tokenState = { token: "expired-managed-bearer", generation: 111 };
-  fakeThis.updateManager.invalidatePolicy();
-  const refusalsBefore = refusals;
-  await fakeThis.updateManager.refreshPolicy();
-  await new Promise(setImmediate);
-  assert.equal(refusals, refusalsBefore + 1);
-  status = await fakeThis.updateManager.getUpdateStatus();
-  assert.equal(status.policyReady, true);
-  assert.equal(status.updateMode, "it_managed");
-});
+    cachePolicyForHeaders(
+      { Authorization: "Bearer expired-managed-bearer" },
+      managedPolicy("it_managed")
+    );
+    tokenState = { token: "expired-managed-bearer", generation: 111 };
+    fakeThis.updateManager.invalidatePolicy();
+    const refusalsBefore = refusals;
+    await fakeThis.updateManager.refreshPolicy();
+    await new Promise(setImmediate);
+    assert.equal(refusals, refusalsBefore + 1);
+    status = await fakeThis.updateManager.getUpdateStatus();
+    assert.equal(status.policyReady, true);
+    assert.equal(status.updateMode, "it_managed");
+  }
+);
 
 // Without evidence that anything manages the account, a failed lookup
 // restricts nothing (effectivePolicyManager.js), updates included.
@@ -936,64 +942,74 @@ for (const [index, { name, data, mode }] of [
   { name: "always-on", data: managedPolicy("always_on"), mode: "always_on" },
   { name: "unmanaged", data: null, mode: "user_choice" },
 ].entries()) {
-  test(`cookie expiry preserves ${name} policy in main and updater lookups`, async (t) => {
-    restoreUpdaterState(t);
-    useTestApi(t);
-    const { readWorkspacePolicyCache } = require("../../src/helpers/workspacePolicyCache");
-    tokenState = { token: null, generation: 140 + index };
-    fakeThis.databaseManager = scopedDatabase(null);
-    let cookieValue;
-    const cookieName = "__Secure-openwhispr.session_token";
-    fakeThis.windowManager = {
-      controlPanelWindow: {
-        isDestroyed: () => false,
-        webContents: {
-          session: { cookies: { get: async () => [{ name: cookieName, value: cookieValue }] } },
+  test(
+    `cookie expiry preserves ${name} policy in main and updater lookups`,
+    {
+      skip:
+        mode === "always_on" &&
+        "LocalFlow ships with auto-update off until it has its own update feed (src/updater.js)",
+    },
+    async (t) => {
+      restoreUpdaterState(t);
+      useTestApi(t);
+      const { readWorkspacePolicyCache } = require("../../src/helpers/workspacePolicyCache");
+      tokenState = { token: null, generation: 140 + index };
+      fakeThis.databaseManager = scopedDatabase(null);
+      let cookieValue;
+      const cookieName = "__Secure-openwhispr.session_token";
+      fakeThis.windowManager = {
+        controlPanelWindow: {
+          isDestroyed: () => false,
+          webContents: {
+            session: { cookies: { get: async () => [{ name: cookieName, value: cookieValue }] } },
+          },
         },
-      },
-      retireMeetingNotificationScope() {},
-    };
-    let requests = 0;
-    t.mock.method(electronStub.net, "fetch", async (_url, init) => {
-      requests++;
-      assert.equal(init.headers.Cookie, `${cookieName}=${cookieValue}`);
-      return { ok: false, status: 401, json: async () => ({}) };
-    });
-    fakeThis.updateManager = createUpdater();
-    fakeThis.updateManager.setAutoUpdatesEnabled(false);
-    for (const consumer of ["main", "updater"]) {
-      cookieValue = `expired-${name}-${consumer}`;
-      const identity =
-        data && cachePolicyForHeaders({ Cookie: `${cookieName}=${cookieValue}` }, data);
-      if (consumer === "main") {
-        const snapshot = await fakeThis.refreshEffectivePolicy();
-        assert.equal(snapshot.success, mode !== null);
-        if (mode === null) assert.equal(snapshot.code, "POLICY_UNRESOLVABLE");
-        else assert.equal(snapshot.managed, data !== null);
-      } else {
-        await fakeThis.updateManager.refreshPolicy();
-        const status = await fakeThis.updateManager.getUpdateStatus();
-        assert.equal(status.policyReady, mode !== null);
-        assert.equal(status.updateMode, mode);
-        assert.equal(status.effectiveAutoUpdatesEnabled, mode === "always_on");
-        if (mode === null) {
+        retireMeetingNotificationScope() {},
+      };
+      let requests = 0;
+      t.mock.method(electronStub.net, "fetch", async (_url, init) => {
+        requests++;
+        assert.equal(init.headers.Cookie, `${cookieName}=${cookieValue}`);
+        return { ok: false, status: 401, json: async () => ({}) };
+      });
+      fakeThis.updateManager = createUpdater();
+      fakeThis.updateManager.setAutoUpdatesEnabled(false);
+      for (const consumer of ["main", "updater"]) {
+        cookieValue = `expired-${name}-${consumer}`;
+        const identity =
+          data && cachePolicyForHeaders({ Cookie: `${cookieName}=${cookieValue}` }, data);
+        if (consumer === "main") {
+          const snapshot = await fakeThis.refreshEffectivePolicy();
+          assert.equal(snapshot.success, mode !== null);
+          if (mode === null) assert.equal(snapshot.code, "POLICY_UNRESOLVABLE");
+          else assert.equal(snapshot.managed, data !== null);
+        } else {
+          await fakeThis.updateManager.refreshPolicy();
+          const status = await fakeThis.updateManager.getUpdateStatus();
+          assert.equal(status.policyReady, mode !== null);
+          assert.equal(status.updateMode, mode);
+          assert.equal(status.effectiveAutoUpdatesEnabled, mode === "always_on");
+          if (mode === null) {
+            assert.equal(
+              (await fakeThis.updateManager.checkForUpdates()).code,
+              "UPDATE_POLICY_UNAVAILABLE"
+            );
+          }
+          await new Promise(setImmediate);
+        }
+        if (data?.requiresManagedPolicy) {
           assert.equal(
-            (await fakeThis.updateManager.checkForUpdates()).code,
-            "UPDATE_POLICY_UNAVAILABLE"
+            readWorkspacePolicyCache(
+              path.join(userDataDirectory, "workspace-policy.json"),
+              identity
+            ).requiresManagedPolicy,
+            true
           );
         }
-        await new Promise(setImmediate);
       }
-      if (data?.requiresManagedPolicy) {
-        assert.equal(
-          readWorkspacePolicyCache(path.join(userDataDirectory, "workspace-policy.json"), identity)
-            .requiresManagedPolicy,
-          true
-        );
-      }
+      assert.equal(requests, 2);
     }
-    assert.equal(requests, 2);
-  });
+  );
 }
 
 test("a stray cookie leaves a signed-out member a guest without reaching the API", async (t) => {

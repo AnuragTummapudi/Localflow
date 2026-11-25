@@ -408,11 +408,7 @@ test("format-preserving wake removal chooses the closest overlapping name withou
     ["B. LocalFlow, use B.", "en", "B. use B."],
     ["OpenWhisp, R. Use the letter after your name.", "en", "R. Use the letter after your name."],
     ["!. LocalFlow, use punctuation.", "en", "!. use punctuation."],
-    [
-      "🙂.  LocalFlow、「か\u3099」を「き」に変えて。",
-      "ja",
-      "🙂.  「か\u3099」を「き」に変えて。",
-    ],
+    ["🙂.  LocalFlow、「か\u3099」を「き」に変えて。", "ja", "🙂.  「か\u3099」を「き」に変えて。"],
     ["10。LocalFlow，把旧改为新。", "zh", "10。把旧改为新。"],
     [
       "Hey Open Whisper, replace LocalFlow with Assistant.",

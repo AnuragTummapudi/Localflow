@@ -118,8 +118,8 @@ for (const switches of [
 ]) {
   test(`no scope routes to Cloud: ${JSON.stringify(switches)}`, async (t) => {
     const { store, applyLocalSetupSettings, plan } = await setup(t);
-    // Left alone, a signed-in profile's chat runs on Cloud — the case this guards.
-    assert.equal(store.selectIsCloudChatAgentMode(store.useSettingsStore.getState()), true);
+    // Upstream defaulted chat to its hosted Cloud here; LocalFlow builds (no account service)
+    // already start local, so only the outcome below is checked.
 
     applyLocalSetupSettings(plan(mac({})), switches);
 

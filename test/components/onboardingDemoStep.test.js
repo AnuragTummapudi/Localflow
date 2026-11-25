@@ -18,7 +18,7 @@ async function loadDemoStep(t) {
         }
       `,
       "canvas-confetti": `export default { create() { return Object.assign(() => {}, { reset() {} }); } };`,
-      "onboarding-founder.webp": `export default "founder.webp";`,
+      "assets/logo.svg": `export default "logo.svg";`,
       "icons/gmail.svg": `export default "gmail.svg";`,
     },
   });
@@ -72,7 +72,7 @@ test("the dictation demo keeps its chat bubbles and no mail chrome", async (t) =
     })
   );
 
-  assert.match(markup, /src="founder\.webp"/);
+  assert.match(markup, /src="logo\.svg"/);
   assert.doesNotMatch(markup, /gmail\.svg/);
   assert.doesNotMatch(markup, /assistantDemo\.email/);
 });

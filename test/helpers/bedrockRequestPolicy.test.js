@@ -317,10 +317,7 @@ test("Bedrock mappings include renderer localization metadata", () => {
     "bedrock",
     awsError({ name: "ServiceUnavailableException", status: 503 })
   );
-  assert.equal(
-    unavailable.messageKey,
-    "reasoning.enterprise.errors.bedrock.serviceUnavailable"
-  );
+  assert.equal(unavailable.messageKey, "reasoning.enterprise.errors.bedrock.serviceUnavailable");
 
   const denied = mapEnterpriseError(
     "bedrock",

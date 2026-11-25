@@ -23,9 +23,8 @@ const KEY = "__assistantOffRoutingSettings";
 
 test("the switched-off agent scope is neither Cloud nor reachable", async () => {
   const { selectIsCloudDictationAgentMode } = await import("../../src/stores/settingsStore.ts");
-  const { resolveDictationAgentInference } = await import(
-    "../../src/helpers/dictationAgentInference.js"
-  );
+  const { resolveDictationAgentInference } =
+    await import("../../src/helpers/dictationAgentInference.js");
   const isCloudAgent = selectIsCloudDictationAgentMode(ASSISTANT_OFF);
   assert.equal(isCloudAgent, false, "signed in, but the scope is local");
   const agent = resolveDictationAgentInference(ASSISTANT_OFF, { isCloudAgent });

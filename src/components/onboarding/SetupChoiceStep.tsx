@@ -157,11 +157,7 @@ export default function SetupChoiceStep({
     ].map((id) => ({ id })),
   });
   const cloudAllowed = availability.cloud && ACCOUNT_SERVICE_ENABLED;
-  const {
-    local: localAllowed,
-    byok: byokAllowed,
-    selfHosted: selfHostedAllowed,
-  } = availability;
+  const { local: localAllowed, byok: byokAllowed, selfHosted: selfHostedAllowed } = availability;
   const moreOptionsAllowed = byokAllowed || selfHostedAllowed;
 
   const chooseCloud = () => {

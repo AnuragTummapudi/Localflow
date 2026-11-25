@@ -81,9 +81,9 @@ test("Scribe dictation filters echoes only against hints accepted with the trans
   const phrase = "take one tablet by mouth daily";
   const shared = { space: [], workspace: [] };
   const dictation = await transcribe("elevenlabs", phrase, shared, {
-    customDictionary: ["OpenWhispr", phrase],
+    customDictionary: ["LocalFlow", phrase],
   });
-  assert.deepEqual(dictation.submittedKeyterms, [["OpenWhispr"]]);
+  assert.deepEqual(dictation.submittedKeyterms, [["LocalFlow"]]);
   assert.equal(dictation.result.rawText, phrase);
 
   const stripped = await transcribe("elevenlabs", `${SPEECH} Piha, Biscuit.`, shared, {
@@ -95,7 +95,7 @@ test("Scribe dictation filters echoes only against hints accepted with the trans
     "elevenlabs",
     "Los Angeles County.",
     { space: ["Los  Angeles County", "Qdrant", "Biscuit", "Zentrum", "Dublin"], workspace: [] },
-    { customDictionary: ["OpenWhispr"] }
+    { customDictionary: ["LocalFlow"] }
   );
   assert.equal(normalized.result.rawText, "Los Angeles County.");
 

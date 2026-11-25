@@ -174,8 +174,12 @@ export const CACHE_CONFIG = {
   PASTE_DELAY_MS: 50, // Delay before paste simulation to allow clipboard to settle
 } as const;
 
-// OpenWhispr Cloud API
+// Upstream OpenWhispr's hosted cloud API; empty in LocalFlow builds.
 export const OPENWHISPR_API_URL = (env.VITE_OPENWHISPR_API_URL as string) || "";
+
+// LocalFlow ships without an account service, so the hosted "cloud" mode (sign-in, plans) is hidden.
+// Building with VITE_AUTH_URL set (a self-hosted Better Auth server) brings it back.
+export const ACCOUNT_SERVICE_ENABLED = Boolean(env.VITE_AUTH_URL);
 
 // Retry Configuration
 export const RETRY_CONFIG = {

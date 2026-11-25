@@ -671,7 +671,7 @@ test("BYOK session.update is byte-for-byte today's payload when no VAD/language/
     apiKey: "sk-test",
     model: "gpt-4o-mini-transcribe",
     // keyterms stay ignored: the dictionary has no realtime channel yet.
-    keyterms: ["OpenWhispr"],
+    keyterms: ["LocalFlow"],
     sampleRate: 24000,
     createSocket: async () => socket,
   });

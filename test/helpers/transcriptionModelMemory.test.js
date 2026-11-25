@@ -157,7 +157,7 @@ test("per-provider transcription model memory", async (t) => {
     }
   });
 
-  await t.test("setCloudTranscriptionForAllScopes keeps the model for OpenWhispr Cloud", () => {
+  await t.test("setCloudTranscriptionForAllScopes keeps the model for LocalFlow Cloud", () => {
     state().setCloudTranscriptionProvider("openai");
     state().setCloudTranscriptionModel("gpt-4o-transcribe");
 

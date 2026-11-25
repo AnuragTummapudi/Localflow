@@ -837,7 +837,7 @@ test("Connect saves the GitHub login under the account that started it", async (
   assert.equal(saved.credential.refreshToken, "ghr-new");
 });
 
-test("an OpenWhispr account switch while the code waits (up to 15 minutes) saves the login nowhere", async () => {
+test("an LocalFlow account switch while the code waits (up to 15 minutes) saves the login nowhere", async () => {
   const { manager, credentials } = await setupConnect({
     poll: async (args, store) => {
       store.switchAccount("acct-2");

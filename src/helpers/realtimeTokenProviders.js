@@ -98,7 +98,7 @@ const REALTIME_TOKEN_PROVIDERS = {
     return duplicate(streams, token);
   },
 
-  // OpenWhispr Cloud has no ElevenLabs session to mint, so the saved key is the
+  // LocalFlow Cloud has no ElevenLabs session to mint, so the saved key is the
   // credential in either mode. The server-side socket sends it as a header.
   "elevenlabs-realtime": async ({ environmentManager }, options, streams) => {
     if (options.purpose !== "meeting") {
@@ -154,7 +154,7 @@ async function fetchRealtimeTokenForProvider(provider, deps, options, { streams 
   return acquire(deps, options, streams);
 }
 
-// Managed tokens are minted by the OpenWhispr API. The API answers a stale session
+// Managed tokens are minted by the LocalFlow API. The API answers a stale session
 // with a code-less 401 ("Invalid session"), so refusals are tagged with the codes
 // the renderer offers sign-in for: AUTH_REQUIRED (no credential) and AUTH_EXPIRED.
 function createServerTokenPoster({
@@ -167,7 +167,7 @@ function createServerTokenPoster({
   return async (path, body = {}) => {
     const apiUrl = getApiUrl();
     if (!apiUrl) {
-      const err = new Error("OpenWhispr API URL not configured");
+      const err = new Error("LocalFlow API URL not configured");
       err.code = "NO_API";
       throw err;
     }

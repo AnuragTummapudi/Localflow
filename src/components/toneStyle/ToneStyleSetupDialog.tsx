@@ -31,7 +31,7 @@ interface ToneStyleSetupDialogProps {
 // these titles force the design's medium weight, spacing and line height.
 const TITLE_TYPE = "whitespace-pre-line font-medium! leading-[31px]! tracking-normal!";
 
-// The intro art: OpenWhispr among the apps it writes into, fading out at the
+// The intro art: LocalFlow among the apps it writes into, fading out at the
 // edges. Notion is its own gray app tile with the mark in white, as designed.
 type IntroTile = { src: string; size: number; className: string; tileClassName?: string };
 const INTRO_TILES: (IntroTile | "logo" | null)[] = [

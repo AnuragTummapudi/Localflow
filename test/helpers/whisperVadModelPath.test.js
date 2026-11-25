@@ -67,7 +67,7 @@ describe("WhisperManager.getVadModelPath (#1208)", () => {
   });
 
   it("copies the model into the cache root when the install path is not ASCII", () => {
-    installBundledVad(path.join(tempRoot, "Users", "Rémi", "Programs", "OpenWhispr"));
+    installBundledVad(path.join(tempRoot, "Users", "Rémi", "Programs", "LocalFlow"));
 
     const vadPath = vadModelPathOn("win32");
 
@@ -76,7 +76,7 @@ describe("WhisperManager.getVadModelPath (#1208)", () => {
   });
 
   it("runs without VAD rather than pass the crashing path when the copy fails", () => {
-    installBundledVad(path.join(tempRoot, "Users", "Rémi", "Programs", "OpenWhispr"));
+    installBundledVad(path.join(tempRoot, "Users", "Rémi", "Programs", "LocalFlow"));
     fs.mkdirSync(cacheRoot, { recursive: true });
     fs.writeFileSync(path.join(cacheRoot, "whisper-vad"), "not a directory");
 
@@ -84,7 +84,7 @@ describe("WhisperManager.getVadModelPath (#1208)", () => {
   });
 
   it("keeps the bundled model when a path whose only problem is a space can't be copied", () => {
-    const bundled = installBundledVad(path.join(tempRoot, "Program Files", "OpenWhispr"));
+    const bundled = installBundledVad(path.join(tempRoot, "Program Files", "LocalFlow"));
     fs.mkdirSync(cacheRoot, { recursive: true });
     fs.writeFileSync(path.join(cacheRoot, "whisper-vad"), "not a directory");
 
@@ -92,7 +92,7 @@ describe("WhisperManager.getVadModelPath (#1208)", () => {
   });
 
   it("retries a failed copy on the next request", () => {
-    installBundledVad(path.join(tempRoot, "Users", "Rémi", "Programs", "OpenWhispr"));
+    installBundledVad(path.join(tempRoot, "Users", "Rémi", "Programs", "LocalFlow"));
     const blocker = path.join(cacheRoot, "whisper-vad");
     fs.mkdirSync(cacheRoot, { recursive: true });
     fs.writeFileSync(blocker, "not a directory");
@@ -104,7 +104,7 @@ describe("WhisperManager.getVadModelPath (#1208)", () => {
   });
 
   it("never leaves a partial copy under the final name", () => {
-    installBundledVad(path.join(tempRoot, "Users", "Rémi", "Programs", "OpenWhispr"));
+    installBundledVad(path.join(tempRoot, "Users", "Rémi", "Programs", "LocalFlow"));
     mock.method(fs, "renameSync", () => {
       throw new Error("EBUSY");
     });
@@ -114,7 +114,7 @@ describe("WhisperManager.getVadModelPath (#1208)", () => {
   });
 
   it("replaces a copy whose bytes differ from the bundled model", () => {
-    installBundledVad(path.join(tempRoot, "Program Files", "OpenWhispr"));
+    installBundledVad(path.join(tempRoot, "Program Files", "LocalFlow"));
     const copyPath = path.join(cacheRoot, "whisper-vad", VAD_FILE);
     fs.mkdirSync(path.dirname(copyPath), { recursive: true });
     fs.writeFileSync(copyPath, "planted-weight");
@@ -124,7 +124,7 @@ describe("WhisperManager.getVadModelPath (#1208)", () => {
   });
 
   it("reuses an identical copy without writing it again", () => {
-    installBundledVad(path.join(tempRoot, "Users", "Rémi", "Programs", "OpenWhispr"));
+    installBundledVad(path.join(tempRoot, "Users", "Rémi", "Programs", "LocalFlow"));
     const copyPath = path.join(cacheRoot, "whisper-vad", VAD_FILE);
     fs.mkdirSync(path.dirname(copyPath), { recursive: true });
     fs.writeFileSync(copyPath, "silero-weights");
@@ -138,14 +138,14 @@ describe("WhisperManager.getVadModelPath (#1208)", () => {
   });
 
   it("keeps the bundled model for an ASCII install path", () => {
-    const bundled = installBundledVad(path.join(tempRoot, "Programs", "OpenWhispr"));
+    const bundled = installBundledVad(path.join(tempRoot, "Programs", "LocalFlow"));
 
     assert.equal(vadModelPathOn("win32"), bundled);
     assert.equal(fs.existsSync(path.join(cacheRoot, "whisper-vad")), false);
   });
 
   it("keeps the bundled model outside Windows", () => {
-    const bundled = installBundledVad(path.join(tempRoot, "Users", "Rémi", "OpenWhispr"));
+    const bundled = installBundledVad(path.join(tempRoot, "Users", "Rémi", "LocalFlow"));
 
     assert.equal(vadModelPathOn("darwin"), bundled);
   });

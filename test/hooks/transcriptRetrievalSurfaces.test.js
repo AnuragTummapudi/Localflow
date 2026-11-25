@@ -380,7 +380,7 @@ test("the note chat sends a transcript whole when it fits the model, else a prev
     chatAgentModel: model,
   });
   const whole = { whole: true, preview: false, rule: false };
-  assert.deepEqual(await ask({ chatAgentMode: "openwhispr" }), whole, "OpenWhispr Cloud");
+  assert.deepEqual(await ask({ chatAgentMode: "openwhispr" }), whole, "LocalFlow Cloud");
   assert.deepEqual(
     await ask({
       chatAgentMode: "providers",

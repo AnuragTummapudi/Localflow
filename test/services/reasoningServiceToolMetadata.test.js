@@ -5,7 +5,7 @@ const { createRendererServer, installBrowserGlobals } = require("../lib/renderer
 
 // Mirrors the BYOK/local "tool-result" branch of ReasoningService.processTextStreamingAI:
 // a successful tool's object/array output must be forwarded as `metadata` on the
-// yielded `tool_result` chunk (the way the OpenWhispr Cloud path already does), so
+// yielded `tool_result` chunk (the way the LocalFlow Cloud path already does), so
 // tool-result cards (e.g. note cards) render for BYOK and local models too.
 
 function createOpenAiChunk(delta, finishReason = null) {

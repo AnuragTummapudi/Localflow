@@ -44,11 +44,11 @@ try {
 
 const VALID_CHANNELS = new Set(["development", "staging", "production"]);
 const DEFAULT_OAUTH_PROTOCOL_BY_CHANNEL = {
-  development: "openwhispr-dev",
-  staging: "openwhispr-staging",
-  production: "openwhispr",
+  development: "localflow-dev",
+  staging: "localflow-staging",
+  production: "localflow",
 };
-const BASE_WINDOWS_APP_ID = "com.gizmolabs.openwhispr";
+const BASE_WINDOWS_APP_ID = "dev.localflow.desktop";
 const DEFAULT_AUTH_BRIDGE_PORT = 5199;
 
 function isElectronBinaryExec() {
@@ -87,7 +87,7 @@ function configureChannelUserDataPath() {
     return;
   }
 
-  const isolatedPath = path.join(app.getPath("appData"), `OpenWhispr-${APP_CHANNEL}`);
+  const isolatedPath = path.join(app.getPath("appData"), `LocalFlow-${APP_CHANNEL}`);
   app.setPath("userData", isolatedPath);
 }
 
@@ -131,7 +131,7 @@ if (process.platform === "linux" && process.env.XDG_SESSION_TYPE === "wayland") 
 // Set desktop filename so Wayland compositors can match windows to the .desktop entry.
 // This allows XDG portals (e.g. PipeWire) to persist permissions across sessions.
 if (process.platform === "linux") {
-  app.setDesktopName("open-whispr.desktop");
+  app.setDesktopName("localflow.desktop");
 }
 
 // Group all windows under single taskbar entry on Windows
@@ -261,7 +261,7 @@ const gotSingleInstanceLock = app.requestSingleInstanceLock();
 
 if (!gotSingleInstanceLock) {
   console.warn(
-    "[Startup] Could not acquire the single-instance lock; another OpenWhispr instance may already be running. Exiting."
+    "[Startup] Could not acquire the single-instance lock; another LocalFlow instance may already be running. Exiting."
   );
   app.exit(0);
 }
@@ -269,8 +269,8 @@ if (!gotSingleInstanceLock) {
 const isLiveWindow = (window) => window && !window.isDestroyed();
 
 // Ensure macOS menus use the proper casing for the app name
-if (process.platform === "darwin" && app.getName() !== "OpenWhispr") {
-  app.setName("OpenWhispr");
+if (process.platform === "darwin" && app.getName() !== "LocalFlow") {
+  app.setName("LocalFlow");
 }
 
 // Add global error handling for uncaught exceptions
@@ -1049,7 +1049,7 @@ function resolveAuthUrl() {
     process.env.AUTH_URL ||
     process.env.VITE_AUTH_URL ||
     runtimeEnv.VITE_AUTH_URL ||
-    "https://auth.openwhispr.com"
+    ""
   );
 }
 
@@ -1235,7 +1235,7 @@ function startAuthBridgeServer() {
 
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     res.end(
-      "<html><body><h3>OpenWhispr sign-in complete.</h3><p>You can close this tab.</p></body></html>"
+      "<html><body><h3>LocalFlow sign-in complete.</h3><p>You can close this tab.</p></body></html>"
     );
   });
 

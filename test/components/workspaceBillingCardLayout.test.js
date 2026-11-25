@@ -302,7 +302,7 @@ test("Manage billing opens this workspace's portal", async (t) => {
   assert.deepEqual(state.portalCalls, [["a", 7]]);
 });
 
-test("provisioned owner: invoiced by OpenWhispr, no Stripe buttons", async (t) => {
+test("provisioned owner: invoiced by LocalFlow, no Stripe buttons", async (t) => {
   const { render, buttons, has } = await setup(t);
   await render(workspace({ stripe_subscription_id: null, has_subscription: true }));
   assert.equal(has(`${W}.planLine.invoicedByOpenWhispr`), true);

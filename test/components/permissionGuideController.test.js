@@ -136,7 +136,7 @@ test("resuming saved intent after the grant landed applies consent without a nat
 });
 
 test("resuming saved intent that was never granted clears it instead of opening a helper", async () => {
-  // Quitting mid-guide and relaunching later must not float a "drag OpenWhispr
+  // Quitting mid-guide and relaunching later must not float a "drag LocalFlow
   // into Accessibility" card over a desktop with no System Settings window.
   const setup = await fixture();
   await setup.controller.start(undefined, "accessibility");

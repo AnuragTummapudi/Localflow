@@ -167,7 +167,7 @@ function createGmailAuth({
     }
   }
 
-  // Another OpenWhispr account on this device signed in to Gmail as the same
+  // Another LocalFlow account on this device signed in to Gmail as the same
   // Google user through the same Cloud project holds the same grant, so a
   // revoke would sign it out too. The login being revoked may still be
   // stored (Disconnect clears it afterwards); its token tells it apart. An

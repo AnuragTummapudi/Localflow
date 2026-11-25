@@ -469,7 +469,7 @@ test("a word or snippet re-added while signed out stays hidden behind the accoun
   const db = setup(t);
   if (!db) return;
   const cloudA = createAccountCloud();
-  cloudA.seedDictionaryEntry({ word: "OpenWhispr", client_dict_id: "a-dict" });
+  cloudA.seedDictionaryEntry({ word: "LocalFlow", client_dict_id: "a-dict" });
   cloudA.seedSnippet({ trigger: "addr", replacement: "A's address", client_snippet_id: "a-snip" });
 
   markDeviceShared(db);
@@ -480,11 +480,11 @@ test("a word or snippet re-added while signed out stays hidden behind the accoun
   // name and the user types the same trigger again.
   db.setActiveAccountId(null);
   assert.deepEqual(db.getDictionary(), []);
-  db.applyDictionaryChanges({ add: ["OpenWhispr"] });
+  db.applyDictionaryChanges({ add: ["LocalFlow"] });
   db.setSnippets([{ trigger: "addr", replacement: "typed while signed out" }]);
 
   const accountA2 = await signInAs(t, db, cloudA, "account-a");
-  assert.deepEqual(db.getDictionary(), ["OpenWhispr"], "the word is listed once");
+  assert.deepEqual(db.getDictionary(), ["LocalFlow"], "the word is listed once");
   assert.deepEqual(db.getSnippets(), [{ trigger: "addr", replacement: "A's address" }]);
   assert.deepEqual(db.getPendingDictionary(), [], "the hidden copy is never pushed");
   assert.deepEqual(db.getPendingSnippets(), []);
@@ -493,7 +493,7 @@ test("a word or snippet re-added while signed out stays hidden behind the accoun
   assert.equal(cloudA.dictionary().length, 1);
   assert.equal(cloudA.snippets().length, 1);
 
-  db.applyDictionaryChanges({ remove: ["OpenWhispr"] });
+  db.applyDictionaryChanges({ remove: ["LocalFlow"] });
   assert.deepEqual(db.getDictionary(), [], "removing the word removes it from the list");
 });
 
@@ -663,7 +663,7 @@ test("a word or snippet the account removes stays removed, with no signed-out co
   const db = setup(t);
   if (!db) return;
   const cloudA = createAccountCloud();
-  cloudA.seedDictionaryEntry({ word: "OpenWhispr", client_dict_id: "a-dict" });
+  cloudA.seedDictionaryEntry({ word: "LocalFlow", client_dict_id: "a-dict" });
   cloudA.seedSnippet({ trigger: "addr", replacement: "A's address", client_snippet_id: "a-addr" });
   const signature = cloudA.seedSnippet({
     trigger: "sig",
@@ -675,7 +675,7 @@ test("a word or snippet the account removes stays removed, with no signed-out co
   const accountA = await signInAs(t, db, cloudA, "account-a");
   await accountA.syncAll(true);
   db.setActiveAccountId(null);
-  db.applyDictionaryChanges({ add: ["OpenWhispr"] });
+  db.applyDictionaryChanges({ add: ["LocalFlow"] });
   db.setSnippets([
     { trigger: "addr", replacement: "typed while signed out" },
     { trigger: "sig", replacement: "typed while signed out" },
@@ -684,7 +684,7 @@ test("a word or snippet the account removes stays removed, with no signed-out co
   const accountA2 = await signInAs(t, db, cloudA, "account-a");
   await accountA2.syncAll(true);
   // Removed here, and deleted on another device.
-  db.applyDictionaryChanges({ remove: ["OpenWhispr"] });
+  db.applyDictionaryChanges({ remove: ["LocalFlow"] });
   db.setSnippets([{ trigger: "sig", replacement: "A's signature" }]);
   await cloudA.request({
     method: "DELETE",

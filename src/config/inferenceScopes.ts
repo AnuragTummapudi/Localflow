@@ -18,7 +18,7 @@ export type ModelCapability = "tools" | "image";
 export interface InferenceScopeDefinition {
   storeKeys: InferenceScopeStoreKeys;
   fallbackScope?: string;
-  /** Server-side fallback chain OpenWhispr Cloud answers this scope on. */
+  /** Server-side fallback chain LocalFlow Cloud answers this scope on. */
   cloudPurpose: CloudReasonPurpose;
   /**
    * Inert until the user picks its own model, inheriting the fallback scope

@@ -78,7 +78,7 @@ test("startup repairs transcription routing that disagrees with the selected mod
     assert.equal(storage.getItem("uploadCloudTranscriptionMode"), "byok");
   });
 
-  await t.test("an OpenWhispr Cloud mode never claims a BYOK credential", async () => {
+  await t.test("an LocalFlow Cloud mode never claims a BYOK credential", async () => {
     const state = await load({
       ...MIGRATED,
       ...COPIES_DONE,

@@ -223,7 +223,7 @@ async function recordTake(harness) {
   return started;
 }
 
-test("a signed-in Cloud user's take goes to OpenWhispr Cloud even where no session resolves", async (t) => {
+test("a signed-in Cloud user's take goes to LocalFlow Cloud even where no session resolves", async (t) => {
   const harness = await mountVoiceDraft(t, {
     settings: SIGNED_IN_CLOUD,
     getUserMedia: (_constraints, stream) => stream,

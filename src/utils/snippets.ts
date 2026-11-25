@@ -435,7 +435,7 @@ export interface CloudDictionaryFields {
 }
 
 /**
- * The dictionary fields of an OpenWhispr Cloud LLM request: the user's own
+ * The dictionary fields of an LocalFlow Cloud LLM request: the user's own
  * words (and snippet triggers) in `customDictionary`, as always, and teammates'
  * words in `sharedDictionary`, which the API quotes as data. The field is left
  * out when there are none, so a personal-only body is what it always was.

@@ -80,7 +80,7 @@ test("an interrupted recording comes back as a failed row with its audio, then l
     return { success: true };
   };
 
-  await createManager().recoverInterruptedRecordings("OpenWhispr closed early.");
+  await createManager().recoverInterruptedRecordings("LocalFlow closed early.");
 
   assert.deepEqual(saved, [
     {
@@ -88,7 +88,7 @@ test("an interrupted recording comes back as a failed row with its audio, then l
       rawText: null,
       options: {
         status: "failed",
-        errorMessage: "OpenWhispr closed early.",
+        errorMessage: "LocalFlow closed early.",
         errorCode: "CRASH_RECOVERY",
         routeKind: "translation",
         analyticsOccurredAt: "2026-09-05T08:00:00.000Z",

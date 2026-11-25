@@ -65,7 +65,7 @@ export function sharedDictionaryPromptChars(limit) {
   return limit <= WHISPER_PROMPT_CHARS ? Math.min(limit, WHISPER_DECODER_PROMPT_CHARS) : limit;
 }
 
-// OpenWhispr Cloud's Gemini route keeps the first 100 terms of the prompt
+// LocalFlow Cloud's Gemini route keeps the first 100 terms of the prompt
 // (openwhispr-api lib/providers/gemini.ts), and the prompt opens with shared
 // words, so shared words must stop before the total reaches it.
 export const PROMPT_HEAD_TERMS = 100;

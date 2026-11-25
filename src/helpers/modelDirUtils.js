@@ -16,8 +16,8 @@ function ensureDir(dir) {
 
 function getAsciiSafeFallbackRoot() {
   const candidates = [
-    path.join(process.env.ProgramData || "C:\\ProgramData", "OpenWhispr", "cache"),
-    path.join(process.env.SystemDrive || "C:", "OpenWhispr", "cache"),
+    path.join(process.env.ProgramData || "C:\\ProgramData", "LocalFlow", "cache"),
+    path.join(process.env.SystemDrive || "C:", "LocalFlow", "cache"),
   ];
 
   for (const candidate of candidates) {

@@ -14,9 +14,9 @@ const MAX_POLICY_BYTES = 1024 * 1024;
 const MODES = ["openwhispr", "providers", "local", "self-hosted", "enterprise"];
 const FOCUS_REFRESH_THROTTLE_MS = 30 * 1000;
 const LINUX_POLICY_DIRECTORY = "/etc/openwhispr";
-const MACOS_PREFERENCES_DOMAIN = "com.gizmolabs.openwhispr";
+const MACOS_PREFERENCES_DOMAIN = "dev.localflow.desktop";
 const WINDOWS_POLICIES_KEY = "HKLM\\SOFTWARE\\Policies";
-const WINDOWS_POLICY_KEY = `${WINDOWS_POLICIES_KEY}\\OpenWhispr`;
+const WINDOWS_POLICY_KEY = `${WINDOWS_POLICIES_KEY}\\LocalFlow`;
 const READER_TIMEOUT_MS = 5000;
 
 function defaultDevicePolicy() {
@@ -199,7 +199,7 @@ function runRegistryTool(run, args) {
   return run(tool, [...args, "/reg:64"], { timeout: READER_TIMEOUT_MS, windowsHide: true });
 }
 
-// The Policies key every Windows install has lists the OpenWhispr key when
+// The Policies key every Windows install has lists the LocalFlow key when
 // one is deployed. reg.exe exits 1 for any failure, a missing key among
 // them, so this asks the key that is always there: a query that fails means
 // reg.exe itself can't read (an AppLocker rule, a policy against registry

@@ -167,7 +167,7 @@ test("an unticked Gmail permission or an unverified address is revoked, saved no
   }
 });
 
-test("an OpenWhispr account switch during the Google round trip saves the login nowhere and revokes it", async () => {
+test("an LocalFlow account switch during the Google round trip saves the login nowhere and revokes it", async () => {
   const { manager, google, credentials } = await setup({
     script: { [TOKEN]: [exchangeFor()] },
     flow: async (options, store) => {
@@ -281,7 +281,7 @@ test("edits that would add a header never reach Gmail", async () => {
   assert.equal(addressEdit.log.rows.get(second.actionId).state, "failed");
 });
 
-test("an OpenWhispr account switch between prepare and Send sends nothing", async () => {
+test("an LocalFlow account switch between prepare and Send sends nothing", async () => {
   // The new account presses Send on the old account's card.
   const byNewAccount = await setup({ credential: CONNECTED, script: { [SEND]: [SENT] } });
   const first = await byNewAccount.manager.prepare("gmail", "send", EMAIL, ALLOWED);

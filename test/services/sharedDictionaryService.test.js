@@ -92,11 +92,11 @@ test("create accepts exactly 200 words", async (t) => {
 test("update patches the entry with the workspace and new word", async (t) => {
   const requests = installCloudCapture(t, { id: "e-1" });
 
-  await loadService().update(WORKSPACE, "e-1", "OpenWhispr");
+  await loadService().update(WORKSPACE, "e-1", "LocalFlow");
 
   assert.equal(requests[0].method, "PATCH");
   assert.equal(requests[0].path, "/api/shared-dictionary/update");
-  assert.deepEqual(requests[0].body, { workspace_id: WORKSPACE, id: "e-1", word: "OpenWhispr" });
+  assert.deepEqual(requests[0].body, { workspace_id: WORKSPACE, id: "e-1", word: "LocalFlow" });
 });
 
 test("remove sends a DELETE with a JSON body", async (t) => {

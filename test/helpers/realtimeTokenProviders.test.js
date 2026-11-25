@@ -458,7 +458,7 @@ test("elevenlabs uses the saved key for both streams and fails without one", asy
     ),
     ["xi-key", "xi-key"]
   );
-  assert.equal(minted, 0, "OpenWhispr Cloud never mints for ElevenLabs");
+  assert.equal(minted, 0, "LocalFlow Cloud never mints for ElevenLabs");
 
   await assert.rejects(
     fetchRealtimeTokenForProvider(

@@ -347,7 +347,7 @@ const request = (overrides) => ({
   ...overrides,
 });
 
-test("the note chat's lookup also drops the user's OpenWhispr and Gmail addresses, organizer included", async () => {
+test("the note chat's lookup also drops the user's LocalFlow and Gmail addresses, organizer included", async () => {
   const lookup = await noteLookup({
     events: { "evt-1": { organizer_email: "Me@OpenWhispr.test" } },
     gmail: "me.sends@gmail.test",
@@ -358,7 +358,7 @@ test("the note chat's lookup also drops the user's OpenWhispr and Gmail addresse
     { email: "chad@example.com", displayName: "Me (calendar)" },
   ];
 
-  // The organizer is the user's OpenWhispr address: left out like the rest.
+  // The organizer is the user's LocalFlow address: left out like the rest.
   assert.deepEqual(
     await lookup(
       request({ participants, calendarEventId: "evt-1", selfEmail: "me@openwhispr.test" })

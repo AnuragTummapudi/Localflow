@@ -69,7 +69,7 @@ async function prepareWithDictionary(t, { customDictionary, sharedSnapshot }) {
 
 test("meeting keyterms include shared words, exclude hidden", async (t) => {
   const options = await prepareWithDictionary(t, {
-    customDictionary: ["Piha", "OpenWhispr"],
+    customDictionary: ["Piha", "LocalFlow"],
     sharedSnapshot: snapshot(
       [
         entry("s1", SPACE_A, "Openwhispr"),
@@ -81,7 +81,7 @@ test("meeting keyterms include shared words, exclude hidden", async (t) => {
     ),
   });
 
-  assert.deepEqual(options.keyterms, ["Piha", "OpenWhispr", "Qdrant", "ARR"]);
+  assert.deepEqual(options.keyterms, ["Piha", "LocalFlow", "Qdrant", "ARR"]);
 });
 
 test("meeting keyterms keep every personal word and fill shared ones to 100 in all", async (t) => {

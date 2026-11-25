@@ -6,19 +6,19 @@ const load = () => import("../../src/config/agentDetection.ts");
 test("stripAgentAddress removes the leading cue and name, keeping the command", async () => {
   const { stripAgentAddress } = await load();
   assert.equal(
-    stripAgentAddress("Hey OpenWhispr, make this formal", "OpenWhispr"),
+    stripAgentAddress("Hey LocalFlow, make this formal", "LocalFlow"),
     "make this formal"
   );
   assert.equal(stripAgentAddress("Max take a note", "Max"), "take a note");
   assert.equal(stripAgentAddress("7. Jarvis, set a timer", "Jarvis"), "set a timer");
   assert.equal(
-    stripAgentAddress("That's everything. OpenWhispr, format this", "OpenWhispr"),
+    stripAgentAddress("That's everything. LocalFlow, format this", "LocalFlow"),
     "That's everything. format this"
   );
-  assert.equal(stripAgentAddress("make this formal", "OpenWhispr"), "make this formal");
+  assert.equal(stripAgentAddress("make this formal", "LocalFlow"), "make this formal");
   assert.equal(
-    stripAgentAddress("OpenWhispr", "OpenWhispr"),
-    "OpenWhispr",
+    stripAgentAddress("LocalFlow", "LocalFlow"),
+    "LocalFlow",
     "never returns an empty command"
   );
 });
@@ -26,14 +26,14 @@ test("stripAgentAddress removes the leading cue and name, keeping the command", 
 test("matches the name when it starts the dictation", async () => {
   const { detectAgentName } = await load();
 
-  assert.equal(detectAgentName("OpenWhispr, summarize this note", "OpenWhispr"), true);
+  assert.equal(detectAgentName("LocalFlow, summarize this note", "LocalFlow"), true);
   assert.equal(detectAgentName("Max take a note", "Max"), true);
 });
 
 test("matches the name after a greeting cue", async () => {
   const { detectAgentName } = await load();
 
-  assert.equal(detectAgentName("hey OpenWhispr make this formal", "OpenWhispr"), true);
+  assert.equal(detectAgentName("hey LocalFlow make this formal", "LocalFlow"), true);
   assert.equal(detectAgentName("okay Max stop recording", "Max"), true);
 });
 
@@ -41,7 +41,7 @@ test("matches the name opening a new sentence", async () => {
   const { detectAgentName } = await load();
 
   assert.equal(
-    detectAgentName("That's everything. OpenWhispr, format this as bullets", "OpenWhispr"),
+    detectAgentName("That's everything. LocalFlow, format this as bullets", "LocalFlow"),
     true
   );
 });
@@ -49,8 +49,8 @@ test("matches the name opening a new sentence", async () => {
 test("ignores mentions that are dictated content, not commands", async () => {
   const { detectAgentName } = await load();
 
-  assert.equal(detectAgentName("I showed OpenWhispr to a friend yesterday", "OpenWhispr"), false);
-  assert.equal(detectAgentName("we shipped the OpenWhispr update today", "OpenWhispr"), false);
+  assert.equal(detectAgentName("I showed LocalFlow to a friend yesterday", "LocalFlow"), false);
+  assert.equal(detectAgentName("we shipped the LocalFlow update today", "LocalFlow"), false);
   assert.equal(detectAgentName("the max value is ten", "Max"), false);
 });
 
@@ -59,11 +59,11 @@ test("handles STT splitting or misspelling the name, with the same gating", asyn
 
   // Split across tokens ("Open Whisper") and misheard endings still match
   // when addressed...
-  assert.equal(detectAgentName("hey open whisper translate this", "OpenWhispr"), true);
-  assert.equal(detectAgentName("Open Whisper, take a note", "OpenWhispr"), true);
+  assert.equal(detectAgentName("hey open whisper translate this", "LocalFlow"), true);
+  assert.equal(detectAgentName("Open Whisper, take a note", "LocalFlow"), true);
   // ...but not as a mid-sentence mention.
   assert.equal(
-    detectAgentName("people keep calling open whisper a dictation app", "OpenWhispr"),
+    detectAgentName("people keep calling open whisper a dictation app", "LocalFlow"),
     false
   );
 });
@@ -263,11 +263,11 @@ test("a name inside a snippet trigger is not an address", async () => {
   const snippets = [{ trigger: "openwhispr review", replacement: "Review the PR" }];
 
   assert.equal(
-    detectAgentName("openwhispr review this PR", "OpenWhispr", undefined, snippets),
+    detectAgentName("openwhispr review this PR", "LocalFlow", undefined, snippets),
     false
   );
   assert.equal(
-    detectAgentName("That's done. openwhispr review this PR", "OpenWhispr", undefined, snippets),
+    detectAgentName("That's done. openwhispr review this PR", "LocalFlow", undefined, snippets),
     false
   );
 });
@@ -278,8 +278,8 @@ test("a real address still counts when the dictation also uses a snippet trigger
 
   assert.equal(
     detectAgentName(
-      "Hey OpenWhispr, run openwhispr review on PR 5",
-      "OpenWhispr",
+      "Hey LocalFlow, run openwhispr review on PR 5",
+      "LocalFlow",
       undefined,
       snippets
     ),
@@ -293,15 +293,15 @@ test("stripAgentAddress removes the real address, not the snippet trigger", asyn
 
   assert.equal(
     stripAgentAddress(
-      "openwhispr review. OpenWhispr summarize it",
-      "OpenWhispr",
+      "openwhispr review. LocalFlow summarize it",
+      "LocalFlow",
       undefined,
       snippets
     ),
     "openwhispr review. summarize it"
   );
   assert.equal(
-    stripAgentAddress("openwhispr review this PR", "OpenWhispr", undefined, snippets),
+    stripAgentAddress("openwhispr review this PR", "LocalFlow", undefined, snippets),
     "openwhispr review this PR",
     "no address left once the trigger is excluded"
   );
@@ -341,11 +341,11 @@ test("a trigger clipping part of a split name does not suppress the address", as
   const snippets = [{ trigger: "open", replacement: "OPEN" }];
 
   assert.equal(
-    detectAgentName("open whispr summarize this", "OpenWhispr", undefined, snippets),
+    detectAgentName("open whispr summarize this", "LocalFlow", undefined, snippets),
     true
   );
   assert.equal(
-    stripAgentAddress("open whispr summarize this", "OpenWhispr", undefined, snippets),
+    stripAgentAddress("open whispr summarize this", "LocalFlow", undefined, snippets),
     "summarize this"
   );
 });
@@ -359,16 +359,16 @@ test("an explicit cue outranks a trigger the address happens to span", async () 
   const snippets = [{ trigger: "openwhispr review", replacement: "Review the PR" }];
 
   assert.equal(
-    detectAgentName("Hey OpenWhispr review this PR", "OpenWhispr", undefined, snippets),
+    detectAgentName("Hey LocalFlow review this PR", "LocalFlow", undefined, snippets),
     true
   );
   assert.equal(
-    stripAgentAddress("Hey OpenWhispr review this PR", "OpenWhispr", undefined, snippets),
+    stripAgentAddress("Hey LocalFlow review this PR", "LocalFlow", undefined, snippets),
     "review this PR"
   );
   // No cue, so the trigger still wins — the reported bug stays fixed.
   assert.equal(
-    detectAgentName("openwhispr review this PR", "OpenWhispr", undefined, snippets),
+    detectAgentName("openwhispr review this PR", "LocalFlow", undefined, snippets),
     false
   );
 });
@@ -382,7 +382,7 @@ test("a name inside a snippet trigger is not an address under CJK normalization"
 
   for (const language of ["ja", "zh", "zh-CN", "zh-TW"]) {
     assert.equal(
-      detectAgentName("openwhispr review this PR", "OpenWhispr", language, snippets),
+      detectAgentName("openwhispr review this PR", "LocalFlow", language, snippets),
       false,
       language
     );
@@ -405,26 +405,26 @@ test("CJK normalization does not invent a trigger the transcript never had", asy
 test("format-preserving wake removal chooses the closest overlapping name without consuming operands", async () => {
   const { stripAgentAddressPreservingFormatting: strip, detectAgentName } = await load();
   for (const [input, language, expected] of [
-    ["B. OpenWhispr, use B.", "en", "B. use B."],
+    ["B. LocalFlow, use B.", "en", "B. use B."],
     ["OpenWhisp, R. Use the letter after your name.", "en", "R. Use the letter after your name."],
-    ["!. OpenWhispr, use punctuation.", "en", "!. use punctuation."],
+    ["!. LocalFlow, use punctuation.", "en", "!. use punctuation."],
     [
-      "🙂.  OpenWhispr、「か\u3099」を「き」に変えて。",
+      "🙂.  LocalFlow、「か\u3099」を「き」に変えて。",
       "ja",
       "🙂.  「か\u3099」を「き」に変えて。",
     ],
-    ["10。OpenWhispr，把旧改为新。", "zh", "10。把旧改为新。"],
+    ["10。LocalFlow，把旧改为新。", "zh", "10。把旧改为新。"],
     [
-      "Hey Open Whisper, replace OpenWhispr with Assistant.",
+      "Hey Open Whisper, replace LocalFlow with Assistant.",
       "en",
-      "replace OpenWhispr with Assistant.",
+      "replace LocalFlow with Assistant.",
     ],
     [
-      "Open Whisper, say this. OpenWhispr, keep this literal.",
+      "Open Whisper, say this. LocalFlow, keep this literal.",
       "en",
-      "say this. OpenWhispr, keep this literal.",
+      "say this. LocalFlow, keep this literal.",
     ],
   ])
-    assert.equal(strip(input, "OpenWhispr", language), expected, input);
-  assert.equal(detectAgentName("「OpenWhispr、選択範囲を短くして。」", "OpenWhispr", "ja"), true);
+    assert.equal(strip(input, "LocalFlow", language), expected, input);
+  assert.equal(detectAgentName("「LocalFlow、選択範囲を短くして。」", "LocalFlow", "ja"), true);
 });

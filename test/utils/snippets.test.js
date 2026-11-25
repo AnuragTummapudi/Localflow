@@ -181,14 +181,14 @@ test("getDictionaryHintWords returns empty list on nullish, empty, or partial se
 });
 
 test("getDictionaryHintWords preserves customDictionary when snippets are absent or empty", () => {
-  const customDictionary = ["OpenWhispr", "Supabase"];
+  const customDictionary = ["LocalFlow", "Supabase"];
   const result = getDictionaryHintWords({ customDictionary });
-  assert.deepEqual(result, ["OpenWhispr", "Supabase"]);
+  assert.deepEqual(result, ["LocalFlow", "Supabase"]);
   // Must return a fresh array, not the input reference
   assert.notEqual(result, customDictionary);
 
   const emptySnippetsResult = getDictionaryHintWords({ customDictionary, snippets: [] });
-  assert.deepEqual(emptySnippetsResult, ["OpenWhispr", "Supabase"]);
+  assert.deepEqual(emptySnippetsResult, ["LocalFlow", "Supabase"]);
   assert.notEqual(emptySnippetsResult, customDictionary);
 });
 
@@ -206,14 +206,14 @@ test("getDictionaryHintWords extracts triggers when customDictionary is absent o
 
 test("getDictionaryHintWords combines dictionary words and snippet triggers safely", () => {
   const settings = {
-    customDictionary: ["OpenWhispr", "Supabase"],
+    customDictionary: ["LocalFlow", "Supabase"],
     snippets: [
       { trigger: "my cal", replacement: "cal.com/me" },
       { trigger: "zoom link", replacement: "zoom.us/j/123" },
     ],
   };
   assert.deepEqual(getDictionaryHintWords(settings), [
-    "OpenWhispr",
+    "LocalFlow",
     "Supabase",
     "my cal",
     "zoom link",
@@ -247,10 +247,10 @@ test("findSnippetTriggerRanges reports only ranges expandSnippets will replace",
 
 test("tiers dedupe case-insensitively with personal spelling", () => {
   const tiers = getDictionaryHintTiers({
-    customDictionary: ["OpenWhispr"],
+    customDictionary: ["LocalFlow"],
     sharedDictionaryHints: { space: [], workspace: ["openwhispr", "ARR"] },
   });
-  assert.deepEqual(tiers, [["OpenWhispr"], [], ["ARR"]]);
+  assert.deepEqual(tiers, [["LocalFlow"], [], ["ARR"]]);
 });
 
 test("snippet triggers rank in the personal tier", () => {
@@ -356,13 +356,13 @@ test("tiers dedupe on NFC-normalised, trimmed, lowercased keys with personal spe
 
 test("splitSharedDictionaryWords tells applied shared words from personal ones", () => {
   const settings = {
-    customDictionary: ["OpenWhispr"],
+    customDictionary: ["LocalFlow"],
     snippets: [{ trigger: "sig", replacement: "Regards" }],
     sharedDictionaryHints: { space: ["openwhispr", "Kube"], workspace: ["Acme", "SIG"] },
   };
   const words = getLlmDictionaryWords(settings, { includeTriggers: true });
   assert.deepEqual(splitSharedDictionaryWords(words, settings), {
-    personal: ["OpenWhispr", "sig"],
+    personal: ["LocalFlow", "sig"],
     shared: ["Kube", "Acme"],
   });
   assert.deepEqual(splitSharedDictionaryWords(["a", "b"], { customDictionary: ["a", "b"] }), {

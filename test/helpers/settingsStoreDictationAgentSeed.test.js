@@ -6,7 +6,7 @@ const { createRendererServer, installBrowserGlobals } = require("../lib/renderer
 // scope sat unconfigured (mode defaulting to cloud, empty provider and model).
 // Now that the panel answers on the Voice Assistant scope, a profile that never
 // configured it must inherit its Chat scope once, or a signed-in Local/BYOK chat
-// user would have spoken commands move to OpenWhispr Cloud silently.
+// user would have spoken commands move to LocalFlow Cloud silently.
 test("the Voice Assistant scope is seeded from Chat once for profiles that never configured it", async (t) => {
   const { storage } = installBrowserGlobals(t);
   const vite = await createRendererServer(t, {

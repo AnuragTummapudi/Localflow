@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { loadAudioManager } = require("./harness/audioManager");
 
-const DICTIONARY_TERMS = ["OpenWhispr", "Gizmo Labs"];
+const DICTIONARY_TERMS = ["LocalFlow", "Gizmo Labs"];
 const DICTIONARY = DICTIONARY_TERMS.join(", ");
 const OPENAI_ENDPOINT = "https://api.openai.com/v1/audio/transcriptions";
 
@@ -63,7 +63,7 @@ test("the custom dictionary rides gpt-transcribe's keywords[] channel, legacy mo
     const result = await manager("gpt-transcribe").processWithOpenAIAPI(audioBlob, {});
     assert.equal(result.success, true);
     assert.deepEqual(requests, [
-      { prompt: null, keywords: ["OpenWhispr", "Gizmo Labs"], stream: "true" },
+      { prompt: null, keywords: ["LocalFlow", "Gizmo Labs"], stream: "true" },
     ]);
   });
 
@@ -75,7 +75,7 @@ test("the custom dictionary rides gpt-transcribe's keywords[] channel, legacy mo
         getEffectiveSttLanguage: () => "zh-TW",
       }).processWithOpenAIAPI(audioBlob, {});
       assert.equal(requests.length, 1);
-      assert.deepEqual(requests[0].keywords, ["OpenWhispr", "Gizmo Labs"]);
+      assert.deepEqual(requests[0].keywords, ["LocalFlow", "Gizmo Labs"]);
       assert.match(requests[0].prompt, /繁體中文/);
       assert.doesNotMatch(requests[0].prompt, /OpenWhispr/, "dictionary must not be sent twice");
     }

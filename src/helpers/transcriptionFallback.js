@@ -27,7 +27,7 @@ export function isTranscriptionPolicyRefusal(error) {
   return typeof error?.code === "string" && /^(DEVICE_)?POLICY_/.test(error.code);
 }
 
-// Orukeet over OpenWhispr Cloud sessions, as opposed to a self-hosted server.
+// Orukeet over LocalFlow Cloud sessions, as opposed to a self-hosted server.
 export function isManagedOrukeetStream({ providerName, cloudTranscriptionMode }) {
   return providerName === "orukeet" && cloudTranscriptionMode === "openwhispr";
 }

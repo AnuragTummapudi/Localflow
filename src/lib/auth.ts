@@ -27,7 +27,9 @@ async function deviceAwareAuthFetch(...args: Parameters<typeof fetch>): Promise<
   return authContextFetch(...args);
 }
 
-export const AUTH_URL = import.meta.env.VITE_AUTH_URL || "https://auth.openwhispr.com";
+// LocalFlow has no account service: an empty AUTH_URL turns sign-in, sync and billing off app-wide
+// (upstream's "accounts not configured" mode). Set VITE_AUTH_URL to a self-hosted Better Auth server to turn them on.
+export const AUTH_URL = import.meta.env.VITE_AUTH_URL || "";
 // Recorded by the API as the origin of an account created here; sent only when
 // Electron names the platform, so an unknown one stays unknown.
 const REGISTRATION_OS: string | undefined = (

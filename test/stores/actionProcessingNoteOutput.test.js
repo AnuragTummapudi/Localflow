@@ -212,7 +212,7 @@ test("a truncated summary is still saved rather than discarded", async (t) => {
 });
 
 test("a blank result is reported as an error and never saved as the enhanced note", async (t) => {
-  // IPC-bridged providers (local, enterprise, OpenWhispr Cloud) relay whatever
+  // IPC-bridged providers (local, enterprise, LocalFlow Cloud) relay whatever
   // the model returned, including nothing at all.
   const { store, updates } = await loadStore(t);
   globalThis.__processTextResult = "   ";

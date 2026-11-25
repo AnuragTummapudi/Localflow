@@ -320,7 +320,7 @@ function DictionaryPage({
 
   // Where dictation posts when it uses a bring-your-own-key batch provider,
   // resolved the way dictation resolves it (audioManager.resolveBatchRoute).
-  // OpenWhispr Cloud and managed workspaces get the dictionary their own way,
+  // LocalFlow Cloud and managed workspaces get the dictionary their own way,
   // local Whisper as a prompt and measured sherpa models as hotwords.
   const policyState = usePolicySnapshot();
   const enterpriseTranscriptionSetupMode = useSettingsStore(

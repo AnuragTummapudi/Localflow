@@ -17,11 +17,11 @@ async function loadModules(t) {
 
 test("the cleanup prompt ends with the app's medium, the tone and its priority", async (t) => {
   const { prompts } = await loadModules(t);
-  const base = prompts.getCleanupSystemPrompt(null, ["OpenWhispr"], "en", "en");
+  const base = prompts.getCleanupSystemPrompt(null, ["LocalFlow"], "en", "en");
 
-  assert.equal(prompts.getCleanupSystemPrompt(null, ["OpenWhispr"], "en", "en", null), base);
+  assert.equal(prompts.getCleanupSystemPrompt(null, ["LocalFlow"], "en", "en", null), base);
 
-  const email = prompts.getCleanupSystemPrompt(null, ["OpenWhispr"], "en", "en", {
+  const email = prompts.getCleanupSystemPrompt(null, ["LocalFlow"], "en", "en", {
     appCategory: "email",
     tone: "excited",
   });
@@ -45,11 +45,11 @@ test("a custom cleanup prompt takes no tone", async (t) => {
   const { prompts, settings } = await loadModules(t);
   settings.useSettingsStore.getState().setCustomPrompt("cleanup", "Keep my exact words.");
 
-  const toned = prompts.getCleanupSystemPrompt(null, ["OpenWhispr"], "en", "en", {
+  const toned = prompts.getCleanupSystemPrompt(null, ["LocalFlow"], "en", "en", {
     appCategory: "email",
     tone: "formal",
   });
-  assert.equal(toned, prompts.getCleanupSystemPrompt(null, ["OpenWhispr"], "en", "en"));
+  assert.equal(toned, prompts.getCleanupSystemPrompt(null, ["LocalFlow"], "en", "en"));
   assert.ok(toned.startsWith("Keep my exact words."));
 });
 

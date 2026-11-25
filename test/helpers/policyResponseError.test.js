@@ -46,11 +46,11 @@ test("drops a DOMException's numeric code, which is not an error code", () => {
 test("normalizes parsed multipart policy errors without losing legacy statusCode", () => {
   const error = createPolicyResponseError(
     426,
-    { error: { message: "Update OpenWhispr" }, code: "UPGRADE_REQUIRED", minAppVersion: "2.1.0" },
+    { error: { message: "Update LocalFlow" }, code: "UPGRADE_REQUIRED", minAppVersion: "2.1.0" },
     "Transcription failed"
   );
 
-  assert.equal(error.message, "Update OpenWhispr");
+  assert.equal(error.message, "Update LocalFlow");
   assert.equal(error.code, "UPGRADE_REQUIRED");
   assert.equal(error.status, 426);
   assert.equal(error.statusCode, 426);

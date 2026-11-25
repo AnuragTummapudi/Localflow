@@ -1,7 +1,7 @@
 {
-  "name": "open-whispr",
+  "name": "localflow",
   "version": "1.12.1",
-  "description": "A desktop dictation application using whisper.cpp for speech-to-text transcription",
+  "description": "LocalFlow for Windows and Linux: free, open-source dictation, based on OpenWhispr",
   "main": "main.js",
   "private": true,
   "engines": {
@@ -96,8 +96,8 @@
     "desktop-app"
   ],
   "author": {
-    "name": "OpenWhispr Team",
-    "email": "support@openwhispr.com"
+    "name": "Anurag Tummapudi",
+    "email": "tummapudianurag@gmail.com"
   },
   "license": "MIT",
   "devDependencies": {

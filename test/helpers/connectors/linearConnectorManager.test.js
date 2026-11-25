@@ -169,7 +169,7 @@ test("a title edited to two lines never reaches Linear", async () => {
   assert.equal(ops(linear, "LinearIssueCreate").length, 0);
 });
 
-test("an OpenWhispr account switch between prepare and Send creates nothing", async () => {
+test("an LocalFlow account switch between prepare and Send creates nothing", async () => {
   const { manager, linear, credentials } = await setup({
     script: { [GRAPHQL]: { LinearIssueCreate: [CREATED] } },
   });

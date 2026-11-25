@@ -607,7 +607,7 @@ test("getDictionaryEntriesByWords matches case-insensitively", (t) => {
   db.upsertDictionaryFromCloud({
     id: "cloud-1",
     client_dict_id: "client-1",
-    word: "OpenWhispr",
+    word: "LocalFlow",
     updated_at: "2026-10-20T09:00:00.000Z",
   });
   db.applyDictionaryChanges({ add: ["Parakeet", "Removed"] });
@@ -615,7 +615,7 @@ test("getDictionaryEntriesByWords matches case-insensitively", (t) => {
 
   const result = db.getDictionaryEntriesByWords(["openwhispr", "PARAKEET", "removed", "missing"]);
   assert.deepEqual(result, [
-    { word: "OpenWhispr", cloudId: "cloud-1", accountId: null },
+    { word: "LocalFlow", cloudId: "cloud-1", accountId: null },
     { word: "Parakeet", cloudId: null, accountId: null },
   ]);
   assert.deepEqual(db.getDictionaryEntriesByWords([]), []);

@@ -9,7 +9,7 @@ test("live transcription preview remains available for local transcription", asy
   assert.equal(supportsLiveTranscriptionPreview("local"), true);
 });
 
-test("managed OpenWhispr Cloud does not advertise live transcription preview", async () => {
+test("managed LocalFlow Cloud does not advertise live transcription preview", async () => {
   const { supportsLiveTranscriptionPreview } = await load();
 
   assert.equal(supportsLiveTranscriptionPreview("openwhispr", true), false);

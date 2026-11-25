@@ -231,7 +231,7 @@ test("a title edited to two lines is refused before anything reaches GitHub", as
   assert.equal(hits(github, CREATE).length, 0);
 });
 
-test("a card never sends after an OpenWhispr account switch or a GitHub reconnect", async () => {
+test("a card never sends after an LocalFlow account switch or a GitHub reconnect", async () => {
   const switched = await setup({ script: { [CREATE]: [CREATED] } });
   const first = await switched.manager.prepare("github", "create_issue", ISSUE, ALLOWED);
   switched.credentials.switchAccount("acct-2");

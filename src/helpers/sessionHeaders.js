@@ -7,7 +7,7 @@ const OPENWHISPR_HOST_PATTERNS = [
 
 // Electron's file:// renderer sends Origin: null, which Better Auth's
 // trustedOrigins check rejects. Spoof Origin to the request's own URL so calls
-// to OpenWhispr's auth and API hosts are treated as same-origin. Every session
+// to LocalFlow's auth and API hosts are treated as same-origin. Every session
 // that talks to those hosts needs this — webRequest hooks are per-session, so
 // an isolated partition gets none of the default session's.
 function applyOpenWhisprOriginHeader(targetSession) {

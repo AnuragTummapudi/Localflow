@@ -91,7 +91,7 @@ export function inferHistoricalAnalyticsMode(provider) {
 
 // The provider that actually ran wins when it names a concrete engine or ends
 // in "-fallback", which proves the selected route never ran. Streaming provider
-// names ("deepgram-streaming") are too coarse to tell BYOK from OpenWhispr
+// names ("deepgram-streaming") are too coarse to tell BYOK from LocalFlow
 // Cloud, so everything else defers to the selected settings.
 export function resolveAnalyticsMode(settings, provider) {
   const providerMode = modeFromStoredProvider(provider);

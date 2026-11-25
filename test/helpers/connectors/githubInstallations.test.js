@@ -160,7 +160,7 @@ test("an archived repo, and the user's push access, come from the listing", asyn
   );
 });
 
-test("an installation with more repositories than OpenWhispr reads marks the list cut", async () => {
+test("an installation with more repositories than LocalFlow reads marks the list cut", async () => {
   const { installations } = await setup({
     [INSTALLATIONS]: [installationsPage([installation(2, "dana")])],
     // Every page links to another, so the read stops at its page cap.
@@ -434,7 +434,7 @@ test("a bare name as said aloud finds the repo it nearly names, an exact name fi
     installedOnly([OPEN_WHISPR, repo("acme/openwhispr", "2026-09-26T10:00:00Z")])
   );
   assert.equal(
-    (await both.installations.resolveRepo(BINDING, TOKEN, "OpenWhispr")).repo.fullName,
+    (await both.installations.resolveRepo(BINDING, TOKEN, "LocalFlow")).repo.fullName,
     "acme/openwhispr"
   );
 

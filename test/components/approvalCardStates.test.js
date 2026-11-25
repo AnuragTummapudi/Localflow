@@ -57,7 +57,7 @@ const SLACK = {
     verbKey: "slackPost",
     destinationLabel: "#design",
     accountLabel: "pratham",
-    workspaceLabel: "OpenWhispr",
+    workspaceLabel: "LocalFlow",
     body: "Quick heads-up: the homepage draft is ready.",
   },
   draft: { body: "Quick heads-up: the homepage draft is ready." },

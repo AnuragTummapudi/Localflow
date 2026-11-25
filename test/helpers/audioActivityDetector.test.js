@@ -269,7 +269,7 @@ test("unsupported platforms poll without spawning a listener", async () => {
   detector.stop();
 });
 
-test("darwin: PID events exclude current OpenWhispr processes and continue during recording", async () => {
+test("darwin: PID events exclude current LocalFlow processes and continue during recording", async () => {
   let excludedProcessIds = [101, 102];
   const { detector, children } = createDetector("darwin", {
     excludedProcessIds: () => excludedProcessIds,
@@ -629,7 +629,7 @@ test("darwin: exclusion-provider failure emits reliability loss", async () => {
   detector.stop();
 });
 
-test("win32: current OpenWhispr PIDs are filtered dynamically in JavaScript", async () => {
+test("win32: current LocalFlow PIDs are filtered dynamically in JavaScript", async () => {
   let excludedProcessIds = [process.pid, 404];
   const { detector, children, calls } = createDetector("win32", {
     excludedProcessIds: () => excludedProcessIds,
@@ -1580,7 +1580,7 @@ test("win32: an unrelated app's mic session ending does not hide an ongoing dism
 });
 
 // #1392: the helper is given a single --exclude-pid for the main process, but
-// dictation opens the mic from Chromium's audio service, so OpenWhispr's own
+// dictation opens the mic from Chromium's audio service, so LocalFlow's own
 // capture is reported back to us under a child PID and read as a meeting.
 test("win32: a mic session from one of our own child processes is ignored", async () => {
   const AUDIO_SERVICE_PID = 4242;

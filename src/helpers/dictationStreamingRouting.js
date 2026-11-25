@@ -10,7 +10,7 @@ import { registryData as modelRegistryData, subscribeRegistry } from "../models/
 import bundledRegistryData from "../models/modelRegistryData.json" with { type: "json" };
 
 export const ORUKEET_MODEL = "orukeet-v0.1.0";
-// The languages OpenWhispr Cloud's Orukeet serves, which this build pins. Read from the
+// The languages LocalFlow Cloud's Orukeet serves, which this build pins. Read from the
 // bundle, not the live catalog: a publication retiring the local download must not change
 // the cloud route.
 const ORUKEET_LANGUAGES = new Set(
@@ -228,7 +228,7 @@ export function resolveStreamingProviderName({ settings, context, sttConfig, lan
 
 // Tinfoil and Corti stream on the user's own credentials in either mode (see
 // realtimeTokenProviders.js), so only the other providers' managed sessions
-// draw on the OpenWhispr Cloud word allowance.
+// draw on the LocalFlow Cloud word allowance.
 const OWN_CREDENTIAL_STREAMING_PROVIDERS = new Set(["tinfoil-realtime", "corti"]);
 
 export function isCloudMeteredStream({ provider, mode }) {

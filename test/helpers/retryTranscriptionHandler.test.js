@@ -90,7 +90,7 @@ const WAV_BUFFER = Buffer.concat([
   Buffer.alloc(32),
 ]);
 const CONVERTED_WAV = Buffer.concat([WAV_BUFFER, Buffer.from("converted")]);
-// Just over the inline upload limit, so an OpenWhispr Cloud retry is chunked.
+// Just over the inline upload limit, so an LocalFlow Cloud retry is chunked.
 const CHUNKED_BUFFER = Buffer.alloc(4 * 1024 * 1024 + 1);
 const CLOUD_CHUNKS = ["chunk-000.mp3", "chunk-001.mp3", "chunk-002.mp3", "chunk-003.mp3"];
 
@@ -119,7 +119,7 @@ const piecesOf = (count) => async (_inputPath, outputDir) => {
   return { chunkPaths, durationSeconds: count * 240 };
 };
 let splitBehavior = piecesOf(1);
-// The OpenWhispr Cloud retry's chunker, faked: four tiny pieces.
+// The LocalFlow Cloud retry's chunker, faked: four tiny pieces.
 const cloudChunks = async (_inputPath, chunkDir) => {
   const chunkPaths = CLOUD_CHUNKS.map((name) => path.join(chunkDir, name));
   for (const chunkPath of chunkPaths) fs.writeFileSync(chunkPath, "audio");
@@ -745,7 +745,7 @@ test("retry: a queued completion does not broadcast to the next account", async 
   );
 });
 
-test("retry: no speech from OpenWhispr Cloud is translated like a local engine's", async (t) => {
+test("retry: no speech from LocalFlow Cloud is translated like a local engine's", async (t) => {
   const result = await withCloudResponse(
     t,
     () => ({
@@ -848,7 +848,7 @@ test("ElevenLabs dictation cancellation stops only the sender's request before a
   const sender = Object.assign(new EventEmitter(), { id: 17 });
   const pending = handlers.get("proxy-elevenlabs-transcription")(
     { sender },
-    { audioBuffer: new ArrayBuffer(4), keyterms: ["OpenWhispr"] }
+    { audioBuffer: new ArrayBuffer(4), keyterms: ["LocalFlow"] }
   );
   await until(() => fetches.length === 1);
   const { signal } = fetches[0].init;

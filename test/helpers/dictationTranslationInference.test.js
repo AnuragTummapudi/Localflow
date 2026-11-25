@@ -91,7 +91,7 @@ test("self-hosted mode without an endpoint never falls through to cloud inferenc
   assert.equal(result.config.lanUrl, undefined);
 });
 
-test("available managed mode resolves OpenWhispr without requiring a model", async () => {
+test("available managed mode resolves LocalFlow without requiring a model", async () => {
   const { resolveDictationTranslationInference } = await load();
 
   const result = resolveDictationTranslationInference(

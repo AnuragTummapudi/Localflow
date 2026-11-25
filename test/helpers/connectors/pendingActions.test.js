@@ -134,7 +134,7 @@ test("the default id generator returns distinct 128-bit hex ids", async () => {
   for (const id of ids) assert.match(id, /^[0-9a-f]{32}$/);
 });
 
-test("a binding for another OpenWhispr account never commits", async () => {
+test("a binding for another LocalFlow account never commits", async () => {
   const { createPendingActions } =
     await import("../../../src/helpers/connectors/pendingActions.js");
   const pending = createPendingActions();

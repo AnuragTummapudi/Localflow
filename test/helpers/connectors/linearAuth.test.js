@@ -359,7 +359,7 @@ test("a narrowed grant reaches Settings as permission_not_granted, revoked and s
   assert.equal(credentials.read("acct-1", "linear"), null);
 });
 
-test("an OpenWhispr account switch during the Linear round trip saves the login nowhere and revokes it", async () => {
+test("an LocalFlow account switch during the Linear round trip saves the login nowhere and revokes it", async () => {
   const { result, credentials, linear } = await connectThroughManager({
     script: SIGNED_IN,
     flow: async (options, store) => {
@@ -652,7 +652,7 @@ test("a disconnect during a refresh leaves the login cleared", async () => {
   assert.equal(credentials.saves.length, 0);
 });
 
-test("an OpenWhispr account switch during a refresh saves only into the account the action belongs to", async () => {
+test("an LocalFlow account switch during a refresh saves only into the account the action belongs to", async () => {
   const credentials = memoryCredentials(EXPIRED, { connectorId: "linear" });
   const { auth, slot } = await setup({
     credentials,

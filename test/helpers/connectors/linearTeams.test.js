@@ -85,7 +85,7 @@ test("teams are cached for 10 minutes per login, and a new login reads them agai
   await directory.list(BINDING, TOKEN);
   assert.equal(count("LinearTeams"), 2, "expired at 10 minutes");
 
-  // A reconnect is a new generation; another OpenWhispr account is its own.
+  // A reconnect is a new generation; another LocalFlow account is its own.
   await directory.list({ ...BINDING, generation: 2 }, TOKEN);
   await directory.list({ ...BINDING, ownerAccountId: "acct-2" }, TOKEN);
   assert.equal(count("LinearTeams"), 4);

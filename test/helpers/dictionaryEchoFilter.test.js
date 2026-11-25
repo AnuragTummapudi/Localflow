@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const LARGE_DICTIONARY_PROMPT = [
-  "OpenWhispr",
+  "LocalFlow",
   "Parakeet",
   "Alcahest",
   "Chromium",
@@ -23,7 +23,7 @@ const LARGE_DICTIONARY_PROMPT = [
 test("detects verbatim echo of dictionary prompt", async () => {
   const { matchesDictionaryPrompt } = await import("../../src/utils/dictionaryEchoFilter.js");
   assert.equal(
-    matchesDictionaryPrompt("OpenWhispr, Parakeet, Alcahest", "OpenWhispr, Parakeet, Alcahest"),
+    matchesDictionaryPrompt("LocalFlow, Parakeet, Alcahest", "LocalFlow, Parakeet, Alcahest"),
     true
   );
 });
@@ -31,7 +31,7 @@ test("detects verbatim echo of dictionary prompt", async () => {
 test("detects echo when Whisper adds trailing period", async () => {
   const { matchesDictionaryPrompt } = await import("../../src/utils/dictionaryEchoFilter.js");
   assert.equal(
-    matchesDictionaryPrompt("OpenWhispr, Parakeet, Alcahest.", "OpenWhispr, Parakeet, Alcahest"),
+    matchesDictionaryPrompt("LocalFlow, Parakeet, Alcahest.", "LocalFlow, Parakeet, Alcahest"),
     true
   );
 });
@@ -39,7 +39,7 @@ test("detects echo when Whisper adds trailing period", async () => {
 test("detects echo with different capitalization", async () => {
   const { matchesDictionaryPrompt } = await import("../../src/utils/dictionaryEchoFilter.js");
   assert.equal(
-    matchesDictionaryPrompt("openwhispr, parakeet, alcahest", "OpenWhispr, Parakeet, Alcahest"),
+    matchesDictionaryPrompt("openwhispr, parakeet, alcahest", "LocalFlow, Parakeet, Alcahest"),
     true
   );
 });
@@ -47,7 +47,7 @@ test("detects echo with different capitalization", async () => {
 test("detects echo when Whisper strips commas", async () => {
   const { matchesDictionaryPrompt } = await import("../../src/utils/dictionaryEchoFilter.js");
   assert.equal(
-    matchesDictionaryPrompt("OpenWhispr Parakeet Alcahest", "OpenWhispr, Parakeet, Alcahest"),
+    matchesDictionaryPrompt("LocalFlow Parakeet Alcahest", "LocalFlow, Parakeet, Alcahest"),
     true
   );
 });
@@ -55,7 +55,7 @@ test("detects echo when Whisper strips commas", async () => {
 test("detects echo with extra whitespace", async () => {
   const { matchesDictionaryPrompt } = await import("../../src/utils/dictionaryEchoFilter.js");
   assert.equal(
-    matchesDictionaryPrompt("OpenWhispr,  Parakeet,  Alcahest", "OpenWhispr, Parakeet, Alcahest"),
+    matchesDictionaryPrompt("LocalFlow,  Parakeet,  Alcahest", "LocalFlow, Parakeet, Alcahest"),
     true
   );
 });
@@ -64,8 +64,8 @@ test("does not flag legitimate speech containing dictionary words", async () => 
   const { matchesDictionaryPrompt } = await import("../../src/utils/dictionaryEchoFilter.js");
   assert.equal(
     matchesDictionaryPrompt(
-      "I just installed OpenWhispr and it works great",
-      "OpenWhispr, Parakeet, Alcahest"
+      "I just installed LocalFlow and it works great",
+      "LocalFlow, Parakeet, Alcahest"
     ),
     false
   );
@@ -74,7 +74,7 @@ test("does not flag legitimate speech containing dictionary words", async () => 
 test("does not flag speech that partially overlaps with dictionary", async () => {
   const { matchesDictionaryPrompt } = await import("../../src/utils/dictionaryEchoFilter.js");
   assert.equal(
-    matchesDictionaryPrompt("OpenWhispr, Parakeet", "OpenWhispr, Parakeet, Alcahest"),
+    matchesDictionaryPrompt("LocalFlow, Parakeet", "LocalFlow, Parakeet, Alcahest"),
     false
   );
 });
@@ -86,7 +86,7 @@ test("returns false when dictionary prompt is null", async () => {
 
 test("returns false when text is null", async () => {
   const { matchesDictionaryPrompt } = await import("../../src/utils/dictionaryEchoFilter.js");
-  assert.equal(matchesDictionaryPrompt(null, "OpenWhispr"), false);
+  assert.equal(matchesDictionaryPrompt(null, "LocalFlow"), false);
 });
 
 test("returns false when both inputs are empty strings", async () => {
@@ -96,8 +96,8 @@ test("returns false when both inputs are empty strings", async () => {
 
 test("handles single-word dictionary", async () => {
   const { matchesDictionaryPrompt } = await import("../../src/utils/dictionaryEchoFilter.js");
-  assert.equal(matchesDictionaryPrompt("OpenWhispr", "OpenWhispr"), true);
-  assert.equal(matchesDictionaryPrompt("OpenWhispr is great", "OpenWhispr"), false);
+  assert.equal(matchesDictionaryPrompt("LocalFlow", "LocalFlow"), true);
+  assert.equal(matchesDictionaryPrompt("LocalFlow is great", "LocalFlow"), false);
 });
 
 test("handles unicode dictionary words with accents", async () => {
@@ -113,8 +113,8 @@ test("handles CJK dictionary words", async () => {
 
 test("detects repeated echo where Whisper loops the dictionary", async () => {
   const { matchesDictionaryPrompt } = await import("../../src/utils/dictionaryEchoFilter.js");
-  const dict = "OpenWhispr, Parakeet, Alcahest";
-  const repeated = "OpenWhispr, Parakeet, Alcahest, OpenWhispr, Parakeet, Alcahest";
+  const dict = "LocalFlow, Parakeet, Alcahest";
+  const repeated = "LocalFlow, Parakeet, Alcahest, LocalFlow, Parakeet, Alcahest";
   assert.equal(matchesDictionaryPrompt(repeated, dict), true);
 });
 
@@ -147,7 +147,7 @@ test("does not flag completely unrelated text", async () => {
   assert.equal(
     matchesDictionaryPrompt(
       "The quick brown fox jumps over the lazy dog",
-      "OpenWhispr, Parakeet, Alcahest"
+      "LocalFlow, Parakeet, Alcahest"
     ),
     false
   );
@@ -157,8 +157,8 @@ test("returns false when text or prompt normalizes to empty string (punctuation 
   const { matchesDictionaryPrompt } = await import("../../src/utils/dictionaryEchoFilter.js");
   assert.equal(matchesDictionaryPrompt("...", "..."), false);
   assert.equal(matchesDictionaryPrompt("!!!", ",,,"), false);
-  assert.equal(matchesDictionaryPrompt("???", "OpenWhispr, Parakeet"), false);
-  assert.equal(matchesDictionaryPrompt("OpenWhispr, Parakeet", "!!!"), false);
+  assert.equal(matchesDictionaryPrompt("???", "LocalFlow, Parakeet"), false);
+  assert.equal(matchesDictionaryPrompt("LocalFlow, Parakeet", "!!!"), false);
 });
 
 test("detects short repeated fragments from a large dictionary prompt", async () => {
@@ -177,7 +177,7 @@ test("does not classify normal or unrelated short speech as a dictionary fragmen
     await import("../../src/utils/dictionaryEchoFilter.js");
 
   assert.equal(
-    isLikelyDictionaryPromptFragment("OpenWhispr is working", LARGE_DICTIONARY_PROMPT),
+    isLikelyDictionaryPromptFragment("LocalFlow is working", LARGE_DICTIONARY_PROMPT),
     false
   );
   assert.equal(isLikelyDictionaryPromptFragment("hello there", LARGE_DICTIONARY_PROMPT), false);
@@ -198,7 +198,7 @@ test("detects repeated long dictionary terms without a character cutoff", async 
     await import("../../src/utils/dictionaryEchoFilter.js");
 
   assert.equal(
-    isLikelyDictionaryPromptFragment("OpenWhispr, OpenWhispr, OpenWhispr", LARGE_DICTIONARY_PROMPT),
+    isLikelyDictionaryPromptFragment("LocalFlow, LocalFlow, LocalFlow", LARGE_DICTIONARY_PROMPT),
     true
   );
 });
@@ -209,7 +209,7 @@ test("does not classify long non-repeated dictionary speech as a prompt fragment
 
   assert.equal(
     isLikelyDictionaryPromptFragment(
-      "OpenWhispr Parakeet Alcahest Chromium",
+      "LocalFlow Parakeet Alcahest Chromium",
       LARGE_DICTIONARY_PROMPT
     ),
     false
@@ -262,7 +262,7 @@ test("does not classify a genuinely doubled term as a looped echo", async () => 
 
   // Whisper's echo pathology loops a term many times; saying it twice is speech.
   assert.equal(
-    isLikelyDictionaryPromptFragment("OpenWhispr, OpenWhispr", LARGE_DICTIONARY_PROMPT),
+    isLikelyDictionaryPromptFragment("LocalFlow, LocalFlow", LARGE_DICTIONARY_PROMPT),
     false
   );
 });
@@ -379,8 +379,8 @@ const entries = (prompt) => prompt.split(", ");
 test("stripTrailingDictionaryEcho removes a two-term echo appended to speech", async () => {
   const { matchesDictionaryPrompt, stripTrailingDictionaryEcho } =
     await import("../../src/utils/dictionaryEchoFilter.js");
-  const text = "Appreciate the time. Thanks, all. Thanks, you. OpenWhispr, n8n.";
-  const prompt = "OpenWhispr, n8n";
+  const text = "Appreciate the time. Thanks, all. Thanks, you. LocalFlow, n8n.";
+  const prompt = "LocalFlow, n8n";
 
   assert.equal(matchesDictionaryPrompt(text, prompt), false);
   assert.equal(
@@ -391,12 +391,12 @@ test("stripTrailingDictionaryEcho removes a two-term echo appended to speech", a
 
 test("stripTrailingDictionaryEcho removes a whole recited list, case and punctuation aside", async () => {
   const { stripTrailingDictionaryEcho } = await import("../../src/utils/dictionaryEchoFilter.js");
-  const prompt = "OpenWhispr, n8n, Traefik, Tailscale, Claude Code, kubectl";
+  const prompt = "LocalFlow, n8n, Traefik, Tailscale, Claude Code, kubectl";
   const dictionary = entries(prompt);
 
   assert.equal(
     stripTrailingDictionaryEcho(
-      "All right. Appreciate the time. Thanks, you. OpenWhispr, n8n, Traefik, Tailscale, Claude Code, kubectl",
+      "All right. Appreciate the time. Thanks, you. LocalFlow, n8n, Traefik, Tailscale, Claude Code, kubectl",
       prompt,
       dictionary
     ),
@@ -408,7 +408,7 @@ test("stripTrailingDictionaryEcho removes a whole recited list, case and punctua
   );
   assert.equal(
     stripTrailingDictionaryEcho(
-      "下周发布。OpenWhispr、n8n。",
+      "下周发布。LocalFlow、n8n。",
       `以下是简体中文。语言、学习、软件、网络。 ${prompt}`,
       dictionary
     ),
@@ -418,7 +418,7 @@ test("stripTrailingDictionaryEcho removes a whole recited list, case and punctua
 
 test("stripTrailingDictionaryEcho strips a mid-list run only when it closes a long prompt", async () => {
   const { stripTrailingDictionaryEcho } = await import("../../src/utils/dictionaryEchoFilter.js");
-  const prompt = "OpenWhispr, n8n, Traefik, Tailscale, Claude Code, kubectl, Qwen, Ollama";
+  const prompt = "LocalFlow, n8n, Traefik, Tailscale, Claude Code, kubectl, Qwen, Ollama";
   const dictionary = entries(prompt);
 
   // A Whisper decoder keeps only the tail of a long prompt and recites it to the end.
@@ -438,21 +438,21 @@ test("stripTrailingDictionaryEcho strips a mid-list run only when it closes a lo
     "We shipped it. n8n, Traefik, Tailscale, Claude Code, kubectl.",
     // Out of the prompt's order, or with an entry skipped.
     "Which ones did you pick? Tailscale, Traefik, n8n.",
-    "Tools. OpenWhispr, Traefik, Tailscale.",
+    "Tools. LocalFlow, Traefik, Tailscale.",
   ]) {
     assert.equal(stripTrailingDictionaryEcho(said, prompt, dictionary), said);
   }
 
   // The dictionary stores entries oldest first, and auto-learn appends names in
   // the order they were corrected, so saying them back is dictation.
-  const names = "OpenWhispr, Kubernetes, Jonathan, Sarah, Michael";
+  const names = "LocalFlow, Kubernetes, Jonathan, Sarah, Michael";
   const reviewers = "Who reviewed it? Jonathan, Sarah, Michael.";
   assert.equal(stripTrailingDictionaryEcho(reviewers, names, entries(names)), reviewers);
 });
 
 test("stripTrailingDictionaryEcho keeps a sentence that ends on one dictionary word", async () => {
   const { stripTrailingDictionaryEcho } = await import("../../src/utils/dictionaryEchoFilter.js");
-  const prompt = "OpenWhispr, n8n, Traefik, Tailscale";
+  const prompt = "LocalFlow, n8n, Traefik, Tailscale";
 
   for (const text of [
     "The VPN was flaky, so we moved it to Tailscale.",
@@ -465,20 +465,20 @@ test("stripTrailingDictionaryEcho keeps a sentence that ends on one dictionary w
 
 test("stripTrailingDictionaryEcho keeps dictionary terms used inside speech", async () => {
   const { stripTrailingDictionaryEcho } = await import("../../src/utils/dictionaryEchoFilter.js");
-  const prompt = "OpenWhispr, n8n, Traefik, Tailscale, Claude Code";
+  const prompt = "LocalFlow, n8n, Traefik, Tailscale, Claude Code";
 
   for (const text of [
     // Leading list, then real speech: only a tail can be an appended echo.
-    "OpenWhispr, n8n. Those are the two tools I set up today.",
+    "LocalFlow, n8n. Those are the two tools I set up today.",
     // Terms mid-sentence, even consecutive ones in prompt order.
-    "Today I wired OpenWhispr, n8n and Traefik together.",
+    "Today I wired LocalFlow, n8n and Traefik together.",
     "We route it through Traefik, Tailscale.",
     // Its own sentence, but out of the prompt's order: dictation, not recital.
     "Which ones did you pick? Tailscale, Traefik.",
     // One term is a prefix of a spoken word, not the term itself.
     "It is ready. Open, n8n.",
     // A spoken word between the terms.
-    "It is ready. OpenWhispr, then n8n.",
+    "It is ready. LocalFlow, then n8n.",
   ]) {
     assert.equal(stripTrailingDictionaryEcho(text, prompt, entries(prompt)), text);
   }
@@ -486,27 +486,27 @@ test("stripTrailingDictionaryEcho keeps dictionary terms used inside speech", as
 
 test("stripTrailingDictionaryEcho does not treat an abbreviation as a sentence break", async () => {
   const { stripTrailingDictionaryEcho } = await import("../../src/utils/dictionaryEchoFilter.js");
-  const prompt = "OpenWhispr, n8n, Traefik";
+  const prompt = "LocalFlow, n8n, Traefik";
 
   for (const text of [
-    "Use the tools e.g. OpenWhispr, n8n",
-    "Use the tools, i.e. OpenWhispr, n8n.",
-    "Ask Mr. OpenWhispr, n8n",
-    "Step 1. OpenWhispr, n8n",
-    "So... OpenWhispr, n8n",
-    "Signed, A. OpenWhispr, n8n.",
-    "Wir nutzen Tools, z.B. OpenWhispr, n8n.",
-    "Das heißt, d.h. OpenWhispr, n8n.",
-    "Our stack, a.k.a. OpenWhispr, n8n.",
-    "We use tools incl. OpenWhispr, n8n.",
-    "Ask Prof. OpenWhispr, n8n.",
-    "Des outils, p. ex. OpenWhispr, n8n.",
+    "Use the tools e.g. LocalFlow, n8n",
+    "Use the tools, i.e. LocalFlow, n8n.",
+    "Ask Mr. LocalFlow, n8n",
+    "Step 1. LocalFlow, n8n",
+    "So... LocalFlow, n8n",
+    "Signed, A. LocalFlow, n8n.",
+    "Wir nutzen Tools, z.B. LocalFlow, n8n.",
+    "Das heißt, d.h. LocalFlow, n8n.",
+    "Our stack, a.k.a. LocalFlow, n8n.",
+    "We use tools incl. LocalFlow, n8n.",
+    "Ask Prof. LocalFlow, n8n.",
+    "Des outils, p. ex. LocalFlow, n8n.",
   ]) {
     assert.equal(stripTrailingDictionaryEcho(text, prompt, entries(prompt)), text);
   }
   // A year is not a list marker: the sentence before it still ends there.
   assert.equal(
-    stripTrailingDictionaryEcho("We shipped in 2026. OpenWhispr, n8n.", prompt, entries(prompt)),
+    stripTrailingDictionaryEcho("We shipped in 2026. LocalFlow, n8n.", prompt, entries(prompt)),
     "We shipped in 2026."
   );
 });
@@ -527,17 +527,17 @@ test("stripTrailingDictionaryEcho keeps an entry containing a period whole", asy
 
 test("stripTrailingDictionaryEcho never strips a snippet trigger or the script bias", async () => {
   const { stripTrailingDictionaryEcho } = await import("../../src/utils/dictionaryEchoFilter.js");
-  const dictionary = ["OpenWhispr", "n8n"];
+  const dictionary = ["LocalFlow", "n8n"];
 
   // getDictionaryHintWords appends snippet triggers after the dictionary.
-  const withTrigger = "OpenWhispr, n8n, on my way, see you";
+  const withTrigger = "LocalFlow, n8n, on my way, see you";
   for (const text of ["Text him. On my way, see you.", "Text him. n8n, on my way, see you."]) {
     assert.equal(stripTrailingDictionaryEcho(text, withTrigger, dictionary), text);
   }
   // A recital of the whole prompt runs on into the triggers after the dictionary.
   assert.equal(
     stripTrailingDictionaryEcho(
-      "Thanks, you. OpenWhispr, n8n, on my way, see you.",
+      "Thanks, you. LocalFlow, n8n, on my way, see you.",
       withTrigger,
       dictionary
     ),
@@ -545,14 +545,14 @@ test("stripTrailingDictionaryEcho never strips a snippet trigger or the script b
   );
 
   // The Chinese script bias's generic words are not dictionary entries.
-  const biased = "以下是简体中文。语言、学习、软件、网络。 OpenWhispr, n8n";
+  const biased = "以下是简体中文。语言、学习、软件、网络。 LocalFlow, n8n";
   assert.equal(
     stripTrailingDictionaryEcho("我们看看。语言、学习。", biased, dictionary),
     "我们看看。语言、学习。"
   );
   assert.equal(
-    stripTrailingDictionaryEcho("我们看看。软件、网络、OpenWhispr。", biased, dictionary),
-    "我们看看。软件、网络、OpenWhispr。"
+    stripTrailingDictionaryEcho("我们看看。软件、网络、LocalFlow。", biased, dictionary),
+    "我们看看。软件、网络、LocalFlow。"
   );
 });
 
@@ -561,16 +561,16 @@ test("stripTrailingDictionaryEcho leaves a whole-response echo to matchesDiction
     await import("../../src/utils/dictionaryEchoFilter.js");
 
   assert.equal(
-    stripTrailingDictionaryEcho("OpenWhispr, n8n.", "OpenWhispr, n8n", ["OpenWhispr", "n8n"]),
-    "OpenWhispr, n8n."
+    stripTrailingDictionaryEcho("LocalFlow, n8n.", "LocalFlow, n8n", ["LocalFlow", "n8n"]),
+    "LocalFlow, n8n."
   );
-  assert.equal(matchesDictionaryPrompt("OpenWhispr, n8n.", "OpenWhispr, n8n"), true);
+  assert.equal(matchesDictionaryPrompt("LocalFlow, n8n.", "LocalFlow, n8n"), true);
 });
 
 test("stripTrailingDictionaryEcho only compares against the prompt it was given", async () => {
   const { stripTrailingDictionaryEcho } = await import("../../src/utils/dictionaryEchoFilter.js");
-  const text = "Thanks, you. OpenWhispr, n8n.";
-  const dictionary = ["OpenWhispr", "n8n", "Traefik", "Tailscale"];
+  const text = "Thanks, you. LocalFlow, n8n.";
+  const dictionary = ["LocalFlow", "n8n", "Traefik", "Tailscale"];
 
   assert.equal(stripTrailingDictionaryEcho(text, null, dictionary), text);
   assert.equal(stripTrailingDictionaryEcho(text, "", dictionary), text);
@@ -580,14 +580,14 @@ test("stripTrailingDictionaryEcho only compares against the prompt it was given"
 
 test("stripTrailingDictionaryEcho returns non-string input untouched", async () => {
   const { stripTrailingDictionaryEcho } = await import("../../src/utils/dictionaryEchoFilter.js");
-  const prompt = "OpenWhispr, n8n";
+  const prompt = "LocalFlow, n8n";
 
   assert.equal(stripTrailingDictionaryEcho(null, prompt, entries(prompt)), null);
   assert.equal(stripTrailingDictionaryEcho(undefined, prompt, entries(prompt)), undefined);
   assert.deepEqual(stripTrailingDictionaryEcho({ text: "x" }, prompt, entries(prompt)), {
     text: "x",
   });
-  const text = "Thanks, you. OpenWhispr, n8n.";
-  assert.equal(stripTrailingDictionaryEcho(text, ["OpenWhispr", "n8n"], entries(prompt)), text);
+  const text = "Thanks, you. LocalFlow, n8n.";
+  assert.equal(stripTrailingDictionaryEcho(text, ["LocalFlow", "n8n"], entries(prompt)), text);
   assert.equal(stripTrailingDictionaryEcho(text, prompt, undefined), text);
 });

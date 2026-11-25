@@ -122,11 +122,11 @@ test("migration is Windows-only", () => {
 test("Windows and Linux detect a login launch from the flag on argv", () => {
   for (const platform of ["win32", "linux"]) {
     assert.equal(
-      wasLaunchedHidden({ platform, argv: ["OpenWhispr.exe", HIDDEN_LAUNCH_FLAG] }),
+      wasLaunchedHidden({ platform, argv: ["LocalFlow.exe", HIDDEN_LAUNCH_FLAG] }),
       true,
       platform
     );
-    assert.equal(wasLaunchedHidden({ platform, argv: ["OpenWhispr.exe"] }), false, platform);
+    assert.equal(wasLaunchedHidden({ platform, argv: ["LocalFlow.exe"] }), false, platform);
   }
 });
 
@@ -136,7 +136,7 @@ test("macOS detects a login launch from wasOpenedAtLogin, not from argv", () => 
   assert.equal(
     wasLaunchedHidden({
       platform: "darwin",
-      argv: ["OpenWhispr"],
+      argv: ["LocalFlow"],
       loginItemSettings: { wasOpenedAtLogin: true },
     }),
     true
@@ -144,7 +144,7 @@ test("macOS detects a login launch from wasOpenedAtLogin, not from argv", () => 
   assert.equal(
     wasLaunchedHidden({
       platform: "darwin",
-      argv: ["OpenWhispr", HIDDEN_LAUNCH_FLAG],
+      argv: ["LocalFlow", HIDDEN_LAUNCH_FLAG],
       loginItemSettings: { wasOpenedAtLogin: false },
     }),
     false
@@ -154,7 +154,7 @@ test("macOS detects a login launch from wasOpenedAtLogin, not from argv", () => 
 test("a relaunch drops the hidden-launch flag and keeps every other arg", () => {
   assert.deepEqual(
     getRelaunchOptions({
-      argv: ["OpenWhispr.exe", HIDDEN_LAUNCH_FLAG, "--log-level=debug"],
+      argv: ["LocalFlow.exe", HIDDEN_LAUNCH_FLAG, "--log-level=debug"],
       protocol: "openwhispr",
     }),
     { args: ["--log-level=debug"] }
@@ -165,7 +165,7 @@ test("a relaunch drops the deep link that cold-started the app", () => {
   assert.deepEqual(
     getRelaunchOptions({
       argv: [
-        "OpenWhispr.exe",
+        "LocalFlow.exe",
         "openwhispr://auth/callback?bearer_token=stale",
         "--proxy-server=http://proxy:8080",
       ],

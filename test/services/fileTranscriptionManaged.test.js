@@ -66,7 +66,7 @@ const cfg = (overrides) => ({
   ...overrides,
 });
 
-test("managed transcription outranks OpenWhispr Cloud and local Whisper on the upload lane", async (t) => {
+test("managed transcription outranks LocalFlow Cloud and local Whisper on the upload lane", async (t) => {
   const { window } = installBrowserGlobals(t);
   const vite = await createRendererServer(t, {
     cachePrefix: "openwhispr-file-managed-",

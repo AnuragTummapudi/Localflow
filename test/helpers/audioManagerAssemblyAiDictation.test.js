@@ -301,13 +301,13 @@ test("a rewrite of a transcript that recited the dictionary is not used", async 
     cloudTranscriptionModel: "dictation",
     transcriptionMode: "providers",
     assemblyaiApiKey: "aai-key",
-    customDictionary: ["Piha", "OpenWhispr", "Orukeet"],
+    customDictionary: ["Piha", "LocalFlow", "Orukeet"],
     snippets: [],
     sharedDictionaryHints: { space: [], workspace: [] },
   });
   loaded.window.electronAPI.proxyAssemblyAiTranscription = async () => ({
-    text: "Move the meeting to Thursday. Piha, OpenWhispr, Orukeet",
-    cleanedText: "Move the meeting to Thursday. Piha, OpenWhispr, Orukeet.",
+    text: "Move the meeting to Thursday. Piha, LocalFlow, Orukeet",
+    cleanedText: "Move the meeting to Thursday. Piha, LocalFlow, Orukeet.",
   });
   let cleanupOptions;
 

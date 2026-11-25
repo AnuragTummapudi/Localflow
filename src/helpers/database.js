@@ -1539,7 +1539,7 @@ class DatabaseManager {
         "CREATE INDEX IF NOT EXISTS idx_connector_actions_connector ON connector_actions(connector, created_at)"
       );
       // Destination labels name channels and people in someone's workspace,
-      // so a receipt belongs to the OpenWhispr account that made it. Tables
+      // so a receipt belongs to the LocalFlow account that made it. Tables
       // created before the column existed gain it here.
       try {
         this.db.exec("ALTER TABLE connector_actions ADD COLUMN account_id TEXT");

@@ -80,13 +80,13 @@ test("a word in Personal and a shared list is sent once, in the personal spellin
   const { setSettings, createManager } = await setUp(t, "openwhispr-dictionary-prompt-dedupe-");
   setSettings(
     dictionarySettings({
-      personal: ["OpenWhispr"],
+      personal: ["LocalFlow"],
       space: ["Openwhispr", "Qdrant"],
       workspace: ["OPENWHISPR", "ARR"],
     })
   );
 
-  assert.equal(createManager().getCustomDictionaryPrompt(), "ARR, Qdrant, OpenWhispr");
+  assert.equal(createManager().getCustomDictionaryPrompt(), "ARR, Qdrant, LocalFlow");
 });
 
 test("the OpenAI transcription request carries the formatted prompt", async (t) => {

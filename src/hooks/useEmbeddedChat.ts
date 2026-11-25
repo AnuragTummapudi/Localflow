@@ -28,7 +28,7 @@ interface UseEmbeddedChatOptions {
    * an attendee rather than the user left in.
    */
   noteOwnedByUser?: boolean;
-  /** The signed-in user's OpenWhispr address, never listed as an attendee. */
+  /** The signed-in user's LocalFlow address, never listed as an attendee. */
   selfEmail?: string | null;
   /** The note's calendar event, whose organizer main adds to the attendees. */
   noteCalendarEventId?: string | null;

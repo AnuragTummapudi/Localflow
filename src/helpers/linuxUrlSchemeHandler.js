@@ -5,7 +5,7 @@ const { execFileSync } = require("child_process");
 const { quoteExecPath, resolveExecutablePath } = require("./linuxAutostart");
 
 const XDG_TOOL_TIMEOUT_MS = 3000;
-const PACKAGED_DESKTOP_FILE = "open-whispr.desktop";
+const PACKAGED_DESKTOP_FILE = "localflow.desktop";
 
 // Characters the Desktop Entry spec says must be quoted in an Exec argument.
 const EXEC_RESERVED_CHARACTERS = /[\s"'\\><~|&;$*?#()`]/;
@@ -24,7 +24,7 @@ function buildHandlerEntry(protocol, launchCommand) {
   return [
     "[Desktop Entry]",
     "Type=Application",
-    "Name=OpenWhispr",
+    "Name=LocalFlow",
     `Exec=${[...launchCommand.map(formatExecArg), "%U"].join(" ")}`,
     "Terminal=false",
     "NoDisplay=true",

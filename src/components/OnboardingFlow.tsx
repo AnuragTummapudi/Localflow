@@ -55,7 +55,7 @@ import { validateHotkeyForSlot } from "../utils/hotkeyValidation";
 import { getPlatform } from "../utils/platform";
 import { ACCESSIBILITY_SKIPPED_KEY, areRequiredPermissionsMet } from "../utils/permissions";
 import { cloudPost } from "../services/cloudApi";
-import { signOut } from "../lib/auth";
+import { AUTH_URL, signOut } from "../lib/auth";
 import logger from "../utils/logger";
 import {
   COMPACT_STEPS,
@@ -136,7 +136,8 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   } = useOnboardingSession();
 
   useEffect(() => {
-    if (!localOnly || session.currentStepId !== "auth") return;
+    // No account service configured (LocalFlow's default): everyone continues as a guest.
+    if ((!localOnly && AUTH_URL) || session.currentStepId !== "auth") return;
     setAuthPath("guest");
     goTo("permissions");
   }, [localOnly, session.currentStepId, setAuthPath, goTo]);

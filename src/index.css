@@ -10,7 +10,7 @@
 @custom-variant agent (&:where(.agent-window *));
 
 @theme {
-  /* OpenWhispr Theme — registers color tokens with Tailwind v4.
+  /* LocalFlow Theme — registers color tokens with Tailwind v4.
      These are the light-mode defaults; .dark overrides them below. */
   /* Midpoint of the brand glass gradient (#5588F0 → #3466E2) so tints, rings and links match it. */
   --color-primary: #4577e9;
@@ -857,7 +857,7 @@ body:has(.onboarding-canvas) kbd {
   }
 }
 
-/* OpenWhispr Brand Typography */
+/* LocalFlow Brand Typography */
 .brand-heading {
   font-family: var(--font-family-display);
   font-weight: 600;

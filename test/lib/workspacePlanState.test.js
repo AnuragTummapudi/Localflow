@@ -325,7 +325,7 @@ test("seats used over the purchased count widen the meter; missing seats_used re
   assert.equal(legacy.usage[0].total, 3);
 });
 
-test("Business owner billed without Stripe: invoiced by OpenWhispr, no Stripe buttons", () => {
+test("Business owner billed without Stripe: invoiced by LocalFlow, no Stripe buttons", () => {
   const state = workspacePlanState(
     workspace({ stripe_subscription_id: null, has_subscription: true }),
     people(3, 0),

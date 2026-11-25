@@ -3,7 +3,7 @@ const crypto = require("crypto");
 const PENDING_TTL_MS = 10 * 60 * 1000;
 
 // A pending action may only be sent under the connection it was prepared on:
-// another OpenWhispr account, another provider login, or a reconnect
+// another LocalFlow account, another provider login, or a reconnect
 // (generation bump) must not inherit it.
 function bindingsMatch(a, b) {
   return Boolean(

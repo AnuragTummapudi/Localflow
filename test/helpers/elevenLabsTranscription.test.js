@@ -74,11 +74,11 @@ test("dictionary words go out as repeated keyterms parts after sanitising", asyn
   const { fetchImpl, calls } = makeFetch(200, { text: "ok" });
 
   const result = await transcribeWithElevenLabs(
-    { audioBuffer: AUDIO, keyterms: ["OpenWhispr", " Kubernetes  cluster ", "{tag}"], apiKey: "k" },
+    { audioBuffer: AUDIO, keyterms: ["LocalFlow", " Kubernetes  cluster ", "{tag}"], apiKey: "k" },
     fetchImpl
   );
 
-  assert.deepEqual(result.acceptedKeyterms, ["OpenWhispr", "Kubernetes cluster"]);
+  assert.deepEqual(result.acceptedKeyterms, ["LocalFlow", "Kubernetes cluster"]);
   assert.deepEqual(calls[0].init.body.getAll("keyterms"), result.acceptedKeyterms);
 });
 
@@ -201,7 +201,7 @@ test("a 422 validation error is a bad request", async () => {
   });
   await assert.rejects(
     transcribeWithElevenLabs(
-      { audioBuffer: AUDIO, keyterms: ["OpenWhispr"], apiKey: "k" },
+      { audioBuffer: AUDIO, keyterms: ["LocalFlow"], apiKey: "k" },
       fetchImpl
     ),
     (error) => error.code === "PROVIDER_BAD_REQUEST"
@@ -231,7 +231,7 @@ test("a recording too short for ElevenLabs represents silence as well", async (t
   t.mock.method(debugLogger, "debug", (message, meta) => logged.push({ message, meta }));
   const { fetchImpl, calls } = makeFetch(400, ELEVENLABS_AUDIO_TOO_SHORT);
   const result = await transcribeWithElevenLabs(
-    { audioBuffer: AUDIO, keyterms: ["OpenWhispr"], apiKey: "k" },
+    { audioBuffer: AUDIO, keyterms: ["LocalFlow"], apiKey: "k" },
     fetchImpl
   );
   // The whole request was refused, so its keyterm was not accepted.
@@ -312,7 +312,7 @@ test("a refusal that isn't about keyterms is not retried", async () => {
   const other = makeFetch(400, ELEVENLABS_BAD_AUDIO);
   await assert.rejects(
     transcribeWithElevenLabs(
-      { audioBuffer: AUDIO, keyterms: ["OpenWhispr"], apiKey: "k" },
+      { audioBuffer: AUDIO, keyterms: ["LocalFlow"], apiKey: "k" },
       other.fetchImpl
     ),
     (error) => error.code === "PROVIDER_BAD_REQUEST"
@@ -335,7 +335,7 @@ test("unrelated errors mentioning keywords do not upload the recording twice", a
     let uploads = 0;
     await assert.rejects(
       transcribeWithElevenLabs(
-        { audioBuffer: AUDIO, keyterms: ["OpenWhispr"], apiKey: "k" },
+        { audioBuffer: AUDIO, keyterms: ["LocalFlow"], apiKey: "k" },
         async () => {
           uploads++;
           return new Response(body, { status });
@@ -352,7 +352,7 @@ test("cancelling during a keyterm rejection prevents the second audio upload", a
   let uploads = 0;
   await assert.rejects(
     transcribeWithElevenLabs(
-      { audioBuffer: AUDIO, keyterms: ["OpenWhispr"], apiKey: "k", signal: controller.signal },
+      { audioBuffer: AUDIO, keyterms: ["LocalFlow"], apiKey: "k", signal: controller.signal },
       async () => {
         uploads++;
         controller.abort();
@@ -374,7 +374,7 @@ test("the ElevenLabs canary fails when the successful request omitted its keyter
       ? Response.json(ELEVENLABS_KEYTERM_REFUSALS[0], { status: 400 })
       : Response.json({ text: "" });
   });
-  assert.deepEqual(hintLists, [["OpenWhispr"], []]);
+  assert.deepEqual(hintLists, [["LocalFlow"], []]);
   assert.equal(rejected.ok, false);
   assert.match(rejected.detail, /keyterm/i);
 

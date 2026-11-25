@@ -108,7 +108,7 @@ const policiesListing = (...subkeys) =>
     ...["Microsoft", ...subkeys].map((key) => `HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\${key}`),
   ].join("\r\n");
 
-// reg.exe without the OpenWhispr key or, `blocked`, unable to read any key.
+// reg.exe without the LocalFlow key or, `blocked`, unable to read any key.
 function registryWithoutPolicy({ blocked = false } = {}) {
   return async () => {
     if (blocked)
@@ -125,11 +125,11 @@ function registryExport(lines) {
   return (run) =>
     readWindowsValues(async (command, args, options) => {
       run?.(command, args, options);
-      if (args[0] === "query") return { stdout: policiesListing("OpenWhispr") };
+      if (args[0] === "query") return { stdout: policiesListing("LocalFlow") };
       const text = [
         "Windows Registry Editor Version 5.00",
         "",
-        "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\OpenWhispr]",
+        "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\LocalFlow]",
         ...lines,
         "",
       ].join("\r\n");
@@ -144,21 +144,21 @@ test("Windows reader exports the 64-bit machine key and keeps typed, Unicode val
   const values = await registryExport([
     `"Policy"="${policy}"`,
     '"RequireSignIn"=dword:00000000',
-    '"AuditLogPath"="C:\\\\ProgramData\\\\OpenWhispr\\\\Audit"',
+    '"AuditLogPath"="C:\\\\ProgramData\\\\LocalFlow\\\\Audit"',
     '"Unrelated"=hex(2):43,00,00,00',
   ])((...args) => {
     command = args;
   });
   assert.deepEqual(JSON.parse(values.Policy), defaultDevicePolicy());
   assert.equal(values.RequireSignIn, false);
-  assert.equal(values.AuditLogPath, "C:\\ProgramData\\OpenWhispr\\Audit");
+  assert.equal(values.AuditLogPath, "C:\\ProgramData\\LocalFlow\\Audit");
   assert.equal(
     command[0],
     path.win32.join(process.env.SystemRoot || "C:\\Windows", "System32", "reg.exe")
   );
   assert.deepEqual(
     command[1].filter((arg) => arg !== command[1][2]),
-    ["export", "HKLM\\SOFTWARE\\Policies\\OpenWhispr", "/y", "/reg:64"]
+    ["export", "HKLM\\SOFTWARE\\Policies\\LocalFlow", "/y", "/reg:64"]
   );
   assert.equal(command[2].windowsHide, true);
   assert.equal(fs.existsSync(command[1][2]), false);
@@ -317,7 +317,7 @@ test("evidence of a deployment is the policy key or file, not the reader's succe
       platform: "win32",
       run: async (command, args) => {
         query = args;
-        return { stdout: policiesListing("OpenWhispr") };
+        return { stdout: policiesListing("LocalFlow") };
       },
     }),
     true

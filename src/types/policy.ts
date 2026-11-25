@@ -1,7 +1,7 @@
 import type { InferenceMode } from "./electron";
 
 /**
- * Organization policy delivered by the OpenWhispr API and enforced by the app.
+ * Organization policy delivered by the LocalFlow API and enforced by the app.
  *
  * Mirrors the canonical schema in `openwhispr-api/lib/policy-schema.ts` and
  * `openwhispr-admin/lib/policy-schema.ts` — keep the three in sync. Mode ids are

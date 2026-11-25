@@ -580,7 +580,7 @@ test("a disconnect during a refresh leaves the login cleared", async () => {
   assert.equal(credentials.saves.length, 0);
 });
 
-test("an OpenWhispr account switch during a refresh saves only into the account the action belongs to", async () => {
+test("an LocalFlow account switch during a refresh saves only into the account the action belongs to", async () => {
   const credentials = memoryCredentials(EXPIRED, { connectorId: "gmail" });
   const { auth, slot } = await setup({
     credentials,
@@ -785,7 +785,7 @@ test("a login issued to another OAuth client needs a reconnect, without calling 
   assert.equal((await same.auth.getAccessToken(BINDING)).token, "access-2");
 });
 
-test("two OpenWhispr accounts' logins never share a refresh, even at the same generation", async () => {
+test("two LocalFlow accounts' logins never share a refresh, even at the same generation", async () => {
   const credentials = memoryCredentials(EXPIRED, { connectorId: "gmail" });
   credentials.replace(
     "acct-2",
@@ -839,7 +839,7 @@ test("a refused grant shared with a connected calendar is not revoked, and still
   assert.equal(credentials.saves.length, 0);
 });
 
-// Another OpenWhispr account on this device, signed in to Gmail as `login`.
+// Another LocalFlow account on this device, signed in to Gmail as `login`.
 function withSecondAccount(login) {
   const credentials = memoryCredentials(CONNECTED, { connectorId: "gmail" });
   credentials.replace("acct-2", "gmail", login, 0);
@@ -852,7 +852,7 @@ const SAME_USER_ELSEWHERE = {
   refreshToken: "refresh-acct-2",
 };
 
-test("a grant another OpenWhispr account's Gmail login holds is kept, unless the device is erased", async () => {
+test("a grant another LocalFlow account's Gmail login holds is kept, unless the device is erased", async () => {
   // Google's revoke would end acct-2's login to the same Google user too.
   const shared = await setup({
     credentials: withSecondAccount(SAME_USER_ELSEWHERE),

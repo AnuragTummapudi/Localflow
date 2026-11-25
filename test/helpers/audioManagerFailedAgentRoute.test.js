@@ -107,7 +107,7 @@ test("a transcript that succeeded is not lost when the agent selection edit fail
   assert.equal(options.errorCode, "SELECTION_EDIT_CAPTURE_FAILED");
 });
 
-test("an OpenWhispr Cloud transcript is kept under Cloud's client id when the edit fails", async (t) => {
+test("an LocalFlow Cloud transcript is kept under Cloud's client id when the edit fails", async (t) => {
   const onLine = Object.getOwnPropertyDescriptor(globalThis.navigator, "onLine");
   Object.defineProperty(globalThis.navigator, "onLine", { value: true, configurable: true });
   t.after(() => {

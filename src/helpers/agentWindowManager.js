@@ -453,7 +453,7 @@ class AgentWindowManager {
     this.keyboardFocus = false;
     clearTimeout(this.linuxFocusRetry);
     if (this.platform === "win32") {
-      // focus() activated OpenWhispr; blur hands the foreground back. A window
+      // focus() activated LocalFlow; blur hands the foreground back. A window
       // that no longer has it (hidden, or the user clicked away) must not
       // blur: that can move the foreground while a press is copying a selection.
       if (win.isFocused()) win.blur();

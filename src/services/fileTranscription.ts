@@ -146,7 +146,7 @@ export async function transcribeFile(
     durationSeconds?: number;
   } = {}
 ): Promise<FileTranscriptionResult> {
-  // Managed enterprise STT outranks every personal lane, OpenWhispr Cloud and
+  // Managed enterprise STT outranks every personal lane, LocalFlow Cloud and
   // local included: under managed_required no audio may leave the tenant.
   const refresh = refreshEnterpriseIdentityForUse();
   if (refresh) await refresh;

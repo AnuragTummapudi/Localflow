@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 
-// One login per OpenWhispr account and connector. The file name hashes the
+// One login per LocalFlow account and connector. The file name hashes the
 // account id, so any id is a safe file name, and one account's login is
 // never overwritten by, or read as, another's.
 function slotFor(accountId, connectorId) {

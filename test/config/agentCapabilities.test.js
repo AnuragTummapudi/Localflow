@@ -184,7 +184,7 @@ test("the description tells the model to explain how to enable each one", async 
   assert.match(text, /tell them how to enable it instead of attempting it/);
   assert.match(
     text,
-    /^- Web search: needs the user to sign in to OpenWhispr in Settings → Profile\.$/m
+    /^- Web search: needs the user to sign in to LocalFlow in Settings → Profile\.$/m
   );
   assert.match(
     text,
@@ -249,7 +249,7 @@ test("an expired paid connector keeps the reconnect closing line", async () => {
       `- Slack: the connection has expired; the user can reconnect it in ${LOCATIONS.connectors}.`
     )
   );
-  assert.doesNotMatch(text, /never on connecting it|paid OpenWhispr plan/);
+  assert.doesNotMatch(text, /never on connecting it|paid LocalFlow plan/);
 });
 
 test("signed-out connector guidance asks for sign-in instead of connecting", async () => {
@@ -260,7 +260,7 @@ test("signed-out connector guidance asks for sign-in instead of connecting", asy
   assert.match(text, /on what sending it needs, as its line below says, never on connecting it/);
   assert.ok(
     text.includes(
-      `- Integrations (Email, Slack, Linear, GitHub, Salesforce): needs the user to sign in to OpenWhispr in ${LOCATIONS.account}.`
+      `- Integrations (Email, Slack, Linear, GitHub, Salesforce): needs the user to sign in to LocalFlow in ${LOCATIONS.account}.`
     )
   );
   assert.doesNotMatch(text, /Connect Slack and I can post this/);
@@ -318,7 +318,7 @@ test("models without tools point to the existing documentation site", async () =
     { name: "Tools", reason: "modelTooSmall", where: LOCATIONS.models },
   ]);
   assert.match(text, /https:\/\/docs\.openwhispr\.com/);
-  assert.doesNotMatch(text, /Support → OpenWhispr Help/);
+  assert.doesNotMatch(text, /Support → LocalFlow Help/);
 });
 
 test("Salesforce can offer main's connection card when its configured login is missing", async () => {

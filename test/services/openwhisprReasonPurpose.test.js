@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-test("OpenWhispr reasoning labels only dictation-agent requests for server enforcement", async (t) => {
+test("LocalFlow reasoning labels only dictation-agent requests for server enforcement", async (t) => {
   const originalWindow = globalThis.window;
   const requests = [];
   globalThis.window = {
@@ -101,7 +101,7 @@ test("OpenWhispr reasoning labels only dictation-agent requests for server enfor
   assert.equal(requests[2].purpose, "translation");
 });
 
-test("OpenWhispr reasoning splits teammates' words into sharedDictionary", async (t) => {
+test("LocalFlow reasoning splits teammates' words into sharedDictionary", async (t) => {
   const originalWindow = globalThis.window;
   const requests = [];
   globalThis.window = {

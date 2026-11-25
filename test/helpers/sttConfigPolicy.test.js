@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const loadPolicy = () => import("../../src/helpers/sttConfigPolicy.js");
 
 describe("needsSttConfigBeforeStart", () => {
-  test("signed-in OpenWhispr cloud mode blocks the start on the config", async () => {
+  test("signed-in LocalFlow cloud mode blocks the start on the config", async () => {
     const { needsSttConfigBeforeStart } = await loadPolicy();
     assert.equal(
       needsSttConfigBeforeStart({

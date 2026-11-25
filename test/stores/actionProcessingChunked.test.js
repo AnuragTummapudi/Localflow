@@ -629,7 +629,7 @@ test("the merge preserves a custom template's instructions without imposing exha
 
 test("a local model reached through dictation cleanup is summarised in parts too", async (t) => {
   // Note formatting on its default mode follows dictation cleanup when the user
-  // is not on OpenWhispr Cloud, so a local cleanup model answers the request.
+  // is not on LocalFlow Cloud, so a local cleanup model answers the request.
   const { store, calls, updates, budgetCalls } = await loadStore(t, {
     mode: "openwhispr",
     failFirst: true,

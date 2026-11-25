@@ -90,7 +90,7 @@ export function ConnectorLoginRow({
   }, []);
 
   // Both notes are about the login this row just removed, which belonged to
-  // the OpenWhispr account that was active then.
+  // the LocalFlow account that was active then.
   useEffect(
     () =>
       window.electronAPI?.onActiveAccountScopeChanged?.(() => {

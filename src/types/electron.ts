@@ -3313,7 +3313,7 @@ declare global {
         callback: (state: { generation: number; hasToken: boolean }) => void
       ) => () => void;
 
-      // OpenWhispr Cloud API
+      // LocalFlow Cloud API
       cloudTranscribe?: (
         audioBuffer: ArrayBuffer,
         opts: {

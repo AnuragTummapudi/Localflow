@@ -70,7 +70,7 @@ function createConnectorPolicyResolver({
       const expectedAuthGeneration = getAuthGeneration();
       const authHeaders = await getAuthHeader(event);
       if (!authHeaders || typeof authHeaders !== "object") return "unavailable";
-      // Connector logins outlive an OpenWhispr sign-out, so no account means
+      // Connector logins outlive an LocalFlow sign-out, so no account means
       // no action (unlike screen context, where signed out is allowed).
       if (!authHeaders.Authorization && !authHeaders.Cookie) return "signed_out";
       // Assigned before the fetch: the deadline's fallback peeks this request.

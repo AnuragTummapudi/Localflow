@@ -180,7 +180,7 @@ test("isTermLikeSharedWord drops phrases led by an instruction verb and chat rol
     "Output",
     "Say",
     "Do",
-    "OpenWhispr",
+    "LocalFlow",
     "St. Louis",
     "re:Invent",
     "10:30",

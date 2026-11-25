@@ -118,7 +118,7 @@ test("a window whose first seed loses the race takes the list the other window s
   assert.deepEqual(seeds, ["seeded", "refused"]);
   assert.deepEqual(stored, ["Kubernetes"]);
   // Startup then adds the agent name optimistically; its write never settles here.
-  const withoutAgentName = (words) => words.filter((word) => word !== "OpenWhispr");
+  const withoutAgentName = (words) => words.filter((word) => word !== "LocalFlow");
   for (const window of [controlPanel, dictation]) {
     assert.deepEqual(
       withoutAgentName(window.store.useSettingsStore.getState().customDictionary),
@@ -283,7 +283,7 @@ test("dictionary deltas carry the database account through token rotation and si
         onDatabaseScope = callback;
         return () => {};
       },
-      getDictionary: async () => ["OpenWhispr"],
+      getDictionary: async () => ["LocalFlow"],
       getSnippets: async () => [],
       applyDictionaryChanges: (_changes, owner) => {
         owners.push(owner);
@@ -326,7 +326,7 @@ for (const pending of ["write", "read"]) {
           onDatabaseScope = callback;
           return () => {};
         },
-        getDictionary: async () => ["OpenWhispr", "A's word"],
+        getDictionary: async () => ["LocalFlow", "A's word"],
         getSnippets: async () => [],
         applyDictionaryChanges: () => new Promise((resolve) => (finishWrite = resolve)),
       },
@@ -348,7 +348,7 @@ for (const pending of ["write", "read"]) {
       finishWrite({ success: true, added: 1, removed: 0 });
       await settle();
     }
-    finishRead?.(["OpenWhispr", "A's word", "A's new word"]);
+    finishRead?.(["LocalFlow", "A's word", "A's new word"]);
     await settle();
     await settle();
 
@@ -375,7 +375,7 @@ test("a refused dictionary delta restores the stored list without starting a syn
         accountId: "account-a",
         visibleAccountId: "account-a",
       }),
-      getDictionary: async () => ["OpenWhispr", "A's word"],
+      getDictionary: async () => ["LocalFlow", "A's word"],
       getSnippets: async () => [],
       applyDictionaryChanges: async () => ({
         success: false,

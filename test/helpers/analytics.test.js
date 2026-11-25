@@ -50,7 +50,7 @@ test("analytics counts the word fixture the API and the mobile app share", () =>
     ["我今天很高兴", 4],
     ["東京タワーに行きました。", 5],
     ["안녕하세요 반갑습니다", 2],
-    ["OpenWhispr 很好用", 3],
+    ["LocalFlow 很好用", 3],
     ["   ", 0],
   ]) {
     assert.equal(countSpokenWords(text), words, text);
@@ -72,7 +72,7 @@ test("analytics resolves local, cloud, and BYOK modes", () => {
 test("analytics credits a fallback to the provider that actually ran", () => {
   // Local whisper failed and the user's OpenAI key transcribed instead.
   assert.equal(resolveAnalyticsMode({ useLocalWhisper: true }, "openai-fallback"), "byok");
-  // A streaming provider name cannot tell BYOK from OpenWhispr Cloud, so the
+  // A streaming provider name cannot tell BYOK from LocalFlow Cloud, so the
   // selected settings still decide.
   assert.equal(
     resolveAnalyticsMode(

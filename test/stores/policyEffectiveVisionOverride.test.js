@@ -32,7 +32,7 @@ const managedByokPolicy = (allowedByokProviders) => ({
   },
 });
 
-// Assistant on OpenWhispr Cloud, screen context on, "Separate vision model"
+// Assistant on LocalFlow Cloud, screen context on, "Separate vision model"
 // switched on but never given a provider or model.
 const unconfiguredOverride = {
   _llmScopeKeysMigrated: "1",

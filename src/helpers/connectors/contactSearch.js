@@ -110,7 +110,7 @@ function identifiedSpeakers(mappings, profiles) {
 /**
  * The note chat's attendee lookup (connector-note-attendees): the note's
  * participants, then the speakers identified in it, then its calendar
- * event's organizer. Besides the stored exclusions, the user's OpenWhispr
+ * event's organizer. Besides the stored exclusions, the user's LocalFlow
  * address and their Gmail login's address are theirs too, even when neither
  * is one of their calendar accounts.
  */

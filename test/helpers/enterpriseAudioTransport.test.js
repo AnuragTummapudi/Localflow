@@ -35,7 +35,7 @@ before(async () => {
     "-days",
     "2",
     "-subj",
-    "/CN=OpenWhispr test CA"
+    "/CN=LocalFlow test CA"
   );
   openssl(
     "req",

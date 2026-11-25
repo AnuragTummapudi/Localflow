@@ -5,7 +5,7 @@ const { createRendererServer, installBrowserGlobals } = require("../lib/renderer
 const table = require("../../src/models/localSetupTable.json");
 
 // Josh's must-have: a switched-off, unavailable or policy-hidden feature ends up
-// off, on this device with no model — never on OpenWhispr Cloud, even for a
+// off, on this device with no model — never on LocalFlow Cloud, even for a
 // signed-in user and after a restart.
 
 const mac = (o) => ({
@@ -201,7 +201,7 @@ test("restart keeps every switched-off scope local", async (t) => {
   storage.removeItem("_dictationAgentSeeded");
   // Startup's reconciles run too. The agent's name is already in the
   // dictionary, so startup has no dictionary write to make.
-  storage.setItem("customDictionary", JSON.stringify(["OpenWhispr"]));
+  storage.setItem("customDictionary", JSON.stringify(["LocalFlow"]));
   vite.moduleGraph.invalidateAll();
   const restarted = await loadStore(vite);
   await restarted.initializeSettings();

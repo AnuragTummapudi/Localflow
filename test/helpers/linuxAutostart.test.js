@@ -230,7 +230,7 @@ test(
 
     writeEntry(
       getDesktopFilePath(),
-      "[Desktop Entry]\nType=Application\nName=OpenWhispr\nX-GNOME-Autostart-enabled=false\n"
+      "[Desktop Entry]\nType=Application\nName=LocalFlow\nX-GNOME-Autostart-enabled=false\n"
     );
     assert.equal(isAutostartEnabled(), false);
   })
@@ -243,7 +243,7 @@ test(
 
     writeEntry(
       getDesktopFilePath(),
-      "[Desktop Entry]\nType=Application\nName=OpenWhispr\nHidden=TRUE\n"
+      "[Desktop Entry]\nType=Application\nName=LocalFlow\nHidden=TRUE\n"
     );
     assert.equal(isAutostartEnabled(), false);
   })

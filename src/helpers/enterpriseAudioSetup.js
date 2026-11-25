@@ -43,7 +43,7 @@ const REPORTED_AS = {
   SECURE_STORAGE_UNAVAILABLE: "CREDENTIAL_MISSING",
   CA_UNAVAILABLE: "TLS_FAILED",
 };
-// Failures that say nothing about this device's connection: the OpenWhispr
+// Failures that say nothing about this device's connection: the LocalFlow
 // API's own refusals and this app's policy or setup refusals. They are never
 // reported as a device check, so they can't overwrite the last real result.
 const SETUP_MESSAGE_KEYS = {
@@ -69,7 +69,7 @@ const LOCAL_CODES = new Set([
   "MANAGED_CONFIG_AMBIGUOUS",
 ]);
 
-// OpenWhispr API errors carry their HTTP status; provider and network errors never do.
+// LocalFlow API errors carry their HTTP status; provider and network errors never do.
 function apiRefusalCode(error) {
   if (!Number.isInteger(error?.status)) return null;
   if (["SSO_REQUIRED", "ENTERPRISE_REQUIRED"].includes(error.code)) return error.code;

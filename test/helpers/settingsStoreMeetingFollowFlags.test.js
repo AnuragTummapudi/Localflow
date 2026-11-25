@@ -12,7 +12,7 @@ const modelRegistryData = require("../../src/models/modelRegistryData.json");
 // `transcriptionMode` / `reasoningMode`, so a profile upgrading straight from
 // ≤1.6.7 copied everything except the two modes. Both mode readers default to
 // "openwhispr" with no fallback, so note recordings and note formatting went to
-// OpenWhispr Cloud for a Local-everywhere user. The store now copies after the
+// LocalFlow Cloud for a Local-everywhere user. The store now copies after the
 // modes exist and re-derives them for profiles that already latched.
 
 // A ≤1.6.7 profile: no mode keys, no migration sentinels, no follow flags.
@@ -141,7 +141,7 @@ test("Note Recording modes survive the follow-flag migration", async (t) => {
   });
 
   // Parity with everyone who ran 1.6.8: Note Recording rejects self-hosted with
-  // a clear error rather than silently using OpenWhispr Cloud.
+  // a clear error rather than silently using LocalFlow Cloud.
   await t.test(
     "a ≤1.6.7 custom-endpoint profile copies self-hosted and its remote type",
     async () => {
@@ -157,7 +157,7 @@ test("Note Recording modes survive the follow-flag migration", async (t) => {
     }
   );
 
-  await t.test("a ≤1.6.7 OpenWhispr Cloud profile stays on OpenWhispr Cloud", async () => {
+  await t.test("a ≤1.6.7 LocalFlow Cloud profile stays on LocalFlow Cloud", async () => {
     const { state } = await load({
       useLocalWhisper: "false",
       cloudTranscriptionMode: "openwhispr",
@@ -270,7 +270,7 @@ test("Note Recording modes survive the follow-flag migration", async (t) => {
     assert.equal(resolved.transcriptionMode, "providers");
     assert.equal(resolved.cloudTranscriptionProvider, "groq");
     // The transcription side reconstructs every mode, because an absent
-    // `meetingTranscriptionMode` routes to OpenWhispr Cloud. The reasoning side
+    // `meetingTranscriptionMode` routes to LocalFlow Cloud. The reasoning side
     // does not: an absent `noteFormattingMode` follows dictation cleanup, so
     // pinning a cloud snapshot would move a since-local user to a third party.
     assert.equal(storage.getItem("noteFormattingMode"), null, "cloud snapshot not pinned");
@@ -278,7 +278,7 @@ test("Note Recording modes survive the follow-flag migration", async (t) => {
   });
 
   // The reasoning-side leak the heal exists to close: the snapshot is local, but
-  // dictation cleanup has since moved to OpenWhispr Cloud, and an absent
+  // dictation cleanup has since moved to LocalFlow Cloud, and an absent
   // `noteFormattingMode` follows it there.
   await t.test(
     "a local reasoning snapshot is pinned before cleanup drags it cloud-ward",

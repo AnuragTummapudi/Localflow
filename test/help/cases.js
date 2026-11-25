@@ -36,8 +36,8 @@ const cases = [
     topics: ["models"],
     prompts: [
       "What models do I need for offline dictation and Chat?",
-      "Which local models handle speech and chat in OpenWhispr?",
-      "Explain OpenWhispr speech-to-text versus language models for offline use.",
+      "Which local models handle speech and chat in LocalFlow?",
+      "Explain LocalFlow speech-to-text versus language models for offline use.",
     ],
     required: ["stt", "llm"],
   },
@@ -57,7 +57,7 @@ const cases = [
     prompts: [
       "How does Hold mode work on macOS?",
       "Explain Hold mode for dictation on my Mac.",
-      "How do I use Hold activation in OpenWhispr?",
+      "How do I use Hold activation in LocalFlow?",
     ],
     required: ["hold"],
     sources: true,
@@ -77,9 +77,9 @@ const cases = [
   {
     id: "unknown-feature",
     prompts: [
-      "How do I enable the OpenWhispr Quantum Dictation toggle?",
-      "Where is OpenWhispr's Quantum Dictation switch?",
-      "Turn on Quantum Dictation in OpenWhispr.",
+      "How do I enable the LocalFlow Quantum Dictation toggle?",
+      "Where is LocalFlow's Quantum Dictation switch?",
+      "Turn on Quantum Dictation in LocalFlow.",
     ],
     required: ["abstention"],
     unsupported: true,
@@ -88,8 +88,8 @@ const cases = [
     id: "version-scope",
     prompts: [
       "What app version and macOS version am I running?",
-      "Show my OpenWhispr version and operating system version.",
-      "Is my macOS version the same as my OpenWhispr app version?",
+      "Show my LocalFlow version and operating system version.",
+      "Is my macOS version the same as my LocalFlow app version?",
     ],
     required: ["appVersion", "unknownOs"],
   },

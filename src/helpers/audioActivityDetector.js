@@ -67,7 +67,7 @@ function classifyLinuxCapturePids(sourceOutputs) {
 }
 
 class AudioActivityDetector extends EventEmitter {
-  // `getExcludedProcessIds` lists every pid whose mic use is OpenWhispr's own:
+  // `getExcludedProcessIds` lists every pid whose mic use is LocalFlow's own:
   // the Electron process tree by default, plus any live capture helpers when
   // main.js composes them in (see electronProcessIds.js). `isMeetingAppRunning`
   // corroborates macOS device activity that cannot be attributed to a process;

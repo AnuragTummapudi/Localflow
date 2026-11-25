@@ -2695,21 +2695,21 @@ class ClipboardManager {
 
     let dialogMessage;
     if (usesAppControlPicker()) {
-      dialogMessage = `To enable automatic pasting, select OpenWhispr in Privacy & Security → System & App Protection Override. Without permission, you can paste the copied text with Command-V.
+      dialogMessage = `To enable automatic pasting, select LocalFlow in Privacy & Security → System & App Protection Override. Without permission, you can paste the copied text with Command-V.
 
 Would you like to open System Settings now?`;
     } else if (isStuckPermission) {
-      dialogMessage = `🔒 OpenWhispr needs Accessibility permissions, but it looks like you may have OLD PERMISSIONS from a previous version.
+      dialogMessage = `🔒 LocalFlow needs Accessibility permissions, but it looks like you may have OLD PERMISSIONS from a previous version.
 
-❗ COMMON ISSUE: If you've rebuilt/reinstalled OpenWhispr, the old permissions may be "stuck" and preventing new ones.
+❗ COMMON ISSUE: If you've rebuilt/reinstalled LocalFlow, the old permissions may be "stuck" and preventing new ones.
 
 🔧 To fix this:
 1. Open System Settings → Privacy & Security → Accessibility
-2. Look for ANY old "OpenWhispr" entries and REMOVE them (click the - button)
+2. Look for ANY old "LocalFlow" entries and REMOVE them (click the - button)
 3. Also remove any entries that say "Electron" or have unclear names
-4. Click the + button and manually add the NEW OpenWhispr app
+4. Click the + button and manually add the NEW LocalFlow app
 5. Make sure the checkbox is enabled
-6. Restart OpenWhispr
+6. Restart LocalFlow
 
 ⚠️ This is especially common during development when rebuilding the app.
 
@@ -2717,7 +2717,7 @@ Would you like to open System Settings now?`;
 
 Would you like to open System Settings now?`;
     } else {
-      dialogMessage = `🔒 OpenWhispr needs Accessibility permissions to paste text into other applications.
+      dialogMessage = `🔒 LocalFlow needs Accessibility permissions to paste text into other applications.
 
 📋 Current status: Clipboard copy works, but pasting (Cmd+V simulation) fails.
 
@@ -2725,8 +2725,8 @@ Would you like to open System Settings now?`;
 1. Open System Settings (or System Preferences on older macOS)
 2. Go to Privacy & Security → Accessibility
 3. Click the lock icon and enter your password
-4. Add OpenWhispr to the list and check the box
-5. Restart OpenWhispr
+4. Add LocalFlow to the list and check the box
+5. Restart LocalFlow
 
 ⚠️ Without this permission, dictated text will only be copied to clipboard but won't paste automatically.
 
@@ -2808,7 +2808,7 @@ Would you like to open System Settings now?`;
   }
 
   // `xwaylandOnly`: where wl-copy is required (#2621), a write it didn't make reaches
-  // native Wayland apps only while an OpenWhispr window has focus.
+  // native Wayland apps only while an LocalFlow window has focus.
   async writeClipboard(text, webContents = null) {
     if (process.platform === "linux" && this._isWayland()) {
       const wroteWayland = this._writeClipboardWayland(text, webContents);

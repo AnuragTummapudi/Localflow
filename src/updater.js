@@ -3,7 +3,9 @@ const UpdateHttpExecutor = require("./helpers/updateHttpExecutor");
 
 // electron-updater can only replace an AppImage on Linux; deb, rpm and tar.gz
 // installs are updated by the package manager instead.
-const isUpdaterSupported = process.platform !== "linux" || Boolean(process.env.APPIMAGE);
+// shortcut: auto-update is off until LocalFlow publishes its own Windows/Linux update feed (latest.yml);
+// enable it by restoring the platform check below and pointing setFeedURL at that release repo.
+const isUpdaterSupported = false;
 
 class UpdateManager {
   constructor({ getPolicy = null } = {}) {
@@ -66,8 +68,8 @@ class UpdateManager {
 
     autoUpdater.setFeedURL({
       provider: "github",
-      owner: "OpenWhispr",
-      repo: "openwhispr",
+      owner: "AnuragTummapudi",
+      repo: "Localflow",
       private: false,
     });
 

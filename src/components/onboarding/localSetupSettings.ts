@@ -1,7 +1,7 @@
 // Writes onboarding's "We recommend these settings" choice into Settings on
 // Proceed. A row that is switched off, unavailable on this computer or hidden by
 // policy is written off on this device with no model, never left on the Cloud
-// default: a signed-in profile's untouched scopes otherwise answer on OpenWhispr
+// default: a signed-in profile's untouched scopes otherwise answer on LocalFlow
 // Cloud (note formatting and chat have no on/off switch of their own). A row
 // still downloading at Proceed is written off the same way and switched on when
 // its model lands, unless Settings changed it meanwhile.

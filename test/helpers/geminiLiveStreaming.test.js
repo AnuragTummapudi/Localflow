@@ -84,11 +84,11 @@ test("url: the two Live methods are auth-disjoint and pinned per mode", () => {
 test("setup: the custom dictionary always ships; a language only when chosen", () => {
   const streaming = new GeminiLiveStreaming();
 
-  assert.deepEqual(streaming.buildSetupMessage({ keyterms: ["OpenWhispr", " ", ""] }), {
+  assert.deepEqual(streaming.buildSetupMessage({ keyterms: ["LocalFlow", " ", ""] }), {
     setup: {
       model: "models/gemini-3.5-transcribe-live",
       generationConfig: { responseModalities: ["TEXT"] },
-      inputAudioTranscription: { customVocabulary: ["OpenWhispr"] },
+      inputAudioTranscription: { customVocabulary: ["LocalFlow"] },
     },
   });
 
@@ -121,7 +121,7 @@ test("connect resolves on setupComplete, not on socket open", async () => {
       // Frames from the token-fetch / handshake window are buffered, not sent.
       assert.equal(streaming.sendAudio(FRAME), false);
 
-      const connected = streaming.connect({ token: "t", mode: "byok", keyterms: ["OpenWhispr"] });
+      const connected = streaming.connect({ token: "t", mode: "byok", keyterms: ["LocalFlow"] });
       await new Promise((resolve) => setTimeout(resolve, 30));
       assert.equal(streaming.isConnected, false, "open alone must not mark the session ready");
       assert.equal(streaming.sendAudio(FRAME), false);
@@ -129,7 +129,7 @@ test("connect resolves on setupComplete, not on socket open", async () => {
       await connected;
       assert.equal(streaming.isConnected, true);
       assert.deepEqual(received[0].setup.inputAudioTranscription, {
-        customVocabulary: ["OpenWhispr"],
+        customVocabulary: ["LocalFlow"],
       });
     },
     (socket, message) => {
@@ -252,11 +252,11 @@ test("transcripts: partials replace, finals accumulate", async () => {
       assert.deepEqual(partials, ["The quick brown", "the quick brown fox"]);
       assert.deepEqual(finals, [
         "The quick brown fox.",
-        "The quick brown fox. OpenWhispr transcription test.",
+        "The quick brown fox. LocalFlow transcription test.",
       ]);
       assert.equal(
         streaming.getFullTranscript(),
-        "The quick brown fox. OpenWhispr transcription test."
+        "The quick brown fox. LocalFlow transcription test."
       );
     },
     (socket, message) => {
@@ -273,7 +273,7 @@ test("transcripts: partials replace, finals accumulate", async () => {
       );
       socket.send(
         JSON.stringify({
-          serverContent: { inputTranscription: { text: "OpenWhispr transcription test." } },
+          serverContent: { inputTranscription: { text: "LocalFlow transcription test." } },
         })
       );
     }

@@ -147,7 +147,7 @@ test("deepgram/assemblyai byok stream on the key alone, never on the batch path"
   }
 });
 
-test("managed OpenWhispr Cloud still respects its batch configuration", async (t) => {
+test("managed LocalFlow Cloud still respects its batch configuration", async (t) => {
   const manager = await loadManager(t);
   manager.sttConfig = { dictation: { mode: "batch" } };
   setSettings({

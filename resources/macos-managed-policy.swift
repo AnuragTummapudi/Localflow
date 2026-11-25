@@ -1,7 +1,7 @@
 import Foundation
 import CoreFoundation
 
-let domain = "com.gizmolabs.openwhispr" as CFString
+let domain = "dev.localflow.desktop" as CFString
 let keys = ["Policy", "RequireSignIn", "AuditLogPath", "DisableMeetingRecording"]
 CFPreferencesAppSynchronize(domain)
 var values: [String: Any] = [:]

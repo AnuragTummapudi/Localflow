@@ -1,4 +1,5 @@
 import { useRegistryVersion } from "../../hooks/useRegistryVersion";
+import { ACCOUNT_SERVICE_ENABLED } from "../../config/constants";
 import { useEffect, useState } from "react";
 import {
   AlertCircle,
@@ -155,8 +156,8 @@ export default function SetupChoiceStep({
       ...(parakeetUnsupported ? [] : Object.keys(getParakeetModels())),
     ].map((id) => ({ id })),
   });
+  const cloudAllowed = availability.cloud && ACCOUNT_SERVICE_ENABLED;
   const {
-    cloud: cloudAllowed,
     local: localAllowed,
     byok: byokAllowed,
     selfHosted: selfHostedAllowed,

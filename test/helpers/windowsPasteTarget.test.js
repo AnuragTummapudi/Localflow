@@ -5,7 +5,7 @@ const {
   parseWindowHandle,
 } = require("../../src/helpers/windowsPasteTarget");
 
-const OWN_EXE = "OpenWhispr.exe";
+const OWN_EXE = "LocalFlow.exe";
 
 function handleBuffer(hex, bytes = 8) {
   const buffer = Buffer.alloc(bytes);
@@ -37,7 +37,7 @@ test("our own window stays a target, so dictating into a note still pastes there
 // The tray menu's owner window: ours, but not one of our windows.
 test("our own non-window surface is dropped rather than force-activated", () => {
   const restorable = isRestorablePasteTarget({
-    target: { id: "00001A2B", exeName: "OpenWhispr.exe" },
+    target: { id: "00001A2B", exeName: "LocalFlow.exe" },
     ownExeName: OWN_EXE,
     ownWindowHandles: [handleBuffer("0000BEEF")],
   });

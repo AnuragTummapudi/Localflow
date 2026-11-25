@@ -1814,7 +1814,7 @@ test("a re-transcription that reaches the word limit opens the upgrade prompt", 
   assert.equal(published[0].wordsRemaining, 0);
 });
 
-test("only a signed-in OpenWhispr Cloud recording is re-transcribed", async (t) => {
+test("only a signed-in LocalFlow Cloud recording is re-transcribed", async (t) => {
   const AudioManager = await loadManagerClass(t);
   for (const settings of [{ cloudTranscriptionMode: "byok" }, { isSignedIn: false }]) {
     const { uploads, published } = await stopManagedDictation(AudioManager, {
@@ -2311,13 +2311,13 @@ const CLEANUP_ROUTING_CASES = [
     expected: "model",
   },
   {
-    label: "OpenWhispr Cloud",
+    label: "LocalFlow Cloud",
     cleanupMode: "openwhispr",
     cleanupCloudMode: "openwhispr",
     expected: "cloud",
   },
   {
-    label: "OpenWhispr Cloud, signed out",
+    label: "LocalFlow Cloud, signed out",
     cleanupMode: "openwhispr",
     cleanupCloudMode: "openwhispr",
     cleanupModel: "",
@@ -2398,7 +2398,7 @@ function countingReasoningModel(localCalls) {
   };
 }
 
-test("streaming cleanup goes to Cloud only when the cleanup scope is OpenWhispr Cloud", async (t) => {
+test("streaming cleanup goes to Cloud only when the cleanup scope is LocalFlow Cloud", async (t) => {
   const AudioManager = await loadManagerClass(t, {
     "/stores/settingsStore": CLEANUP_ROUTING_STORE,
   });
@@ -2428,7 +2428,7 @@ test("streaming cleanup goes to Cloud only when the cleanup scope is OpenWhispr 
   }
 });
 
-test("streaming translation cleans up in Cloud only when the cleanup scope is OpenWhispr Cloud", async (t) => {
+test("streaming translation cleans up in Cloud only when the cleanup scope is LocalFlow Cloud", async (t) => {
   const AudioManager = await loadManagerClass(t, CLEANUP_TRANSLATION_MODULES);
   for (const routing of CLEANUP_ROUTING_CASES) {
     await t.test(routing.label, async () => {
@@ -2457,7 +2457,7 @@ test("streaming translation cleans up in Cloud only when the cleanup scope is Op
   }
 });
 
-test("batch Cloud cleanup goes to Cloud only when the cleanup scope is OpenWhispr Cloud", async (t) => {
+test("batch Cloud cleanup goes to Cloud only when the cleanup scope is LocalFlow Cloud", async (t) => {
   const AudioManager = await loadManagerClass(t, {
     "/stores/settingsStore": CLEANUP_ROUTING_STORE,
   });
@@ -2491,7 +2491,7 @@ test("batch Cloud cleanup goes to Cloud only when the cleanup scope is OpenWhisp
   }
 });
 
-test("batch Cloud translation cleans up in Cloud only when the cleanup scope is OpenWhispr Cloud", async (t) => {
+test("batch Cloud translation cleans up in Cloud only when the cleanup scope is LocalFlow Cloud", async (t) => {
   const AudioManager = await loadManagerClass(t, CLEANUP_TRANSLATION_MODULES);
   useOnlineNavigator(t);
   for (const routing of SIGNED_IN_CLEANUP_ROUTING_CASES) {

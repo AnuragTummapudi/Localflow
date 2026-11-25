@@ -319,7 +319,7 @@ test(
       1
     );
     const binds = fs.readFileSync(path.join(configDir, "openwhispr-binds.lua"), "utf8");
-    assert.match(binds, /^-- OpenWhispr keybinds/m);
+    assert.match(binds, /^-- LocalFlow keybinds/m);
     assert.match(binds, /hl\.bind\("CTRL \+ SHIFT \+ RETURN", hl\.dsp\.exec_cmd\("dbus-send/);
     assert.doesNotMatch(
       fs.readFileSync(path.join(configDir, "hyprland.conf"), "utf8"),
@@ -668,7 +668,7 @@ test(
     fs.writeFileSync(configPath, "# legacy config\n");
     fs.writeFileSync(
       bindsPath,
-      "# OpenWhispr keybinds (managed automatically)\n" +
+      "# LocalFlow keybinds (managed automatically)\n" +
         "# If you delete this file, also remove the matching source line from your Hyprland config.\n"
     );
     const hyprctl = successfulHyprctl("hyprlang");
@@ -695,7 +695,7 @@ test(
     fs.writeFileSync(confPath, "source = ./openwhispr-binds.conf\n");
     fs.writeFileSync(
       legacyBindsPath,
-      "# OpenWhispr keybinds (managed automatically)\n" +
+      "# LocalFlow keybinds (managed automatically)\n" +
         "exec-once = notify-send com.openwhispr.App\n" +
         `bind = CTRL SHIFT, Return, exec, ${DBUS_COMMAND}\n`
     );
@@ -718,7 +718,7 @@ test(
     const legacyBindsPath = path.join(configDir, "openwhispr-binds.conf");
     const legacyConfig = "# keep this comment\nsource = ./openwhispr-binds.conf\n";
     const legacyBinds =
-      "# OpenWhispr keybinds (managed automatically)\n" +
+      "# LocalFlow keybinds (managed automatically)\n" +
       `bind = CTRL SHIFT, Return, exec, ${DBUS_COMMAND}\n`;
     fs.mkdirSync(configDir, { recursive: true });
     fs.writeFileSync(path.join(configDir, "hyprland.lua"), "-- lua config\n");
@@ -761,7 +761,7 @@ test(
     fs.writeFileSync(confPath, "# keep this comment\nsource = ./openwhispr-binds.conf\n");
     fs.writeFileSync(
       legacyBindsPath,
-      "# OpenWhispr keybinds (managed automatically)\n" +
+      "# LocalFlow keybinds (managed automatically)\n" +
         `bind = CTRL SHIFT, Return, exec, ${DBUS_COMMAND}\n`
     );
     const hyprctl = successfulHyprctl("lua");

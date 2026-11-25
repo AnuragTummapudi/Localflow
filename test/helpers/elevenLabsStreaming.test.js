@@ -63,7 +63,7 @@ test("the socket URL asks for 24 kHz PCM, VAD commits and word timestamps", () =
   const url = new URL(
     streaming.buildWebSocketUrl({
       language: "auto",
-      keyterms: ["OpenWhispr", "bad <tag>", "Kubernetes", "openwhispr"],
+      keyterms: ["LocalFlow", "bad <tag>", "Kubernetes", "openwhispr"],
     })
   );
 
@@ -76,7 +76,7 @@ test("the socket URL asks for 24 kHz PCM, VAD commits and word timestamps", () =
   assert.equal(url.searchParams.get("commit_strategy"), "vad");
   assert.equal(url.searchParams.get("include_timestamps"), "true");
   assert.equal(url.searchParams.has("language_code"), false, "auto detection sends no language");
-  assert.deepEqual(url.searchParams.getAll("keyterms"), ["OpenWhispr", "Kubernetes"]);
+  assert.deepEqual(url.searchParams.getAll("keyterms"), ["LocalFlow", "Kubernetes"]);
   assert.equal(url.toString().includes("xi-api-key"), false, "the key never rides in the URL");
 
   const pinned = new URL(streaming.buildWebSocketUrl({ language: "bg" }));

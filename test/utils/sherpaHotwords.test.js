@@ -39,7 +39,7 @@ test("a word starting with ':' never reaches sherpa, which reads it as a score",
 
 test("hotwords collapse whitespace and drop case duplicates", async () => {
   const { buildSherpaHotwords } = await load();
-  assert.deepEqual(buildSherpaHotwords(["  Open\tWhispr  ", "openwhispr", "", "OpenWhispr"]), [
+  assert.deepEqual(buildSherpaHotwords(["  Open\tWhispr  ", "openwhispr", "", "LocalFlow"]), [
     "Open Whispr",
     "openwhispr",
   ]);

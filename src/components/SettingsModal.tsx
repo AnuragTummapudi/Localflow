@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { AUTH_URL } from "../lib/auth";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { usePolicyStore } from "../stores/policyStore";
@@ -86,7 +87,11 @@ export default function SettingsModal({
   const signedIn = Boolean(isSignedIn);
 
   const nav = useMemo(
-    () => buildSettingsNav({ isSignedIn: signedIn, hasWorkspace, canManageSettings }),
+    () =>
+      buildSettingsNav({ isSignedIn: signedIn, hasWorkspace, canManageSettings }).filter(
+        // Without an account service these pages only say "not configured".
+        (entry) => AUTH_URL || (entry.id !== "account" && entry.id !== "plansBilling")
+      ),
     [signedIn, hasWorkspace, canManageSettings]
   );
   // Until the workspace list loads, which workspace pages exist is unknown; a deep link to one

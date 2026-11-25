@@ -267,13 +267,13 @@ test("options: openai-realtime sends provider explicitly and no preview (#1624)"
     providerName: "openai-realtime",
     settings: settingsWith({}),
     language: "en",
-    keyterms: ["OpenWhispr"],
+    keyterms: ["LocalFlow"],
   });
   assert.deepEqual(options, {
     provider: "openai-realtime",
     sampleRate: 16000,
     language: "en",
-    keyterms: ["OpenWhispr"],
+    keyterms: ["LocalFlow"],
     model: "gpt-4o-mini-transcribe",
     mode: "openwhispr",
     environment: undefined,

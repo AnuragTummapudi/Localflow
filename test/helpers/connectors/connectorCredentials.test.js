@@ -33,7 +33,7 @@ async function setup(initialAccount = "acct-a") {
 
 const code = (expected) => (error) => error.code === expected;
 
-test("each OpenWhispr account has its own login slot", async () => {
+test("each LocalFlow account has its own login slot", async () => {
   const { credentials, dir } = await setup();
 
   credentials.replace("acct-a", "slack", { accessToken: "a" }, 0);

@@ -35,7 +35,7 @@ test("a first run has nothing to reopen", async () => {
   assert.equal(resolveSavedByokConfig("byok-assistant", settings), null);
 });
 
-test("local, OpenWhispr Cloud and enterprise dictation reopen nothing", async () => {
+test("local, LocalFlow Cloud and enterprise dictation reopen nothing", async () => {
   const { resolveSavedByokConfig } = await load();
   const base = await firstRun();
   for (const settings of [

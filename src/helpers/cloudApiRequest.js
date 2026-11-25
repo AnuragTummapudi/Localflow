@@ -78,7 +78,7 @@ function createCloudApiRequestHandler({
     let requestSent = false;
     try {
       const apiUrl = getApiUrl();
-      if (!apiUrl) throw new Error("OpenWhispr API URL not configured");
+      if (!apiUrl) throw new Error("LocalFlow API URL not configured");
 
       if (typeof opts?.path !== "string" || !opts.path.startsWith("/")) {
         return { success: false, error: "Invalid API path" };

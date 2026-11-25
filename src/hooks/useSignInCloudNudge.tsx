@@ -7,7 +7,7 @@ import { decideSignInCloudNudge } from "../utils/signInCloudNudge";
 import { usePolicySnapshot } from "./usePolicy";
 
 /**
- * Tells a user who just signed in that OpenWhispr Cloud is available, once, without
+ * Tells a user who just signed in that LocalFlow Cloud is available, once, without
  * switching anything: a post-sign-in cloud switch is what overrode Local for #2086.
  * The marker requestSignIn left behind survives the reload that sign-in goes through.
  */

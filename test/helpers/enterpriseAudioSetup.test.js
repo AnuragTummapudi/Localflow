@@ -325,7 +325,7 @@ test("device checks carry a random per-install id, never one derived from the ho
   );
 });
 
-test("an OpenWhispr API refusal is shown on the device and never reported as a device check", async (t) => {
+test("an LocalFlow API refusal is shown on the device and never reported as a device check", async (t) => {
   for (const [status, code, expected, messageKey] of [
     [403, "SSO_REQUIRED", "SSO_REQUIRED", "enterprise.audio.errors.ssoRequired"],
     [

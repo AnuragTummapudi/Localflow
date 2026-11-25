@@ -23,7 +23,7 @@ const NON_POLICY_ROUTE_REASONS = new Map([
   ["referrals/invites", "referral data is outside the policy capability surface"],
 ]);
 
-test("all OpenWhispr multipart transcription transports use policy headers", () => {
+test("all LocalFlow multipart transcription transports use policy headers", () => {
   assert.match(source, /async function chunkedCloudTranscribe\([\s\S]*?policyHeaders/);
   assert.doesNotMatch(source, /postMultipart\(url, body, boundary, authHeader/);
   assert.doesNotMatch(source, /chunkedCloudTranscribe\(\{[\s\S]{0,300}?\bauthHeader,/);
@@ -80,11 +80,11 @@ test("the structural inventory discovers newly added unprotected API routes", ()
   ]);
 });
 
-test("every direct OpenWhispr API route is policy-protected or explicitly exempt", () => {
+test("every direct LocalFlow API route is policy-protected or explicitly exempt", () => {
   const calls = helperSources.flatMap(({ fileName, source: helperSource }) =>
     inspectDirectOpenWhisprApiCalls(helperSource, fileName)
   );
-  assert.ok(calls.length > 0, "the helper inventory must discover OpenWhispr API calls");
+  assert.ok(calls.length > 0, "the helper inventory must discover LocalFlow API calls");
 
   const unclassified = calls
     .filter((call) => !call.hasPolicyHeaders && !NON_POLICY_ROUTE_REASONS.has(call.route))
@@ -92,7 +92,7 @@ test("every direct OpenWhispr API route is policy-protected or explicitly exempt
   assert.deepEqual(
     unclassified,
     [],
-    "new direct OpenWhispr routes must use policy headers or declare a non-policy reason"
+    "new direct LocalFlow routes must use policy headers or declare a non-policy reason"
   );
 
   const unusedExemptions = [...NON_POLICY_ROUTE_REASONS.keys()].filter(

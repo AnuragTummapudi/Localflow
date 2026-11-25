@@ -258,7 +258,7 @@ const cleanupFailureFromError = (error) => ({
 
 const cloudSignInRequiredError = () => {
   const err = new Error(
-    "OpenWhispr Cloud requires sign-in. Please sign in again or switch to BYOK mode."
+    "LocalFlow Cloud requires sign-in. Please sign in again or switch to BYOK mode."
   );
   err.code = "AUTH_REQUIRED";
   err.messageKey = "hooks.audioRecording.errorDescriptions.sessionExpired";
@@ -959,7 +959,7 @@ registerProcessor("pcm-streaming-processor", PCMStreamingProcessor);
   // The dictionary words a prompt keeps, highest priority first: personal words
   // and snippet triggers, then space and workspace words. A caller with a
   // provider request limit passes it and its shared limits. Without one
-  // (OpenWhispr Cloud, local engines, the proxied providers) the personal list
+  // (LocalFlow Cloud, local engines, the proxied providers) the personal list
   // is sent whole, as it always was, and shared words only fill the Whisper
   // decoder's window beside the script bias, at most PROMPT_HEAD_TERMS terms in
   // all: past the window a decoder never reads them, and the Cloud API's Groq
@@ -2399,7 +2399,7 @@ registerProcessor("pcm-streaming-processor", PCMStreamingProcessor);
 
       let result;
       let activeModel;
-      // Managed enterprise STT outranks the local and OpenWhispr Cloud lanes,
+      // Managed enterprise STT outranks the local and LocalFlow Cloud lanes,
       // matching the LLM scopes; users opt out via "Use personal setup" when
       // the administrator allows it. Error resolutions fail closed inside
       // processWithOpenAIAPI with their own code.
@@ -2481,7 +2481,7 @@ registerProcessor("pcm-streaming-processor", PCMStreamingProcessor);
 
       result = {
         ...result,
-        // Every lane's recording names its capture, as OpenWhispr Cloud's
+        // Every lane's recording names its capture, as LocalFlow Cloud's
         // already do, so its Insights row and its funnel fact share one id.
         clientTranscriptionId: result?.clientTranscriptionId || crypto.randomUUID(),
         ...(metadata.analyticsOccurredAt
@@ -3620,7 +3620,7 @@ registerProcessor("pcm-streaming-processor", PCMStreamingProcessor);
     const cleanupReachable = !!settings.useCleanupModel && (!!cleanupModel || isCloud);
     const agentReachable = dictationAgentReachable(settings);
     const agentName =
-      typeof window !== "undefined" && window.localStorage ? getAgentName() : "OpenWhispr";
+      typeof window !== "undefined" && window.localStorage ? getAgentName() : "LocalFlow";
     const addressesAgent =
       !!agentName &&
       detectAgentName(
@@ -5244,12 +5244,12 @@ registerProcessor("pcm-streaming-processor", PCMStreamingProcessor);
       return route === "orukeet" && Boolean(isSignedInOverride ?? s.isSignedIn);
     }
 
-    // Corti (BYOK) streams over its own WSS — independent of OpenWhispr Cloud.
+    // Corti (BYOK) streams over its own WSS — independent of LocalFlow Cloud.
     if (s.cloudTranscriptionProvider === "corti" && s.cloudTranscriptionMode === "byok") {
       return !!(s.cortiClientId && s.cortiClientSecret);
     }
 
-    // Tinfoil realtime streams without an OpenWhispr account.
+    // Tinfoil realtime streams without an LocalFlow account.
     if (s.cloudTranscriptionProvider === "tinfoil") {
       const provider = getTranscriptionProvider("tinfoil");
       const model = provider?.models.find((m) => m.id === s.cloudTranscriptionModel);
@@ -5274,7 +5274,7 @@ registerProcessor("pcm-streaming-processor", PCMStreamingProcessor);
       return Boolean(getTranscriptionApiKey(s.cloudTranscriptionProvider, s));
     }
 
-    // The managed-cloud bootstrap only controls OpenWhispr Cloud. A user's
+    // The managed-cloud bootstrap only controls LocalFlow Cloud. A user's
     // BYOK realtime model must not be downgraded because managed dictation is
     // configured for batch processing.
     if (s.cloudTranscriptionMode === "openwhispr" && this.sttConfig?.dictation?.mode === "batch") {
@@ -5965,7 +5965,7 @@ registerProcessor("pcm-streaming-processor", PCMStreamingProcessor);
       } else if (error.code === "AUTH_EXPIRED" || error.code === "AUTH_REQUIRED") {
         errorTitle = "Sign-in Required";
         errorDescription =
-          "Your OpenWhispr Cloud session is unavailable. Please sign in again from Settings.";
+          "Your LocalFlow Cloud session is unavailable. Please sign in again from Settings.";
       } else if (error.code === "NETWORK_ERROR") {
         errorTitle = "streaming.errors.cloudUnreachable.title";
         errorDescription = error.messageKey || "streaming.errors.cloudUnreachable.generic";
@@ -6709,7 +6709,7 @@ registerProcessor("pcm-streaming-processor", PCMStreamingProcessor);
       const target = resolveStreamingFallbackTarget(getSettings());
       if (target === "skip") {
         logger.warn(
-          "Skipping batch fallback: OpenWhispr Cloud session signed out",
+          "Skipping batch fallback: LocalFlow Cloud session signed out",
           {},
           "streaming"
         );
@@ -6810,7 +6810,7 @@ registerProcessor("pcm-streaming-processor", PCMStreamingProcessor);
         ...(batchWarning ? { warning: batchWarning } : {}),
       });
 
-      // Only a stream on OpenWhispr Cloud credentials draws on the account's
+      // Only a stream on LocalFlow Cloud credentials draws on the account's
       // word allowance; opted-in history and insights sync push the local row
       // of every other stream themselves.
       if (!usedBatchFallback && meteredByCloud) {

@@ -2330,7 +2330,7 @@ test("a query is refused, in order, before the connector is asked", async () => 
   fake.setBinding(null);
   assert.deepEqual(await manager.query("fake", "search", {}, ALLOWED), refused("not_connected"));
 
-  // A login filed under another OpenWhispr account must not answer for this one.
+  // A login filed under another LocalFlow account must not answer for this one.
   fake.setBinding({ ownerAccountId: "account-b", accountId: "U1", generation: 1 });
   assert.deepEqual(await manager.query("fake", "search", {}, ALLOWED), refused("account_changed"));
 

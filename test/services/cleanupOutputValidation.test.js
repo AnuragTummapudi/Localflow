@@ -176,7 +176,7 @@ test("cleanup validates completed provider output using the request's prompt set
       isTranscriptionContextAllowed: () => true,
       usePolicyStore,
       useCleanupModel: true,
-      getAgentName: () => "OpenWhispr",
+      getAgentName: () => "LocalFlow",
       hasTextContent: (text) => typeof text === "string" && text.trim().length > 0,
       applyChineseScript: async (text) => text,
       resolveChineseScriptTarget: () => null,

@@ -842,7 +842,7 @@ test("after Disconnect, the row links to GitHub's authorizations page", async (t
   assert.deepEqual(opened, ["https://github.com/settings/apps/authorizations"]);
 });
 
-test("switching OpenWhispr accounts clears the previous account's Disconnect note", async (t) => {
+test("switching LocalFlow accounts clears the previous account's Disconnect note", async (t) => {
   const scopeListeners = new Set();
   let broadcast = () => {};
   const { container, broadcastStatus } = await renderGithubRow(t, {

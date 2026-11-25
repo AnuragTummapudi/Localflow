@@ -1,4 +1,5 @@
 import { ASSEMBLYAI_DICTATION_MODEL, resolveByokModel } from "../helpers/transcriptionRoute";
+import { ACCOUNT_SERVICE_ENABLED } from "../config/constants";
 import { useRegistryVersion } from "./useRegistryVersion";
 import { useCallback, useMemo, useRef } from "react";
 import { getAuthRequestContextSnapshot, hasUsableCredential } from "../lib/authRequestContext";
@@ -181,6 +182,7 @@ export function usePolicyModeOptions<T extends { id: InferenceMode; disabled?: b
   }
 ): PolicyModeOptions<T> {
   const snapshot = usePolicySnapshot();
+  if (!ACCOUNT_SERVICE_ENABLED) options = options.filter((option) => option.id !== "openwhispr");
   const modes = filterModeOptionsByPolicy(options, scope, snapshot, providerCatalog);
   const selectionIsVisible = modes.some((option) => option.id === selectedMode && !option.disabled);
   const preservesRawSelection = snapshot.status === "idle" || snapshot.status === "unmanaged";

@@ -1,11 +1,13 @@
 const { autoUpdater } = require("electron-updater");
 const UpdateHttpExecutor = require("./helpers/updateHttpExecutor");
 
+// shortcut: auto-update is off until LocalFlow publishes its own Windows/Linux update feed (latest.yml);
+// LOCALFLOW_ENABLE_UPDATES=1 turns it on (the updater tests use it). Point setFeedURL at that feed first.
 // electron-updater can only replace an AppImage on Linux; deb, rpm and tar.gz
 // installs are updated by the package manager instead.
-// shortcut: auto-update is off until LocalFlow publishes its own Windows/Linux update feed (latest.yml);
-// enable it by restoring the platform check below and pointing setFeedURL at that release repo.
-const isUpdaterSupported = false;
+const isUpdaterSupported =
+  process.env.LOCALFLOW_ENABLE_UPDATES === "1" &&
+  (process.platform !== "linux" || Boolean(process.env.APPIMAGE));
 
 class UpdateManager {
   constructor({ getPolicy = null } = {}) {

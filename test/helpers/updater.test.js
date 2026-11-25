@@ -1,3 +1,5 @@
+// LocalFlow ships with auto-update off; these tests exercise the updater with it on (src/updater.js).
+process.env.LOCALFLOW_ENABLE_UPDATES = "1";
 const test = require("node:test");
 const { afterEach, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");

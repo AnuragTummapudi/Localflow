@@ -1,0 +1,33 @@
+# Copies the Windows and Linux installers from a finished "Build Windows & Linux" run onto a release,
+# under the fixed names the website links to. Runs on GitHub, so nothing is uploaded from a laptop.
+name: Attach Windows & Linux installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "ID of a successful Build Windows & Linux run"
+        required: true
+      tag:
+        description: "Release tag, e.g. v0.1.3"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download, rename and attach
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n localflow-windows -n localflow-linux
+          mv localflow-windows/*.exe LocalFlow-Setup.exe
+          mv localflow-linux/*.AppImage LocalFlow.AppImage
+          mv localflow-linux/*.deb LocalFlow.deb
+          gh release upload "$TAG" LocalFlow-Setup.exe LocalFlow.AppImage LocalFlow.deb -R "$GITHUB_REPOSITORY" --clobber

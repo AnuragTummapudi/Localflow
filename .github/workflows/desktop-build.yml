@@ -20,6 +20,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
+      # --ignore-scripts skips postinstall, which applies patches/ (the EHBP fix the Tinfoil tests rely on).
+      - run: npm run apply:patches
       - name: Native test dependencies
         run: |
           sudo apt-get update

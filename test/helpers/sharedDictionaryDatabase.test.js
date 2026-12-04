@@ -613,7 +613,7 @@ test("getDictionaryEntriesByWords matches case-insensitively", (t) => {
   db.applyDictionaryChanges({ add: ["Parakeet", "Removed"] });
   db.applyDictionaryChanges({ remove: ["Removed"] });
 
-  const result = db.getDictionaryEntriesByWords(["openwhispr", "PARAKEET", "removed", "missing"]);
+  const result = db.getDictionaryEntriesByWords(["localflow", "PARAKEET", "removed", "missing"]);
   assert.deepEqual(result, [
     { word: "LocalFlow", cloudId: "cloud-1", accountId: null },
     { word: "Parakeet", cloudId: null, accountId: null },

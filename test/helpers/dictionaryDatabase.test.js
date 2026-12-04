@@ -198,11 +198,11 @@ test("default LocalFlow row is neither removed nor duplicated by cloud upsert", 
     updated_at: "2026-07-22T12:00:00.000Z",
   });
 
-  const openWhisprRows = db.db
-    .prepare("SELECT * FROM custom_dictionary WHERE lower(word) = 'openwhispr'")
+  const localFlowRows = db.db
+    .prepare("SELECT * FROM custom_dictionary WHERE lower(word) = 'localflow'")
     .all();
-  assert.equal(openWhisprRows.length, 1);
-  assert.equal(openWhisprRows[0].cloud_id, "cloud-ow");
+  assert.equal(localFlowRows.length, 1);
+  assert.equal(localFlowRows[0].cloud_id, "cloud-ow");
   assert.ok(db.getDictionary().includes("Alice"));
 });
 

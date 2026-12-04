@@ -2,6 +2,15 @@
 
 All notable changes to LocalFlow are listed here.
 
+## 0.1.3 — 2026-12-04
+
+### Added
+- Windows and Linux builds of LocalFlow (installer, AppImage and .deb), attached to the release.
+
+### Fixed
+- Sarvam: recordings over 30 seconds are refused before upload at every microphone sample rate, including 8 kHz Bluetooth headsets, which slipped through before.
+- History keeps the newest 5,000 dictations, so a long history no longer slows down every save.
+
 ## 0.1.2 — 2026-11-24
 
 ### Added

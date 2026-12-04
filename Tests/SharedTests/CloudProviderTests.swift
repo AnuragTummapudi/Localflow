@@ -124,6 +124,10 @@ final class CloudProviderTests: XCTestCase {
         let tooLong = CapturedAudio(buffer: nil, samples: [Float](repeating: 0.1, count: 31 * 16_000), sampleRate: 16_000)
         do { _ = try await client().transcribe(tooLong, provider: .sarvam); XCTFail("Should reject clips over 30 s") }
         catch { XCTAssertTrue(error.localizedDescription.contains("30 seconds")) }
+        // 8 kHz audio (Bluetooth headset) isn't resampled, so 45 s must still be caught.
+        let headset = CapturedAudio(buffer: nil, samples: [Float](repeating: 0.1, count: 45 * 8_000), sampleRate: 8_000)
+        do { _ = try await client().transcribe(headset, provider: .sarvam); XCTFail("Should reject 45 s at 8 kHz") }
+        catch { XCTAssertTrue(error.localizedDescription.contains("30 seconds")) }
     }
     func testPolishProviderRequestsAndResponses() async throws {
         for provider in CloudProvider.allCases {

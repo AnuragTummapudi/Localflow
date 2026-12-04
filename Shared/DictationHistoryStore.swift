@@ -20,10 +20,15 @@ public final class DictationHistoryStore: ObservableObject, @unchecked Sendable 
         load()
     }
 
+    /// shortcut: keeps only the newest 5,000 items because every save rewrites the whole file;
+    /// move to SQLite if users need full history.
+    public static let maxItems = 5_000
+
     /// Appends a transcription to local history.
     public func append(text: String, bundleIdentifier: String?) {
         let item = DictationHistoryItem(text: text, bundleIdentifier: bundleIdentifier)
         items.insert(item, at: 0)
+        if items.count > Self.maxItems { items.removeLast(items.count - Self.maxItems) }
         save()
     }
 

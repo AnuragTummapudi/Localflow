@@ -329,4 +329,13 @@ final class HistoryStoreSafetyTests: XCTestCase {
         XCTAssertEqual(backups.count, 1)
         XCTAssertEqual(try String(contentsOf: dir.appendingPathComponent(backups[0]), encoding: .utf8), "not json")
     }
+
+    func testHistoryKeepsOnlyNewestItems() {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json")
+        let store = DictationHistoryStore(fileURL: file)
+        for index in 0...DictationHistoryStore.maxItems { store.append(text: "item \(index)", bundleIdentifier: nil) }
+        XCTAssertEqual(store.items.count, DictationHistoryStore.maxItems)
+        XCTAssertEqual(store.items.first?.text, "item \(DictationHistoryStore.maxItems)")
+        XCTAssertEqual(store.items.last?.text, "item 1")
+    }
 }

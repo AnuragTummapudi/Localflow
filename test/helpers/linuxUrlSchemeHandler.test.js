@@ -149,7 +149,7 @@ test(
 test(
   "an AppImage writes its handler at the stable AppImage path and makes it the default",
   withInstall(async ({ applicationsDir }) => {
-    const xdg = createXdg({ defaultHandler: "open-whispr.desktop" });
+    const xdg = createXdg({ defaultHandler: "localflow.desktop" });
     const { registerLinuxUrlSchemeHandler } = loadHelper(xdg);
     process.env.APPIMAGE = "/home/user/Applications/OpenWhispr.AppImage";
 
@@ -251,7 +251,7 @@ test(
 
     assert.deepEqual(registerLinuxUrlSchemeHandler("openwhispr", []), { registered: false });
 
-    assert.equal(xdg.defaultHandler, "open-whispr.desktop");
+    assert.equal(xdg.defaultHandler, "localflow.desktop");
   })
 );
 

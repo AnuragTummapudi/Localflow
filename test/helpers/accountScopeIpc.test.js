@@ -6,6 +6,19 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+
+// Activation storage needs better-sqlite3. Locally it is built for Electron, not Node, so the
+// collector never starts and a test waiting on it would hang. CI rebuilds it and must run these.
+function skipWithoutActivationStorage(t) {
+  try {
+    new (require("better-sqlite3"))(":memory:").close();
+    return false;
+  } catch (error) {
+    if (process.env.REQUIRE_DB_TESTS) throw error;
+    t.skip("better-sqlite3 native binding is not available for this Node runtime");
+    return true;
+  }
+}
 const Module = require("node:module");
 const { deferred } = require("./harness/deferred");
 
@@ -638,6 +651,7 @@ test(
   "local sign-out retires both collectors after close settles and prevents later dispatch",
   { timeout: 10_000 },
   async (t) => {
+    if (skipWithoutActivationStorage(t)) return;
     const collectors = [
       { request: fakeThis.metaActivation.request, path: "/api/activation/device" },
       { request: fakeThis.productEvents.request, path: "/api/product-events/batch" },
@@ -1848,6 +1862,7 @@ test("a folder the foreign proof moved out of scope is announced as deleted", as
 });
 
 test("a repeated validated account scope keeps its settled policy while refreshing", async (t) => {
+  if (skipWithoutActivationStorage(t)) return;
   t.mock.method(fakeThis.metaActivation, "flush", async () => {});
   t.mock.method(fakeThis.productEvents, "flush", async () => {});
   // A private-note claim that fails leaves the scope unapplied, so each repeat
@@ -3190,6 +3205,7 @@ for (const [collector, path] of [
   ["metaActivation", "/api/activation/batch"],
 ]) {
   test(`${path} retires an in-flight background upload when device backup is revoked`, async (t) => {
+    if (collector === "metaActivation" && skipWithoutActivationStorage(t)) return;
     useProductLifecycle(t);
     const {
       defaultDevicePolicy,

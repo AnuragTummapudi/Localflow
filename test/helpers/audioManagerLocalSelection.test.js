@@ -81,7 +81,7 @@ test("wake address is removed from local instructions and custom preferences are
   );
   assert.ok(!request[0].includes("Hey LocalFlow"));
   assert.match(request[0], /replace this with OK/);
-  assert.match(request[3].systemPrompt, /OpenWhispr prefers brief prose/);
+  assert.match(request[3].systemPrompt, /LocalFlow prefers brief prose/);
   assert.match(request[3].systemPrompt, /only when compatible/);
   assert.match(request[3].systemPrompt, /Zentara/);
 });
@@ -160,7 +160,7 @@ test("wake removal preserves literal operands, spacing and original Unicode in l
     ],
     [
       "en",
-      "OpenWhisp, R. Replace the selection with the letter after your name.",
+      "LocalFlo, R. Replace the selection with the letter after your name.",
       "R. Replace the selection with the letter after your name.",
     ],
     ["en", 'Hey LocalFlow, replace "a  b" with "c\n\td".', 'replace "a  b" with "c\n\td".'],
@@ -216,7 +216,7 @@ test("a late local result after cancellation cannot bank an edit, and legitimate
 test("wake removal keeps short operands before exact and fuzzy names, including hotkey instructions", async (t) => {
   const { createManager } = await setup(t);
   for (const prefix of ["A.", "B.", "10.", "123.", "🙂."]) {
-    for (const name of ["LocalFlow", "OpenWhisper", "Open Whispr", "Open Whisper"]) {
+    for (const name of ["LocalFlow", "LocalFlo", "Local Flo", "Local Flow"]) {
       for (const voiceAgentRequested of [false, true]) {
         const instruction = `${prefix}  ${name}, replace the entire selection with the operand before your name.`;
         const expected = voiceAgentRequested

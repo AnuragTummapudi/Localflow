@@ -645,7 +645,7 @@ function deriveTranscriptionMode(
   if (cloudTranscriptionMode === "byok") {
     return cloudTranscriptionProvider === "custom" ? "self-hosted" : "providers";
   }
-  return "openwhispr";
+  return DEFAULT_INFERENCE_MODE;
 }
 
 // Map the legacy `cloudReasoningMode` + provider pair to the InferenceMode the
@@ -657,7 +657,7 @@ function deriveLegacyReasoningMode(
   cloudMode: string | null,
   provider: string | null
 ): InferenceMode {
-  if (cloudMode !== "byok") return "openwhispr";
+  if (cloudMode !== "byok") return DEFAULT_INFERENCE_MODE;
   if (provider === "custom") return "self-hosted";
   if (provider === "bedrock" || provider === "azure" || provider === "vertex") {
     return "enterprise";

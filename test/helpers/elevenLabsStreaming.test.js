@@ -63,7 +63,7 @@ test("the socket URL asks for 24 kHz PCM, VAD commits and word timestamps", () =
   const url = new URL(
     streaming.buildWebSocketUrl({
       language: "auto",
-      keyterms: ["LocalFlow", "bad <tag>", "Kubernetes", "openwhispr"],
+      keyterms: ["LocalFlow", "bad <tag>", "Kubernetes", "localflow"],
     })
   );
 

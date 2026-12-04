@@ -24,7 +24,7 @@ test("returning-user authentication renders the complete compact onboarding surf
       "onboarding-hero-dither-dark.webp": `export default "hero-dark.webp";`,
       "onboarding-bg-light.svg": `export default "background-light.svg";`,
       "onboarding-bg-dark.svg": `export default "background-dark.svg";`,
-      "/config/constants": `export const OPENWHISPR_API_URL = "";`,
+      "/config/constants": `export const OPENWHISPR_API_URL = ""; export const ACCOUNT_SERVICE_ENABLED = true;`,
       "/hooks/useAuth": `
         export function useAuth() {
           return { isLoaded: true, isSignedIn: false, user: null };

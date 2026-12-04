@@ -1754,7 +1754,7 @@ test("automatic library context includes saved summaries and prioritizes private
   assert.match(body, /Starter \$9; Pro \$19/);
   assert.match(body, /Introductory notes/);
   assert.match(sentMessages[0][0].content, /before considering public sources/);
-  assert.match(sentMessages[0][0].content, /Explicit questions about OpenWhispr/);
+  assert.match(sentMessages[0][0].content, /Explicit questions about LocalFlow/);
 });
 
 test("a chat that can ask the user offers the Slack picker when a name matches several people", async (t) => {

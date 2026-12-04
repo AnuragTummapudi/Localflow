@@ -1,3 +1,6 @@
+// These tests cover the hosted-cloud defaults, which LocalFlow only uses with an account
+// service configured; the default-local test below runs without one.
+process.env.VITE_AUTH_URL = "https://auth.test";
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createRendererServer, installBrowserGlobals } = require("../lib/rendererTestHarness");
@@ -79,4 +82,15 @@ test("the Voice Assistant scope is seeded from Chat once for profiles that never
     assert.equal(state.dictationAgentMode, "openwhispr");
     assert.equal(storage.getItem("dictationAgentMode"), null);
   });
+});
+
+test("without an account service, new scopes start local and in-cloud scopes use the user's keys", async (t) => {
+  const saved = process.env.VITE_AUTH_URL;
+  delete process.env.VITE_AUTH_URL;
+  t.after(() => (process.env.VITE_AUTH_URL = saved));
+  installBrowserGlobals(t);
+  const vite = await createRendererServer(t, { cachePrefix: "openwhispr-local-defaults-test-" });
+  const state = (await vite.ssrLoadModule("/stores/settingsStore.ts")).useSettingsStore.getState();
+  assert.equal(state.chatAgentMode, "local");
+  assert.equal(state.chatAgentCloudMode, "byok");
 });

@@ -183,11 +183,11 @@ test("words already present are reported instead of re-added", async () => {
   const { actions, calls } = harness(["LocalFlow"]);
   const tool = createUpdateDictionaryTool(actions);
 
-  const result = await tool.execute({ add: ["openwhispr"] });
+  const result = await tool.execute({ add: ["localflow"] });
 
   assert.equal(calls.length, 0);
   assert.equal(result.success, false);
-  assert.equal(result.displayText, 'Already in the dictionary: "openwhispr"');
+  assert.equal(result.displayText, 'Already in the dictionary: "localflow"');
 });
 
 test("removing a word that is not there fails without writing", async () => {

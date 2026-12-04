@@ -72,7 +72,7 @@ test("meeting keyterms include shared words, exclude hidden", async (t) => {
     customDictionary: ["Piha", "LocalFlow"],
     sharedSnapshot: snapshot(
       [
-        entry("s1", SPACE_A, "Openwhispr"),
+        entry("s1", SPACE_A, "Localflow"),
         entry("s2", SPACE_A, "Qdrant"),
         entry("s3", SPACE_A, "Hidden"),
         entry("w1", null, "ARR"),

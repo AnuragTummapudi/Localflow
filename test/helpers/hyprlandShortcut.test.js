@@ -71,7 +71,7 @@ function successfulHyprctl(provider) {
 }
 
 const DBUS_COMMAND =
-  "dbus-send --session --type=method_call --dest=com.openwhispr.App /com/openwhispr/App com.openwhispr.App.Toggle";
+  "dbus-send --session --type=method_call --dest=dev.localflow.App /dev/localflow/App dev.localflow.App.Toggle";
 
 test("exports every Hyprland D-Bus toggle", async () => {
   let exported;
@@ -681,7 +681,7 @@ test(
 
     const content = fs.readFileSync(bindsPath, "utf8");
     assert.doesNotMatch(content, /matching source line/);
-    assert.equal((content.match(/OpenWhispr keybinds/g) || []).length, 1);
+    assert.equal((content.match(/LocalFlow keybinds/g) || []).length, 1);
   })
 );
 

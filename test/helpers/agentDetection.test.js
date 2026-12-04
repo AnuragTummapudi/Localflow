@@ -57,13 +57,13 @@ test("ignores mentions that are dictated content, not commands", async () => {
 test("handles STT splitting or misspelling the name, with the same gating", async () => {
   const { detectAgentName } = await load();
 
-  // Split across tokens ("Open Whisper") and misheard endings still match
+  // Split across tokens ("Local Flow") and misheard endings still match
   // when addressed...
-  assert.equal(detectAgentName("hey open whisper translate this", "LocalFlow"), true);
-  assert.equal(detectAgentName("Open Whisper, take a note", "LocalFlow"), true);
+  assert.equal(detectAgentName("hey local flow translate this", "LocalFlow"), true);
+  assert.equal(detectAgentName("Local Flow, take a note", "LocalFlow"), true);
   // ...but not as a mid-sentence mention.
   assert.equal(
-    detectAgentName("people keep calling open whisper a dictation app", "LocalFlow"),
+    detectAgentName("people keep calling local flow a dictation app", "LocalFlow"),
     false
   );
 });
@@ -256,29 +256,29 @@ test("every locale's advertised wake phrase triggers detection in its language",
 });
 
 // A snippet trigger is a phrase the snippet feature owns. When it happens to
-// start with the agent name ("openwhispr review"), the wake-word scan used to
+// start with the agent name ("localflow review"), the wake-word scan used to
 // read it as an address and hijack an ordinary dictation into the agent.
 test("a name inside a snippet trigger is not an address", async () => {
   const { detectAgentName } = await load();
-  const snippets = [{ trigger: "openwhispr review", replacement: "Review the PR" }];
+  const snippets = [{ trigger: "localflow review", replacement: "Review the PR" }];
 
   assert.equal(
-    detectAgentName("openwhispr review this PR", "LocalFlow", undefined, snippets),
+    detectAgentName("localflow review this PR", "LocalFlow", undefined, snippets),
     false
   );
   assert.equal(
-    detectAgentName("That's done. openwhispr review this PR", "LocalFlow", undefined, snippets),
+    detectAgentName("That's done. localflow review this PR", "LocalFlow", undefined, snippets),
     false
   );
 });
 
 test("a real address still counts when the dictation also uses a snippet trigger", async () => {
   const { detectAgentName } = await load();
-  const snippets = [{ trigger: "openwhispr review", replacement: "Review the PR" }];
+  const snippets = [{ trigger: "localflow review", replacement: "Review the PR" }];
 
   assert.equal(
     detectAgentName(
-      "Hey LocalFlow, run openwhispr review on PR 5",
+      "Hey LocalFlow, run localflow review on PR 5",
       "LocalFlow",
       undefined,
       snippets
@@ -289,20 +289,20 @@ test("a real address still counts when the dictation also uses a snippet trigger
 
 test("stripAgentAddress removes the real address, not the snippet trigger", async () => {
   const { stripAgentAddress } = await load();
-  const snippets = [{ trigger: "openwhispr review", replacement: "Review the PR" }];
+  const snippets = [{ trigger: "localflow review", replacement: "Review the PR" }];
 
   assert.equal(
     stripAgentAddress(
-      "openwhispr review. LocalFlow summarize it",
+      "localflow review. LocalFlow summarize it",
       "LocalFlow",
       undefined,
       snippets
     ),
-    "openwhispr review. summarize it"
+    "localflow review. summarize it"
   );
   assert.equal(
-    stripAgentAddress("openwhispr review this PR", "LocalFlow", undefined, snippets),
-    "openwhispr review this PR",
+    stripAgentAddress("localflow review this PR", "LocalFlow", undefined, snippets),
+    "localflow review this PR",
     "no address left once the trigger is excluded"
   );
 });
@@ -334,18 +334,18 @@ test("characterization: a decomposed trigger falls back to firing the agent", as
 });
 
 // A candidate window spans up to maxSpan tokens so STT splitting the name
-// ("open whispr") still matches. Only a window the trigger fully contains is
+// ("local flo") still matches. Only a window the trigger fully contains is
 // the trigger being spoken; one that merely clips a trigger is a real address.
 test("a trigger clipping part of a split name does not suppress the address", async () => {
   const { detectAgentName, stripAgentAddress } = await load();
-  const snippets = [{ trigger: "open", replacement: "OPEN" }];
+  const snippets = [{ trigger: "local", replacement: "OPEN" }];
 
   assert.equal(
-    detectAgentName("open whispr summarize this", "LocalFlow", undefined, snippets),
+    detectAgentName("local flo summarize this", "LocalFlow", undefined, snippets),
     true
   );
   assert.equal(
-    stripAgentAddress("open whispr summarize this", "LocalFlow", undefined, snippets),
+    stripAgentAddress("local flo summarize this", "LocalFlow", undefined, snippets),
     "summarize this"
   );
 });
@@ -356,7 +356,7 @@ test("a trigger clipping part of a split name does not suppress the address", as
 // command into their document. The cue wins.
 test("an explicit cue outranks a trigger the address happens to span", async () => {
   const { detectAgentName, stripAgentAddress } = await load();
-  const snippets = [{ trigger: "openwhispr review", replacement: "Review the PR" }];
+  const snippets = [{ trigger: "localflow review", replacement: "Review the PR" }];
 
   assert.equal(
     detectAgentName("Hey LocalFlow review this PR", "LocalFlow", undefined, snippets),
@@ -368,7 +368,7 @@ test("an explicit cue outranks a trigger the address happens to span", async () 
   );
   // No cue, so the trigger still wins — the reported bug stays fixed.
   assert.equal(
-    detectAgentName("openwhispr review this PR", "LocalFlow", undefined, snippets),
+    detectAgentName("localflow review this PR", "LocalFlow", undefined, snippets),
     false
   );
 });
@@ -378,11 +378,11 @@ test("an explicit cue outranks a trigger the address happens to span", async () 
 // app is in Japanese or Chinese. The trigger exclusion has to survive it.
 test("a name inside a snippet trigger is not an address under CJK normalization", async () => {
   const { detectAgentName } = await load();
-  const snippets = [{ trigger: "openwhispr review", replacement: "Review the PR" }];
+  const snippets = [{ trigger: "localflow review", replacement: "Review the PR" }];
 
   for (const language of ["ja", "zh", "zh-CN", "zh-TW"]) {
     assert.equal(
-      detectAgentName("openwhispr review this PR", "LocalFlow", language, snippets),
+      detectAgentName("localflow review this PR", "LocalFlow", language, snippets),
       false,
       language
     );
@@ -406,17 +406,17 @@ test("format-preserving wake removal chooses the closest overlapping name withou
   const { stripAgentAddressPreservingFormatting: strip, detectAgentName } = await load();
   for (const [input, language, expected] of [
     ["B. LocalFlow, use B.", "en", "B. use B."],
-    ["OpenWhisp, R. Use the letter after your name.", "en", "R. Use the letter after your name."],
+    ["LocalFlo, R. Use the letter after your name.", "en", "R. Use the letter after your name."],
     ["!. LocalFlow, use punctuation.", "en", "!. use punctuation."],
     ["🙂.  LocalFlow、「か\u3099」を「き」に変えて。", "ja", "🙂.  「か\u3099」を「き」に変えて。"],
     ["10。LocalFlow，把旧改为新。", "zh", "10。把旧改为新。"],
     [
-      "Hey Open Whisper, replace LocalFlow with Assistant.",
+      "Hey Local Flow, replace LocalFlow with Assistant.",
       "en",
       "replace LocalFlow with Assistant.",
     ],
     [
-      "Open Whisper, say this. LocalFlow, keep this literal.",
+      "Local Flow, say this. LocalFlow, keep this literal.",
       "en",
       "say this. LocalFlow, keep this literal.",
     ],

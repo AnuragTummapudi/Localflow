@@ -4,7 +4,7 @@ const { transcribeWithElevenLabs } = elevenLabsTranscription;
 
 export async function probeElevenLabsBatch(key, audio, fetchImpl = fetch) {
   if (!audio) return { ok: false, detail: "could not build audio/webm fixture" };
-  const keyterm = "OpenWhispr";
+  const keyterm = "LocalFlow";
   const { acceptedKeyterms } = await transcribeWithElevenLabs(
     { audioBuffer: audio, contentType: "audio/webm", keyterms: [keyterm], apiKey: key },
     fetchImpl

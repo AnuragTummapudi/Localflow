@@ -1,3 +1,6 @@
+// LocalFlow hides account-only sections (Connectors, API, MCP) unless an account service is
+// configured; these tests exercise them with one, and the last test checks the default.
+process.env.VITE_AUTH_URL = "https://auth.test";
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const React = require("react");
@@ -261,6 +264,22 @@ test("sectionMeta shows counts on a paid plan and plan badges on a free one", as
     const blocked = { ...paid, isPaid, connectors: connectors(isPaid, 2, true) };
     assert.equal(sectionMeta("connectors", blocked), null);
   }
+});
+
+test("without an account service the nav shows only Calendars, Skills and the CLI", async (t) => {
+  const saved = process.env.VITE_AUTH_URL;
+  delete process.env.VITE_AUTH_URL;
+  t.after(() => (process.env.VITE_AUTH_URL = saved));
+  const vite = await createRendererServer(t, {
+    cachePrefix: "openwhispr-integrations-no-account-test-",
+  });
+  const { INTEGRATIONS_SECTION_GROUPS } = await vite.ssrLoadModule(
+    "/components/integrations/integrationsSections.ts"
+  );
+  assert.deepEqual(
+    INTEGRATIONS_SECTION_GROUPS.flatMap((group) => group.sections),
+    ["calendars", "skills", "cli"]
+  );
 });
 
 test("Skills has no nav tag on any plan", async (t) => {

@@ -221,16 +221,16 @@ test("getDictionaryHintWords combines dictionary words and snippet triggers safe
 });
 
 test("findSnippetTriggerRanges reports where each trigger occurs", () => {
-  const snippets = [{ trigger: "openwhispr review", replacement: "Review the PR" }];
+  const snippets = [{ trigger: "localflow review", replacement: "Review the PR" }];
 
-  assert.deepEqual(findSnippetTriggerRanges("openwhispr review this PR", snippets), [
-    { start: 0, end: 17 },
+  assert.deepEqual(findSnippetTriggerRanges("localflow review this PR", snippets), [
+    { start: 0, end: 16 },
   ]);
-  assert.deepEqual(findSnippetTriggerRanges("please openwhispr review it", snippets), [
-    { start: 7, end: 24 },
+  assert.deepEqual(findSnippetTriggerRanges("please localflow review it", snippets), [
+    { start: 7, end: 23 },
   ]);
   assert.deepEqual(findSnippetTriggerRanges("nothing to expand here", snippets), []);
-  assert.deepEqual(findSnippetTriggerRanges("openwhispr review", null), []);
+  assert.deepEqual(findSnippetTriggerRanges("localflow review", null), []);
 });
 
 // Wake-word suppression keys off these ranges, so a range that expandSnippets
@@ -248,7 +248,7 @@ test("findSnippetTriggerRanges reports only ranges expandSnippets will replace",
 test("tiers dedupe case-insensitively with personal spelling", () => {
   const tiers = getDictionaryHintTiers({
     customDictionary: ["LocalFlow"],
-    sharedDictionaryHints: { space: [], workspace: ["openwhispr", "ARR"] },
+    sharedDictionaryHints: { space: [], workspace: ["localflow", "ARR"] },
   });
   assert.deepEqual(tiers, [["LocalFlow"], [], ["ARR"]]);
 });
@@ -358,7 +358,7 @@ test("splitSharedDictionaryWords tells applied shared words from personal ones",
   const settings = {
     customDictionary: ["LocalFlow"],
     snippets: [{ trigger: "sig", replacement: "Regards" }],
-    sharedDictionaryHints: { space: ["openwhispr", "Kube"], workspace: ["Acme", "SIG"] },
+    sharedDictionaryHints: { space: ["localflow", "Kube"], workspace: ["Acme", "SIG"] },
   };
   const words = getLlmDictionaryWords(settings, { includeTriggers: true });
   assert.deepEqual(splitSharedDictionaryWords(words, settings), {

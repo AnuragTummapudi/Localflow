@@ -80,6 +80,7 @@ test("live refresh removes Flash and normalizes a selection restored after start
   });
   const vite = await createRendererServer(t);
   const settings = await vite.ssrLoadModule("/stores/settingsStore.ts");
+  settings.setStringSetting("cleanupMode", "providers");
   settings.setStringSetting("cleanupProvider", "tinfoil");
   settings.setStringSetting("cleanupModel", flash.id);
   const models = await vite.ssrLoadModule("/models/tinfoilModels.ts");

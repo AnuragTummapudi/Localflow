@@ -149,6 +149,7 @@ test("a remote selection survives a launch whose catalog has not loaded it yet",
     id: "remote-local-saved",
   });
   store.replaceRegistryData({ data, manifestVersion: store.getRegistryVersion() + 1 });
+  storage.setItem("cleanupMode", "providers");
   storage.setItem("cleanupProvider", "openai");
   storage.setItem("cleanupModel", "remote-saved");
   storage.setItem("chatAgentMode", "local");

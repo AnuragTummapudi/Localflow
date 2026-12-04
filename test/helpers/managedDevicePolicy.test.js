@@ -189,7 +189,7 @@ test("Windows reader exports the 64-bit machine key and keeps typed, Unicode val
     readWindowsValues(async (_command, args) => {
       if (args[0] === "export")
         throw Object.assign(new Error("ERROR: Access is denied."), { code: 1 });
-      return { stdout: policiesListing("openwhispr") };
+      return { stdout: policiesListing("LocalFlow") };
     }),
     /Access is denied/
   );
@@ -305,7 +305,7 @@ test("evidence of a deployment is the policy key or file, not the reader's succe
     await hasPolicyEvidence({ platform: "linux", fileSystem: existing(["/etc/openwhispr"]) }),
     false
   );
-  const plist = "/Library/Managed Preferences/com.gizmolabs.openwhispr.plist";
+  const plist = "/Library/Managed Preferences/dev.localflow.desktop.plist";
   assert.equal(
     await hasPolicyEvidence({ platform: "darwin", fileSystem: existing([plist]) }),
     true

@@ -434,7 +434,7 @@ test("a bare name as said aloud finds the repo it nearly names, an exact name fi
     installedOnly([OPEN_WHISPR, repo("acme/openwhispr", "2026-09-26T10:00:00Z")])
   );
   assert.equal(
-    (await both.installations.resolveRepo(BINDING, TOKEN, "LocalFlow")).repo.fullName,
+    (await both.installations.resolveRepo(BINDING, TOKEN, "OpenWhispr")).repo.fullName,
     "acme/openwhispr"
   );
 

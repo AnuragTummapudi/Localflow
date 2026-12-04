@@ -12,7 +12,7 @@ import { DitheredHero } from "./DitheredHero";
 // under the packaged app's file:// origin. See .onboarding-canvas.
 import onboardingBackgroundLight from "@/assets/onboarding-bg-light.svg";
 import onboardingBackgroundDark from "@/assets/onboarding-bg-dark.svg";
-import { ACCOUNT_SERVICE_ENABLED } from "@/config/constants";
+import { ACCOUNT_SERVICE_ENABLED } from "../../config/constants";
 
 interface OnboardingShellProps {
   compact?: boolean;

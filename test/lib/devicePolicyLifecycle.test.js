@@ -1,3 +1,5 @@
+// Covers the hosted-cloud defaults, which LocalFlow only uses with an account service configured.
+process.env.VITE_AUTH_URL = "https://auth.test";
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createRendererServer, installBrowserGlobals } = require("./rendererTestHarness");

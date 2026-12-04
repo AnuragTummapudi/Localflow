@@ -81,8 +81,8 @@ test("a word in Personal and a shared list is sent once, in the personal spellin
   setSettings(
     dictionarySettings({
       personal: ["LocalFlow"],
-      space: ["Openwhispr", "Qdrant"],
-      workspace: ["OPENWHISPR", "ARR"],
+      space: ["Localflow", "Qdrant"],
+      workspace: ["LOCALFLOW", "ARR"],
     })
   );
 

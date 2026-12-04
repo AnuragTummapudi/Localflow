@@ -57,7 +57,7 @@ test("never names a word outside the agent name itself", async () => {
 
 test("does not add a case-variant of an agent name already in the dictionary", async () => {
   const { agentNameDictionaryChanges } = await load();
-  assert.deepEqual(agentNameDictionaryChanges(["openwhispr", "Alice"], "LocalFlow"), {
+  assert.deepEqual(agentNameDictionaryChanges(["localflow", "Alice"], "LocalFlow"), {
     add: [],
     remove: [],
   });
@@ -65,15 +65,15 @@ test("does not add a case-variant of an agent name already in the dictionary", a
 
 test("removes the stored spelling when renaming away from a case-variant", async () => {
   const { agentNameDictionaryChanges } = await load();
-  assert.deepEqual(agentNameDictionaryChanges(["openwhispr", "Alice"], "Jarvis", "LocalFlow"), {
+  assert.deepEqual(agentNameDictionaryChanges(["localflow", "Alice"], "Jarvis", "LocalFlow"), {
     add: ["Jarvis"],
-    remove: ["openwhispr"],
+    remove: ["localflow"],
   });
 });
 
 test("does not recase an existing agent name when only capitalization changes", async () => {
   const { agentNameDictionaryChanges } = await load();
-  assert.deepEqual(agentNameDictionaryChanges(["LocalFlow"], "openwhispr", "LocalFlow"), {
+  assert.deepEqual(agentNameDictionaryChanges(["LocalFlow"], "localflow", "LocalFlow"), {
     add: [],
     remove: [],
   });

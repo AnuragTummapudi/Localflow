@@ -39,7 +39,7 @@ test("detects echo when Whisper adds trailing period", async () => {
 test("detects echo with different capitalization", async () => {
   const { matchesDictionaryPrompt } = await import("../../src/utils/dictionaryEchoFilter.js");
   assert.equal(
-    matchesDictionaryPrompt("openwhispr, parakeet, alcahest", "LocalFlow, Parakeet, Alcahest"),
+    matchesDictionaryPrompt("localflow, parakeet, alcahest", "LocalFlow, Parakeet, Alcahest"),
     true
   );
 });
@@ -403,7 +403,7 @@ test("stripTrailingDictionaryEcho removes a whole recited list, case and punctua
     "All right. Appreciate the time. Thanks, you."
   );
   assert.equal(
-    stripTrailingDictionaryEcho("Ship it today! openwhispr, n8n, traefik,", prompt, dictionary),
+    stripTrailingDictionaryEcho("Ship it today! localflow, n8n, traefik,", prompt, dictionary),
     "Ship it today!"
   );
   assert.equal(

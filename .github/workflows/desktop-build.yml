@@ -34,6 +34,12 @@ jobs:
     needs: test
     runs-on: ubuntu-22.04
     env:
+      # SQLite loads before any window opens, so build it for CPUs without AVX2 too.
+      CFLAGS: "-march=x86-64 -mtune=generic"
+      CXXFLAGS: "-march=x86-64 -mtune=generic"
+      # gcc 11 and 12 on this runner reject Electron 43's V8 headers; clang 15 ships with it.
+      CC: clang-15
+      CXX: clang++-15
       # Upstream's release-only glibc/CPU baseline check needs QEMU; skipped for these builds.
       OPENWHISPR_VERIFY_SQLITE_BASELINE: "0"
     steps:

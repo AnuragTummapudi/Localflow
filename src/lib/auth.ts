@@ -16,6 +16,7 @@ import { refreshEffectivePolicy, usePolicyStore } from "../stores/policyStore";
 import i18n from "../i18n";
 
 async function deviceAwareAuthFetch(...args: Parameters<typeof fetch>): Promise<Response> {
+  if (!AUTH_URL) throw Object.assign(new Error("Accounts are not available"), { code: "AUTH_DISABLED" });
   if (window.electronAPI?.getEffectivePolicy && !usePolicyStore.getState().deviceReady)
     await refreshEffectivePolicy();
   const policy = usePolicyStore.getState();
@@ -36,7 +37,9 @@ const REGISTRATION_OS: string | undefined = (
   { darwin: "macos", win32: "windows", linux: "linux" } as Record<string, string>
 )[window.electronAPI?.getPlatform?.() ?? ""];
 export const authClient = createAuthClient({
-  baseURL: AUTH_URL,
+  // Packaged builds load from file://, which Better Auth rejects as a fallback base URL and throws at
+  // import, blanking every window. The placeholder is never fetched: deviceAwareAuthFetch refuses first.
+  baseURL: AUTH_URL || "http://accounts.invalid",
   plugins: [ssoClient()],
   fetchOptions: {
     credentials: "omit",

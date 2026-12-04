@@ -1,3 +1,5 @@
+// Exercises sessions against an account service; LocalFlow refuses auth requests without one.
+process.env.VITE_AUTH_URL = "https://auth.openwhispr.test";
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createRendererServer } = require("./rendererTestHarness");

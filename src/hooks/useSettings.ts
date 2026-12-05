@@ -106,6 +106,7 @@ export interface ApiKeySettings {
   deepgramApiKey: string;
   assemblyaiApiKey: string;
   elevenlabsApiKey: string;
+  sarvamApiKey: string;
   customTranscriptionApiKey: string;
   cleanupCustomApiKey: string;
 }
@@ -343,6 +344,7 @@ function useSettingsInternal() {
     deepgramApiKey: store.deepgramApiKey,
     assemblyaiApiKey: store.assemblyaiApiKey,
     elevenlabsApiKey: store.elevenlabsApiKey,
+    sarvamApiKey: store.sarvamApiKey,
     dictationKey: store.dictationKey,
     meetingKey: store.meetingKey,
     voiceAgentKey: store.voiceAgentKey,

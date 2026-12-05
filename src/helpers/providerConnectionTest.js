@@ -23,6 +23,8 @@ const ENDPOINTS = {
   // The transcription route checks the key before the body, so a request without audio is
   // refused as unauthorised or as invalid, and transcribes nothing.
   elevenlabs: "https://api.elevenlabs.io/v1/speech-to-text",
+  // The Mac app's key check: Sarvam's model list needs a valid key.
+  sarvam: "https://api.sarvam.ai/v2/models",
 };
 // Listing the key's projects proves the key too: used only if Deepgram retires the route above.
 const DEEPGRAM_PROJECTS_ENDPOINT = "https://api.deepgram.com/v1/projects";
@@ -258,6 +260,8 @@ function resolveProviderRequest(config) {
       headers.Authorization = apiKey;
     } else if (provider === "elevenlabs") {
       headers["xi-api-key"] = apiKey;
+    } else if (provider === "sarvam") {
+      headers["api-subscription-key"] = apiKey;
     } else {
       headers.Authorization = `Bearer ${apiKey}`;
     }
@@ -477,7 +481,12 @@ async function testProviderConnection(
       if (!response.ok) return describeResponseFailure(response, provider);
       if (provider === "openrouter") return describeOpenRouterKey(response);
       // AssemblyAI's probe lists transcripts, not models, so a 200 is the whole signal.
-      if (provider === "assemblyai" || (await responseOffersModel(response, model, provider))) {
+      // Sarvam's list doesn't name the Dictate model, so its 200 is the whole signal too.
+      if (
+        provider === "assemblyai" ||
+        provider === "sarvam" ||
+        (await responseOffersModel(response, model, provider))
+      ) {
         return null;
       }
       return MODEL_NOT_FOUND;

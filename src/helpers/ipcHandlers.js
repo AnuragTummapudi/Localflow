@@ -229,6 +229,7 @@ const { transcribeWithTinfoil } = require("./tinfoilTranscription");
 const { transcribeWithGemini } = require("./geminiTranscription");
 const { transcribeAssemblyAiRecording } = require("./assemblyAiDictation");
 const { transcribeWithElevenLabs } = require("./elevenLabsTranscription");
+const { transcribeWithSarvam } = require("./sarvamTranscription");
 const AudioStorageManager = require("./audioStorage");
 const { SkillLibrary } = require("./skills/skillLibrary");
 const { registerSkillsIpc } = require("./skills/skillsIpc");
@@ -544,6 +545,14 @@ async function postMultipart(
 
 async function transcribeElevenLabsSpeech(options) {
   const result = await transcribeWithElevenLabs(options);
+  if (!result.text) {
+    throw Object.assign(new Error("No speech detected in audio"), { code: "NO_SPEECH_DETECTED" });
+  }
+  return result;
+}
+
+async function transcribeSarvamSpeech(options) {
+  const result = await transcribeWithSarvam(options);
   if (!result.text) {
     throw Object.assign(new Error("No speech detected in audio"), { code: "NO_SPEECH_DETECTED" });
   }
@@ -6993,6 +7002,20 @@ class IPCHandlers {
       })
     );
 
+    // Sarvam Dictate authenticates with api-subscription-key, so it is proxied too.
+    handleProviderTranscription(
+      "proxy-sarvam-transcription",
+      serializeIpcError(async (event, { audioBuffer, mimeType, durationSeconds }, signal) => {
+        return await transcribeSarvamSpeech({
+          signal,
+          audioBuffer: Buffer.from(audioBuffer),
+          contentType: mimeType || "audio/webm",
+          durationSeconds,
+          apiKey: this.environmentManager.getSarvamKey(),
+        });
+      })
+    );
+
     // ElevenLabs Scribe authenticates with xi-api-key and takes model_id /
     // language_code, so it has no OpenAI-compatible path either.
     const elevenLabsDictations = new AgentStreamRequestRegistry();
@@ -9903,6 +9926,18 @@ class IPCHandlers {
             apiKey: this.environmentManager.getElevenlabsKey(),
           });
           result = { text, source: "elevenlabs", model: route.model };
+        } else if (route.transport === "proxied" && route.provider === "sarvam") {
+          const wav = isWavFormat(buffer);
+          const { text } = await transcribeSarvamSpeech({
+            signal,
+            audioBuffer: buffer,
+            model: route.model,
+            fileName: wav ? "audio.wav" : "audio.webm",
+            contentType: wav ? "audio/wav" : "audio/webm",
+            durationSeconds: recording.audio_duration_ms / 1000,
+            apiKey: this.environmentManager.getSarvamKey(),
+          });
+          result = { text, source: "sarvam", model: route.model };
         } else {
           // mistral/xai have no OpenAI-compatible endpoint — main talks to them
           // directly; everything else consumes the route endpoint as-is.
@@ -14482,6 +14517,19 @@ class IPCHandlers {
                 fileName: path.basename(realByok),
                 contentType: providerContentType(realByok),
                 apiKey: apiKey || this.environmentManager.getElevenlabsKey(),
+              });
+              return { success: true, text };
+            }
+
+            if (route.transport === "proxied" && route.provider === "sarvam") {
+              const { text } = await transcribeSarvamSpeech({
+                audioBuffer: fs.readFileSync(realByok),
+                signal,
+                model: route.model,
+                fileName: path.basename(realByok),
+                contentType: providerContentType(realByok),
+                durationSeconds,
+                apiKey: apiKey || this.environmentManager.getSarvamKey(),
               });
               return { success: true, text };
             }

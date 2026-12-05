@@ -3577,6 +3577,7 @@
         "elevenlabs_scribe_v3": "Most accurate multilingual transcription",
         "elevenlabs_scribe_v2": "Accurate multilingual transcription",
         "elevenlabs_scribe_v3_live": "Live transcription for note recording",
+        "sarvam_dictate": "Saaras transcription with cleanup, for Indian languages and English",
         "gemini_3_5_transcribe_live": "Realtime streaming speech-to-text",
         "corti_transcribe": "Clinical-grade medical transcription",
         "xai_grok_stt": "High-accuracy speech recognition by xAI",

@@ -3480,6 +3480,7 @@
         "elevenlabs_scribe_v3": "La trascrizione multilingue più accurata",
         "elevenlabs_scribe_v2": "Trascrizione multilingue accurata",
         "elevenlabs_scribe_v3_live": "Trascrizione dal vivo per la registrazione di note",
+        "sarvam_dictate": "Trascrizione Saaras con pulizia, per le lingue indiane e l'inglese",
         "gemini_3_5_transcribe_live": "Riconoscimento vocale in streaming in tempo reale",
         "corti_transcribe": "Trascrizione medica di livello clinico",
         "xai_grok_stt": "Riconoscimento vocale ad alta precisione di xAI",

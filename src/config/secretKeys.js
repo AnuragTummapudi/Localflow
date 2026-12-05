@@ -87,6 +87,13 @@ const BYOK_API_KEYS = [
     save: "saveElevenlabsKey",
     storeKey: "elevenlabsApiKey",
   },
+  {
+    base: "sarvam",
+    env: "SARVAM_API_KEY",
+    get: "getSarvamKey",
+    save: "saveSarvamKey",
+    storeKey: "sarvamApiKey",
+  },
   // Per-scope Custom-endpoint keys. Dictation cleanup's counterpart predates
   // this manifest and keeps its bespoke accessors (CUSTOM_CLEANUP_API_KEY).
   {

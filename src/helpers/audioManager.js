@@ -666,6 +666,16 @@ const PROXY_TRANSCRIPTION_PROVIDERS = {
       keyterms,
     }),
   },
+  sarvam: {
+    displayName: "Sarvam",
+    ipc: () => window.electronAPI?.proxySarvamTranscription,
+    // Dictate takes no dictionary or language; main refuses clips over 30 s before upload.
+    buildPayload: ({ audioBuffer, mimeType, durationSeconds }) => ({
+      audioBuffer,
+      mimeType,
+      durationSeconds,
+    }),
+  },
   xai: {
     displayName: "xAI",
     ipc: () => window.electronAPI?.proxyXaiTranscription,
@@ -3011,6 +3021,18 @@ registerProcessor("pcm-streaming-processor", PCMStreamingProcessor);
       if (!apiKey?.trim()) {
         const err = new Error(
           "ElevenLabs API key not found. Please set your API key in the Control Panel."
+        );
+        err.code = "API_KEY_MISSING";
+        throw err;
+      }
+    } else if (provider === "sarvam") {
+      apiKey = s.sarvamApiKey;
+      if (!apiKey?.trim()) {
+        apiKey = await window.electronAPI.getSarvamKey?.();
+      }
+      if (!apiKey?.trim()) {
+        const err = new Error(
+          "Sarvam API key not found. Please set your API key in the Control Panel."
         );
         err.code = "API_KEY_MISSING";
         throw err;

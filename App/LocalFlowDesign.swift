@@ -43,11 +43,14 @@ public enum LocalFlowDesign {
     /// Sidebar selection highlight — Signal at low opacity.
     public static let sidebarHighlight = Color(red: 0.184, green: 0.298, blue: 0.867).opacity(0.12)
 
+    /// Confirmation green for granted permissions and saved keys.
+    public static let success = Color(red: 0.122, green: 0.553, blue: 0.333)
+
     /// Hairline border for cards.
     public static let hairline = Color(red: 0.361, green: 0.388, blue: 0.439).opacity(0.18)
 
     /// Fixed onboarding content size.
-    public static let onboardingSize = CGSize(width: 640, height: 440)
+    public static let onboardingSize = CGSize(width: 720, height: 560)
 
     /// Fixed settings content size — wide enough for sidebar + detail.
     public static let settingsSize = CGSize(width: 900, height: 600)
@@ -96,6 +99,9 @@ public enum LocalFlowDesign {
 
     /// Signal accent color as `NSColor`.
     public static let nsSignal = NSColor(red: 0.184, green: 0.298, blue: 0.867, alpha: 1)
+
+    /// Canvas as `NSColor`, so windows paint the same color before SwiftUI draws (no white flash).
+    public static let nsCanvas = NSColor(red: 0.957, green: 0.961, blue: 0.945, alpha: 1)
 
     /// Marker accent color as `NSColor`.
     public static let nsMarker = NSColor(red: 1.000, green: 0.353, blue: 0.212, alpha: 1)
@@ -257,15 +263,70 @@ public struct LFSecondaryButton: View {
 /// Pane title set in Instrument Serif.
 public struct LFPaneTitle: View {
     public let title: String
+    public let subtitle: String?
 
-    public init(_ title: String) {
+    public init(_ title: String, subtitle: String? = nil) {
         self.title = title
+        self.subtitle = subtitle
     }
 
     public var body: some View {
-        Text(title)
-            .font(LocalFlowDesign.instrumentSerif(size: 28))
-            .foregroundStyle(LocalFlowDesign.ink)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(LocalFlowDesign.instrumentSerif(size: 28))
+                .foregroundStyle(LocalFlowDesign.ink)
+            if let subtitle {
+                Text(subtitle)
+                    .font(LocalFlowDesign.generalSans(size: 13))
+                    .foregroundStyle(LocalFlowDesign.graphite)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+/// Small section heading used inside Settings panes and setup steps.
+public struct LFSectionHeader: View {
+    public let title: String
+    public let detail: String?
+
+    public init(_ title: String, detail: String? = nil) {
+        self.title = title
+        self.detail = detail
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(LocalFlowDesign.instrumentSerif(size: 19))
+                .foregroundStyle(LocalFlowDesign.ink)
+            if let detail {
+                Text(detail)
+                    .font(LocalFlowDesign.generalSans(size: 12))
+                    .foregroundStyle(LocalFlowDesign.graphite)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+/// Green "done" / amber "needed" status capsule for permissions and keys.
+public struct LFStatusBadge: View {
+    public let text: String
+    public let ok: Bool
+
+    public init(_ text: String, ok: Bool) {
+        self.text = text
+        self.ok = ok
+    }
+
+    public var body: some View {
+        Label(text, systemImage: ok ? "checkmark.circle.fill" : "circle.dashed")
+            .font(LocalFlowDesign.generalSans(size: 11, weight: .medium))
+            .foregroundStyle(ok ? LocalFlowDesign.success : LocalFlowDesign.graphite)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Capsule().fill((ok ? LocalFlowDesign.success : LocalFlowDesign.graphite).opacity(0.1)))
     }
 }
 

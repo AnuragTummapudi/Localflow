@@ -57,25 +57,31 @@ public struct SettingsRootView: View {
 
     @ViewBuilder
     private var detailPane: some View {
-        switch selection {
-        case .dictation:
-            DictationPane(
-                store: viewModel.historyStore,
-                hotkeyName: viewModel.settings.useFnAsAlternateHotkey ? "Fn" : "Right Option"
-            )
-        case .insights:
-            InsightsPane(store: viewModel.historyStore)
-        case .dictionary:
-            DictionaryPane(store: viewModel.vocabularyStore)
-        case .commandMode:
-            CommandModeSettingsView()
-        case .smartFormatting:
-            FormattingSettingsView(settings: viewModel.settings)
-        case .privacyDashboard:
-            PrivacySettingsView(model: viewModel.privacyModel, activeEngineName: viewModel.activeEngineName)
-        case .general:
-            GeneralSettingsView(viewModel: viewModel)
+        Group {
+            switch selection {
+            case .dictation:
+                DictationPane(
+                    store: viewModel.historyStore,
+                    hotkeyName: viewModel.settings.useFnAsAlternateHotkey ? "Fn" : "Right Option"
+                )
+            case .insights:
+                InsightsPane(store: viewModel.historyStore)
+            case .dictionary:
+                DictionaryPane(store: viewModel.vocabularyStore)
+            case .general:
+                GeneralSettingsView(viewModel: viewModel)
+            case .speech:
+                SpeechSettingsView()
+            case .smartFormatting:
+                FormattingSettingsView(settings: viewModel.settings)
+            case .commandMode:
+                CommandModeSettingsView()
+            case .privacyDashboard:
+                PrivacySettingsView(model: viewModel.privacyModel, activeEngineName: viewModel.activeEngineName)
+            }
         }
+        .id(selection)
+        .transition(.opacity)
     }
 }
 
@@ -86,7 +92,6 @@ private struct SettingsSidebar: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // App title / brand mark in sidebar header
             HStack(spacing: 9) {
                 LocalFlowDesign.logomark(size: CGSize(width: 22, height: 14), color: LocalFlowDesign.signal)
                 Text("LocalFlow")
@@ -101,13 +106,18 @@ private struct SettingsSidebar: View {
                 .background(LocalFlowDesign.graphite.opacity(0.18))
 
             ScrollView {
-                VStack(spacing: 2) {
-                    ForEach(SettingsPane.allCases) { pane in
-                        SidebarRow(
-                            pane: pane,
-                            isSelected: selection == pane
-                        ) {
-                            selection = pane
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(SettingsPane.Group.allCases, id: \.self) { group in
+                        Text(group.rawValue)
+                            .font(LocalFlowDesign.generalSans(size: 11, weight: .medium))
+                            .foregroundStyle(LocalFlowDesign.graphite.opacity(0.8))
+                            .padding(.horizontal, 10)
+                            .padding(.top, group == .activity ? 4 : 14)
+                            .padding(.bottom, 4)
+                        ForEach(SettingsPane.allCases.filter { $0.group == group }) { pane in
+                            SidebarRow(pane: pane, isSelected: selection == pane) {
+                                withAnimation(.easeOut(duration: 0.15)) { selection = pane }
+                            }
                         }
                     }
                 }
@@ -141,7 +151,7 @@ private struct SidebarRow: View {
 
                 Spacer()
             }
-            .frame(height: 42)
+            .frame(height: 34)
             .padding(.horizontal, 10)
             .background {
                 if isSelected {
@@ -156,13 +166,15 @@ private struct SidebarRow: View {
                 if isSelected {
                     Capsule()
                         .fill(LocalFlowDesign.signal)
-                        .frame(width: 3, height: 20)
-                        .padding(.leading, 6)
+                        .frame(width: 3, height: 18)
+                        .padding(.leading, 2)
                 }
             }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .onHover { isHovering = $0 }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -175,9 +187,9 @@ private struct SidebarSymbol: View {
     var body: some View {
         Image(systemName: name)
             .symbolRenderingMode(.hierarchical)
-            .font(.system(size: 15, weight: isSelected ? .semibold : .medium))
+            .font(.system(size: 14, weight: isSelected ? .semibold : .medium))
             .foregroundStyle(isSelected ? LocalFlowDesign.signal : LocalFlowDesign.graphite.opacity(0.8))
-        .frame(width: 24, height: 24)
+        .frame(width: 22, height: 22)
         .accessibilityHidden(true)
     }
 }
@@ -185,39 +197,83 @@ private struct SidebarSymbol: View {
 // MARK: - Pane enum
 
 private enum SettingsPane: String, CaseIterable, Identifiable {
-    // Ordered per spec: Dictation first, General last
     case dictation
     case insights
     case dictionary
-    case commandMode
-    case smartFormatting
-    case privacyDashboard
     case general
+    case speech
+    case smartFormatting
+    case commandMode
+    case privacyDashboard
+
+    enum Group: String, CaseIterable {
+        case activity = "Activity"
+        case preferences = "Preferences"
+        case privacy = "Privacy"
+    }
 
     var id: String { rawValue }
 
+    var group: Group {
+        switch self {
+        case .dictation, .insights, .dictionary: .activity
+        case .general, .speech, .smartFormatting, .commandMode: .preferences
+        case .privacyDashboard: .privacy
+        }
+    }
+
     var title: String {
         switch self {
-        case .dictation: "Dictation"
+        case .dictation: "History"
         case .insights: "Insights"
         case .dictionary: "Dictionary"
-        case .commandMode: "Command Mode"
-        case .smartFormatting: "Smart Formatting"
-        case .privacyDashboard: "Privacy Dashboard"
         case .general: "General"
+        case .speech: "Speech & AI"
+        case .smartFormatting: "Tone & Style"
+        case .commandMode: "Command Mode"
+        case .privacyDashboard: "Privacy & Data"
         }
     }
 
     var icon: String {
         switch self {
-        case .dictation: "mic.fill"
+        case .dictation: "clock.arrow.circlepath"
         case .insights: "chart.xyaxis.line"
-        case .dictionary: "character.cursor.ibeam"
-        case .commandMode: "command"
+        case .dictionary: "character.book.closed"
+        case .general: "gearshape"
+        case .speech: "waveform"
         case .smartFormatting: "text.badge.checkmark"
+        case .commandMode: "command"
         case .privacyDashboard: "hand.raised.fill"
-        case .general: "slider.horizontal.3"
         }
+    }
+}
+
+// MARK: - Speech & AI pane
+
+/// Dictation source, Smart Polish provider, and every provider's API key in one place.
+private struct SpeechSettingsView: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                LFPaneTitle("Speech & AI", subtitle: "Choose how LocalFlow transcribes and polishes. On-device options need no key.")
+                    .padding(.top, 8)
+
+                SourceConfigurationView(inlineKeyEditors: false)
+
+                VStack(alignment: .leading, spacing: 12) {
+                    LFSectionHeader("API keys", detail: "Bring your own key for any cloud provider. Keys are stored only in this Mac's Keychain and sent only to that provider.")
+                    ForEach(CloudProvider.allCases) { provider in
+                        ProviderKeyEditor(provider: provider)
+                    }
+                }
+            }
+            .padding(.horizontal, 28)
+            .padding(.top, 16)
+            .padding(.bottom, 28)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(LocalFlowDesign.canvas)
     }
 }
 
@@ -227,13 +283,8 @@ private enum SettingsPane: String, CaseIterable, Identifiable {
 private struct CommandModeSettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            LFPaneTitle("Command Mode")
+            LFPaneTitle("Command Mode", subtitle: "Say a command phrase while holding the hotkey to trigger system actions — no dictation is inserted.")
                 .padding(.top, 24)
-
-            Text("Say a command phrase while holding the hotkey to trigger system actions — no dictation is inserted.")
-                .font(LocalFlowDesign.generalSans(size: 13))
-                .foregroundStyle(LocalFlowDesign.graphite)
-                .fixedSize(horizontal: false, vertical: true)
 
             Text("Available commands")
                 .font(LocalFlowDesign.instrumentSerif(size: 18))
@@ -295,7 +346,7 @@ public struct GeneralSettingsView: View {
     @ObservedObject private var observedSettings: LocalFlowSettings
     @EnvironmentObject private var coordinator: DictationCoordinator
 
-    @State private var axOK = TextInjection().isAccessibilityTrusted(prompt: false)
+    @StateObject private var permissions = PermissionStatus()
     @State private var globeKeyConflict = GlobeKeySetting.conflictsWithFn
 
     public init(viewModel: SettingsViewModel) {
@@ -303,63 +354,26 @@ public struct GeneralSettingsView: View {
         _observedSettings = ObservedObject(wrappedValue: viewModel.settings)
     }
 
-    private func refreshAccessibility() {
-        let trusted = TextInjection().isAccessibilityTrusted(prompt: false)
-        if trusted != axOK { axOK = trusted }
-    }
-
     /// The view body.
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                LFPaneTitle("General")
+                LFPaneTitle("General", subtitle: "Permissions, shortcuts and startup.")
                     .padding(.top, 8)
 
-                // Accessibility (required for paste into Notes / other apps)
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Permissions")
-                        .font(LocalFlowDesign.instrumentSerif(size: 18))
-                        .foregroundStyle(LocalFlowDesign.ink)
-
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: axOK ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                            .foregroundStyle(axOK ? LocalFlowDesign.signal : LocalFlowDesign.marker)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(axOK ? "Accessibility enabled" : "Accessibility required for paste")
-                                .font(LocalFlowDesign.generalSans(size: 13, weight: .medium))
-                                .foregroundStyle(LocalFlowDesign.ink)
-                            Text(axOK
-                                 ? "LocalFlow can insert text into Notes and other apps."
-                                 : "Speech already works. Turn on LocalFlow in System Settings → Privacy & Security → Accessibility to paste.")
-                                .font(LocalFlowDesign.generalSans(size: 12))
-                                .foregroundStyle(LocalFlowDesign.graphite)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer()
+                VStack(alignment: .leading, spacing: 12) {
+                    LFSectionHeader("Permissions", detail: "Both are granted in System Settings. Status updates here automatically.")
+                    PermissionRow(permission: .microphone, granted: permissions.microphone) {
+                        Task { await permissions.requestMicrophone(using: coordinator) }
                     }
-                    .padding(14)
-                    .background(LocalFlowDesign.cardBackground(cornerRadius: 16))
-
-                    if !axOK {
-                        HStack(spacing: 12) {
-                            LFPrimaryButton("Enable Accessibility…", enabled: true) {
-                                _ = TextInjection().isAccessibilityTrusted(prompt: true)
-                                TextInjection().openAccessibilitySettings()
-                            }
-                        }
+                    PermissionRow(permission: .accessibility, granted: permissions.accessibility) {
+                        permissions.requestAccessibility()
                     }
                 }
 
-                SourceConfigurationView()
-                    .onAppear { refreshAccessibility() }
-                    // Permission is granted in System Settings, outside the app: re-check so the card updates without a relaunch.
-                    .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in refreshAccessibility() }
-
                 // Hotkey — custom card selector (not stock Picker)
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Shortcuts")
-                        .font(LocalFlowDesign.instrumentSerif(size: 18))
-                        .foregroundStyle(LocalFlowDesign.ink)
+                    LFSectionHeader("Dictation hotkey", detail: "Hold the key and speak; release to insert.")
 
                     HStack(spacing: 12) {
                         HotkeyOptionCard(
@@ -402,7 +416,8 @@ public struct GeneralSettingsView: View {
                     }
                 }
 
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 12) {
+                    LFSectionHeader("Startup")
                     SettingsToggleRow(
                         title: "Launch at login",
                         subtitle: "Start LocalFlow when you sign in to this Mac.",
@@ -414,8 +429,8 @@ public struct GeneralSettingsView: View {
                             }
                         )
                     )
+                    .background(LocalFlowDesign.cardBackground(cornerRadius: 16))
                 }
-                .background(LocalFlowDesign.cardBackground(cornerRadius: 16))
 
                 Spacer(minLength: 24)
             }
@@ -543,7 +558,7 @@ public struct FormattingSettingsView: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                LFPaneTitle("Smart Formatting")
+                LFPaneTitle("Tone & Style", subtitle: "How your words are cleaned up, formatted and polished before they're inserted.")
                     .padding(.top, 8)
 
                 // Smart Formatting & Autocorrect section
@@ -647,7 +662,7 @@ public struct FormattingSettingsView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(settings.polishProvider.map { "Smart Polish: \($0.displayName)" } ?? "Apple on-device model status")
                                 .font(LocalFlowDesign.generalSans(size: 13, weight: .medium))
-                            Text(settings.polishProvider == nil ? LocalWritingAssistant.availabilityDescription : "Configured in General → Dictation & Smart Polish")
+                            Text(settings.polishProvider == nil ? LocalWritingAssistant.availabilityDescription : "Change the provider in Speech & AI.")
                                 .id(availabilityRevision)
                                 .font(LocalFlowDesign.generalSans(size: 12))
                                 .foregroundStyle(LocalFlowDesign.graphite)
@@ -752,6 +767,7 @@ public struct FormattingSettingsView: View {
                 }
             }
             .padding(.horizontal, 28)
+            .padding(.top, 16)
             .padding(.bottom, 28)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -771,7 +787,7 @@ public struct PrivacySettingsView: View {
     /// The view body.
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            LFPaneTitle("Privacy Dashboard")
+            LFPaneTitle("Privacy & Data", subtitle: "What runs on this Mac, what goes to your providers, and a switch to block the network.")
                 .padding(.top, 24)
                 .padding(.horizontal, 28)
                 .padding(.bottom, 16)
@@ -856,6 +872,17 @@ public struct PrivacySettingsView: View {
                             .foregroundStyle(LocalFlowDesign.graphite)
                             .textSelection(.enabled)
                     }
+
+                    HStack(spacing: 18) {
+                        Link(destination: URL(string: "https://github.com/AnuragTummapudi/Localflow")!) {
+                            Label("Source code", systemImage: "arrow.up.right.square")
+                        }
+                        Link(destination: URL(string: "https://github.com/AnuragTummapudi/Localflow/issues")!) {
+                            Label("Report an issue", systemImage: "exclamationmark.bubble")
+                        }
+                    }
+                    .font(LocalFlowDesign.generalSans(size: 12, weight: .medium))
+                    .foregroundStyle(LocalFlowDesign.signal)
 
                     ForEach(model.credits, id: \.self) { credit in
                         Text(credit)

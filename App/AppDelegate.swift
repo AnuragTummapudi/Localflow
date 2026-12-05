@@ -69,6 +69,12 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             defer: false
         )
         window.title = "LocalFlow"
+        // Paint the canvas color before SwiftUI's first frame and blend the title bar into it.
+        window.backgroundColor = LocalFlowDesign.nsCanvas
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.appearance = NSAppearance(named: .aqua)
+        window.isReleasedWhenClosed = false
         window.contentMinSize = LocalFlowDesign.onboardingSize
         window.contentMaxSize = LocalFlowDesign.onboardingSize
         window.center()

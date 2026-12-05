@@ -143,11 +143,11 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
 
     /// Creates (or recreates) the settings NSWindow with a SwiftUI hosting controller.
     public func openSettingsWindow() {
-        // Always rebuild the hosting controller so layout/content stays current
-        // (a stale blank NavigationSplitView window was getting reused).
-        if let existing = settingsWindowController {
-            existing.close()
-            settingsWindowController = nil
+        // Reuse the open window: rebuilding it on every click made Settings blink and lose its scroll position.
+        if let window = settingsWindowController?.window {
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
         }
 
         let coordinator = AppServices.shared.coordinator
@@ -167,10 +167,13 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         )
         window.title = "LocalFlow — Settings"
         window.appearance = NSAppearance(named: .aqua)
+        window.backgroundColor = LocalFlowDesign.nsCanvas
+        window.titlebarAppearsTransparent = true
         window.contentMinSize = LocalFlowDesign.settingsSize
         window.styleMask.insert(.resizable)
         window.contentViewController = hosting
-        window.center()
+        window.setFrameAutosaveName("LocalFlowSettings")
+        if !window.setFrameUsingName("LocalFlowSettings") { window.center() }
         window.isReleasedWhenClosed = false
 
         let controller = NSWindowController(window: window)

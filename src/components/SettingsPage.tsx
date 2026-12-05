@@ -1,3 +1,4 @@
+import { ACCOUNT_SERVICE_ENABLED } from "../config/constants";
 import CreatorLinkField from "./CreatorLinkField";
 import { EnterpriseAudioSettings } from "./settings/EnterpriseAudioSettings";
 import { useRegistryVersion } from "../hooks/useRegistryVersion";
@@ -3900,81 +3901,86 @@ EOF`,
               )}
 
               <SettingsPanel>
-                <SettingsPanelRow>
-                  <SettingsRow
-                    label={t("settingsPage.privacy.insightsSync")}
-                    description={
-                      !isSignedIn
-                        ? t("settingsPage.privacy.insightsSyncRequiresAccount")
-                        : !insightsSyncAllowedByPolicy
-                          ? t("common.managedByOrg")
-                          : effectiveDataRetentionEnabled
-                            ? t("settingsPage.privacy.insightsSyncDescription")
-                            : t("settingsPage.privacy.insightsSyncRequiresHistory")
-                    }
-                  >
-                    {/* With history off nothing is counted anywhere: this
+                {/* Insights sync and the leaderboard need an account service; the analytics switch had no sender. */}
+                {ACCOUNT_SERVICE_ENABLED && (
+                  <>
+                    <SettingsPanelRow>
+                      <SettingsRow
+                        label={t("settingsPage.privacy.insightsSync")}
+                        description={
+                          !isSignedIn
+                            ? t("settingsPage.privacy.insightsSyncRequiresAccount")
+                            : !insightsSyncAllowedByPolicy
+                              ? t("common.managedByOrg")
+                              : effectiveDataRetentionEnabled
+                                ? t("settingsPage.privacy.insightsSyncDescription")
+                                : t("settingsPage.privacy.insightsSyncRequiresHistory")
+                        }
+                      >
+                        {/* With history off nothing is counted anywhere: this
                         device records no counter, and the cloud writes none
                         either, because analyticsSyncEnabled withholds the
                         localDate its analytics write requires. Turning this on
                         could therefore only promise a sync that never happens —
                         but an already-on toggle must stay switchable off. */}
-                    <Toggle
-                      checked={insightsSyncEnabled}
-                      disabled={
-                        !isSignedIn ||
-                        !canToggleInsightsSync ||
-                        (!effectiveDataRetentionEnabled && !insightsSyncEnabled)
-                      }
-                      onChange={(enabled) => {
-                        if (enabled) void enableInsightsSync();
-                        else disableInsightsSync();
-                      }}
-                    />
-                  </SettingsRow>
-                </SettingsPanelRow>
-                <SettingsPanelRow>
-                  <SettingsRow
-                    label={t("insights.leaderboard.title")}
-                    description={
-                      !isSignedIn
-                        ? t("settingsPage.privacy.leaderboardRequiresAccount")
-                        : leaderboardParticipationError === "read"
-                          ? t("insights.leaderboard.activationError")
-                          : leaderboardLeavePending
-                            ? t("insights.leaderboard.leavePending")
-                            : !insightsSyncAllowedByPolicy
-                              ? t("common.managedByOrg")
-                              : !effectiveDataRetentionEnabled
-                                ? t("settingsPage.privacy.leaderboardRequiresHistory")
-                                : t("settingsPage.privacy.leaderboardDescription")
-                    }
-                  >
-                    <Toggle
-                      checked={isSignedIn && leaderboardParticipationEnabled}
-                      disabled={
-                        !isSignedIn ||
-                        !leaderboardParticipationReady ||
-                        leaderboardPreferencePending ||
-                        leaderboardParticipationUpdating ||
-                        leaderboardParticipationError === "read" ||
-                        (!leaderboardParticipationEnabled &&
-                          (!effectiveDataRetentionEnabled ||
-                            !insightsSyncAllowedByPolicy ||
-                            (!insightsSyncEnabled && !canToggleInsightsSync)))
-                      }
-                      onChange={(enabled) => void updateLeaderboardParticipation(enabled)}
-                    />
-                  </SettingsRow>
-                </SettingsPanelRow>
-                <SettingsPanelRow>
-                  <SettingsRow
-                    label={t("settingsPage.privacy.usageAnalytics")}
-                    description={t("settingsPage.privacy.usageAnalyticsDescription")}
-                  >
-                    <Toggle checked={telemetryEnabled} onChange={setTelemetryEnabled} />
-                  </SettingsRow>
-                </SettingsPanelRow>
+                        <Toggle
+                          checked={insightsSyncEnabled}
+                          disabled={
+                            !isSignedIn ||
+                            !canToggleInsightsSync ||
+                            (!effectiveDataRetentionEnabled && !insightsSyncEnabled)
+                          }
+                          onChange={(enabled) => {
+                            if (enabled) void enableInsightsSync();
+                            else disableInsightsSync();
+                          }}
+                        />
+                      </SettingsRow>
+                    </SettingsPanelRow>
+                    <SettingsPanelRow>
+                      <SettingsRow
+                        label={t("insights.leaderboard.title")}
+                        description={
+                          !isSignedIn
+                            ? t("settingsPage.privacy.leaderboardRequiresAccount")
+                            : leaderboardParticipationError === "read"
+                              ? t("insights.leaderboard.activationError")
+                              : leaderboardLeavePending
+                                ? t("insights.leaderboard.leavePending")
+                                : !insightsSyncAllowedByPolicy
+                                  ? t("common.managedByOrg")
+                                  : !effectiveDataRetentionEnabled
+                                    ? t("settingsPage.privacy.leaderboardRequiresHistory")
+                                    : t("settingsPage.privacy.leaderboardDescription")
+                        }
+                      >
+                        <Toggle
+                          checked={isSignedIn && leaderboardParticipationEnabled}
+                          disabled={
+                            !isSignedIn ||
+                            !leaderboardParticipationReady ||
+                            leaderboardPreferencePending ||
+                            leaderboardParticipationUpdating ||
+                            leaderboardParticipationError === "read" ||
+                            (!leaderboardParticipationEnabled &&
+                              (!effectiveDataRetentionEnabled ||
+                                !insightsSyncAllowedByPolicy ||
+                                (!insightsSyncEnabled && !canToggleInsightsSync)))
+                          }
+                          onChange={(enabled) => void updateLeaderboardParticipation(enabled)}
+                        />
+                      </SettingsRow>
+                    </SettingsPanelRow>
+                    <SettingsPanelRow>
+                      <SettingsRow
+                        label={t("settingsPage.privacy.usageAnalytics")}
+                        description={t("settingsPage.privacy.usageAnalyticsDescription")}
+                      >
+                        <Toggle checked={telemetryEnabled} onChange={setTelemetryEnabled} />
+                      </SettingsRow>
+                    </SettingsPanelRow>
+                  </>
+                )}
                 <SettingsPanelRow>
                   <SettingsRow
                     label={t("settingsPage.privacy.modelListUpdates")}

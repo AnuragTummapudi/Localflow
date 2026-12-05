@@ -22,6 +22,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useJoinableWorkspaces } from "../hooks/useJoinableWorkspaces";
 import { useUsage } from "../hooks/useUsage";
 import { decideUpsell } from "../lib/upsell";
+import { ACCOUNT_SERVICE_ENABLED } from "../config/constants";
 import { useCollapsibleSidebar } from "../hooks/useCollapsibleSidebar";
 import {
   useTranscriptions,
@@ -242,12 +243,15 @@ export default function ControlPanel({ initialSettingsSection }: ControlPanelPro
   } = useJoinableWorkspaces(user?.id ?? null, isSignedIn && !invitationToken);
   useModalGate("joinYourTeamPending", joinablePending);
   const usage = useUsage();
-  const upsell = decideUpsell({
-    authLoaded,
-    isSignedIn,
-    hasPaidAccess: usage?.hasPaidAccess ?? null,
-    isPastDue: usage?.isPastDue ?? false,
-  });
+  // LocalFlow without an account service has no plans to sell.
+  const upsell = !ACCOUNT_SERVICE_ENABLED
+    ? "hide"
+    : decideUpsell({
+        authLoaded,
+        isSignedIn,
+        hasPaidAccess: usage?.hasPaidAccess ?? null,
+        isPastDue: usage?.isPastDue ?? false,
+      });
 
   const {
     status: updateStatus,

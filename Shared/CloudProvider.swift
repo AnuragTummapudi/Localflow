@@ -25,6 +25,16 @@ public enum CloudProvider: String, Codable, CaseIterable, Identifiable, Sendable
         case .sarvam: "Sarvam"
         }
     }
+    /// One line shown beside the provider's logo in setup and Settings.
+    public var tagline: String {
+        switch self {
+        case .groq: "Very fast Whisper transcription and open models."
+        case .openAI: "OpenAI's transcription and GPT writing models."
+        case .claude: "Anthropic's Claude for Smart Polish (text only)."
+        case .gemini: "Google's Gemini for speech and writing."
+        case .sarvam: "Speech and writing tuned for Indian languages."
+        }
+    }
     public static var transcriptionProviders: [Self] { [.groq, .openAI, .gemini, .sarvam] }
     public var speechModel: String {
         switch self {

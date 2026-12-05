@@ -162,7 +162,7 @@
     ],
     "extendInfo": {
       "LSUIElement": false,
-      "CFBundleIconName": "openwhispr",
+      "CFBundleIconName": "localflow",
       "NSMicrophoneUsageDescription": "LocalFlow uses the microphone to capture your voice for transcription.",
       "NSAudioCaptureUsageDescription": "LocalFlow uses system audio to capture other participants' audio from calls and meetings.",
       "NSAccessibilityUsageDescription": "LocalFlow needs accessibility permissions to paste transcribed text into other applications.",

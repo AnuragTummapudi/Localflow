@@ -125,7 +125,7 @@ test("empty or unknown captures are not acceptance evidence", () => {
 });
 
 test("an official but unrelated article cannot satisfy source relevance", () => {
-  const url = "https://docs.openwhispr.com/help/meetings/record-a-meeting";
+  const url = "https://github.com/AnuragTummapudi/Localflow#/help/meetings/record-a-meeting";
   const result = evaluateRecord({
     caseId: "citation-support",
     content: `Hold. [Meeting](${url})`,

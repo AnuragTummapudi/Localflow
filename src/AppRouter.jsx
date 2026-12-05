@@ -332,14 +332,17 @@ function LoadingFallback({ message, error = false, action }) {
       <div className="flex flex-col items-center gap-4 animate-[scale-in_300ms_ease-out]">
         <svg
           viewBox="0 0 1024 1024"
-          className="w-12 h-12 drop-shadow-[0_2px_8px_rgba(37,99,235,0.18)] dark:drop-shadow-[0_2px_12px_rgba(100,149,237,0.25)]"
+          className="w-12 h-12 drop-shadow-[0_2px_8px_rgba(47,70,212,0.15)]"
           aria-label="LocalFlow"
         >
-          <rect width="1024" height="1024" rx="241" fill="#2056DF" />
-          <circle cx="512" cy="512" r="314" fill="#2056DF" stroke="white" strokeWidth="74" />
-          <path d="M512 383V641" stroke="white" strokeWidth="74" strokeLinecap="round" />
-          <path d="M627 457V568" stroke="white" strokeWidth="74" strokeLinecap="round" />
-          <path d="M397 457V568" stroke="white" strokeWidth="74" strokeLinecap="round" />
+          {/* LocalFlow's app icon, as in src/assets/logo.svg. */}
+          <rect width="1024" height="1024" rx="230" fill="#EEF0EC" />
+          <polyline
+            points="160,488 272,576 392,408 512,592 632,408 744,552 856,488"
+            stroke="#2F46D4"
+            strokeWidth="26"
+            fill="none"
+          />
         </svg>
         {!error && (
           <div className="w-7 h-7 rounded-full border-[2.5px] border-transparent border-t-primary animate-[spinner-rotate_0.8s_cubic-bezier(0.4,0,0.2,1)_infinite] motion-reduce:animate-none motion-reduce:border-t-muted-foreground motion-reduce:opacity-50" />

@@ -1,4 +1,3 @@
-
 import {
   PLANS_BILLING_TARGET,
   PLANS_BILLING_WORKSPACE_PREFIX,
@@ -114,13 +113,9 @@ export function buildSettingsNav({
   ];
 }
 
-export type PlansBillingRequest =
-  | { kind: "personal" }
-  | { kind: "workspace"; workspaceId: string };
+export type PlansBillingRequest = { kind: "personal" } | { kind: "workspace"; workspaceId: string };
 
-export function parsePlansBillingTarget(
-  target: string | undefined
-): PlansBillingRequest | null {
+export function parsePlansBillingTarget(target: string | undefined): PlansBillingRequest | null {
   if (!isPlansBillingTarget(target)) return null;
 
   if (target === PLANS_BILLING_TARGET) {
@@ -140,18 +135,14 @@ export function resolveSettingsSection(
   // Keep account as the default when available.
   // If account is hidden, choose a section that actually exists.
   const fallback: SettingsSectionType =
-    available.find((entry) => entry.id === "account")?.id ??
-    available[0]?.id ??
-    "general";
+    available.find((entry) => entry.id === "account")?.id ?? available[0]?.id ?? "general";
 
   if (!requested) {
     return fallback;
   }
 
   if (isPlansBillingTarget(requested)) {
-    return available.some((entry) => entry.id === "plansBilling")
-      ? "plansBilling"
-      : fallback;
+    return available.some((entry) => entry.id === "plansBilling") ? "plansBilling" : fallback;
   }
 
   const section = SECTION_ALIASES[requested] ?? requested;
@@ -175,8 +166,6 @@ export function resolveSettingsSection(
 export type WorkspacePlanSection = `plansBilling:workspace:${string}`;
 
 // plansBillingTarget is untyped JS (shared with main); this gives openSettingsSection its literal.
-export function workspacePlanSection(
-  workspaceId: string
-): WorkspacePlanSection {
+export function workspacePlanSection(workspaceId: string): WorkspacePlanSection {
   return plansBillingTarget(workspaceId) as WorkspacePlanSection;
 }

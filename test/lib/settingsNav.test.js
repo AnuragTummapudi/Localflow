@@ -227,9 +227,7 @@ test("hidden account sections fall back to an available section", async () => {
     isSignedIn: false,
     hasWorkspace: false,
     canManageSettings: false,
-  }).filter(
-    (entry) => entry.id !== "account" && entry.id !== "plansBilling"
-  );
+  }).filter((entry) => entry.id !== "account" && entry.id !== "plansBilling");
 
   assert.equal(resolveSettingsSection(undefined, nav), "general");
   assert.equal(resolveSettingsSection("account", nav), "general");

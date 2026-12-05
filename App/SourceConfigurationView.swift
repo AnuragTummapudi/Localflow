@@ -356,7 +356,7 @@ private struct WrapLayout: Layout {
 
 // MARK: - Provider logos and keys
 
-/// The provider's own mark on a white tile; falls back to a monogram when no logo ships (Sarvam).
+/// The provider's own mark on a white tile; falls back to a monogram when no logo ships.
 struct ProviderLogo: View {
     let provider: CloudProvider
     var size: CGFloat = 32
@@ -369,8 +369,8 @@ struct ProviderLogo: View {
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
-                    // Groq's mark is a full-bleed square; the others need breathing room.
-                    .padding(provider == .groq ? 0 : size * 0.18)
+                    // Groq is a full-bleed square; Gemini's and Sarvam's thin marks need most of the tile to read at chip size.
+                    .padding(provider == .groq ? 0 : size * ([.gemini, .sarvam].contains(provider) ? 0.08 : 0.18))
             } else {
                 Text(String(provider.displayName.prefix(1)))
                     .font(LocalFlowDesign.generalSans(size: size * 0.5, weight: .semibold))

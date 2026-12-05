@@ -175,7 +175,8 @@ export type TranscriptionRoute =
   | { transport: "local" }
   | {
       transport: "proxied";
-      provider: "tinfoil" | "mistral" | "xai" | "corti" | "gemini" | "assemblyai" | "elevenlabs";
+      provider:
+        "tinfoil" | "mistral" | "xai" | "corti" | "gemini" | "assemblyai" | "elevenlabs" | "sarvam";
       model: string | null;
       language?: string;
       sizeCapBytes: number;
@@ -302,6 +303,7 @@ export function resolveByokModel(provider: string, configuredModel?: string): st
         trimmed.startsWith("scribe_") &&
         !trimmed.endsWith("_realtime") &&
         !trimmed.endsWith("_live")) ||
+      (provider === "sarvam" && trimmed.startsWith("dictate-")) ||
       (provider === "deepgram" && (trimmed.startsWith("nova-") || trimmed.startsWith("flux-"))) ||
       (provider === "assemblyai" &&
         (trimmed.startsWith("universal-") ||
@@ -315,6 +317,7 @@ export function resolveByokModel(provider: string, configuredModel?: string): st
   if (provider === "corti") return "corti-transcribe";
   if (provider === "gemini") return "gemini-3.5-transcribe";
   if (provider === "elevenlabs") return "scribe_v3";
+  if (provider === "sarvam") return "dictate-v1-2026-11-11";
   if (provider === "deepgram") return "nova-3";
   if (provider === "assemblyai") return "universal-3-6-pro";
   if (provider === "openrouter") return "mistralai/voxtral-mini-transcribe-3-0";
@@ -473,7 +476,7 @@ export function resolveTranscriptionRoute({
       sizeCapBytes: GEMINI_FILE_SIZE_LIMIT,
     };
   }
-  if (provider === "elevenlabs") {
+  if (provider === "elevenlabs" || provider === "sarvam") {
     return {
       transport: "proxied",
       provider,

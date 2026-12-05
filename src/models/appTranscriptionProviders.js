@@ -31,6 +31,20 @@ const APP_TRANSCRIPTION_PROVIDERS = [
       },
     ],
   },
+  {
+    id: "sarvam",
+    name: "Sarvam",
+    baseUrl: "https://api.sarvam.ai/v2",
+    defaultModel: "dictate-v1-2026-11-11",
+    models: [
+      {
+        id: "dictate-v1-2026-11-11",
+        name: "Sarvam Dictate",
+        description: "Saaras transcription with cleanup, for Indian languages and English",
+        descriptionKey: "models.descriptions.transcription.sarvam_dictate",
+      },
+    ],
+  },
 ];
 
 // Models only Audio Upload offers. The catalog has no field for this, so it lives here,

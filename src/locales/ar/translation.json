@@ -286,6 +286,7 @@
         "elevenlabs_scribe_v3": "أدق نسخ متعدد اللغات",
         "elevenlabs_scribe_v2": "نسخ دقيق متعدد اللغات",
         "elevenlabs_scribe_v3_live": "نسخ مباشر لتسجيل الملاحظات",
+        "sarvam_dictate": "نسخ Saaras مع التنقيح، للغات الهندية والإنجليزية",
         "gemini_3_5_transcribe_live": "تحويل الكلام إلى نص بالبث في الوقت الفعلي",
         "corti_transcribe": "تفريغ طبي بدرجة سريرية",
         "xai_grok_stt": "تعرف على الكلام بدقة عالية من xAI",

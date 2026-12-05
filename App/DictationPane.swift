@@ -38,7 +38,7 @@ public struct DictationPane: View {
     public var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                LFPaneTitle("Dictation")
+                LFPaneTitle("History")
                 Spacer()
                 if !store.items.isEmpty {
                     Button("Clear all") { showClearAllConfirm = true }

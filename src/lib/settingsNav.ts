@@ -1,3 +1,4 @@
+
 import {
   PLANS_BILLING_TARGET,
   PLANS_BILLING_WORKSPACE_PREFIX,
@@ -113,38 +114,69 @@ export function buildSettingsNav({
   ];
 }
 
-export type PlansBillingRequest = { kind: "personal" } | { kind: "workspace"; workspaceId: string };
+export type PlansBillingRequest =
+  | { kind: "personal" }
+  | { kind: "workspace"; workspaceId: string };
 
-export function parsePlansBillingTarget(target: string | undefined): PlansBillingRequest | null {
+export function parsePlansBillingTarget(
+  target: string | undefined
+): PlansBillingRequest | null {
   if (!isPlansBillingTarget(target)) return null;
-  if (target === PLANS_BILLING_TARGET) return { kind: "personal" };
-  return { kind: "workspace", workspaceId: target.slice(PLANS_BILLING_WORKSPACE_PREFIX.length) };
+
+  if (target === PLANS_BILLING_TARGET) {
+    return { kind: "personal" };
+  }
+
+  return {
+    kind: "workspace",
+    workspaceId: target.slice(PLANS_BILLING_WORKSPACE_PREFIX.length),
+  };
 }
 
 export function resolveSettingsSection(
   requested: string | undefined,
   available: SettingsNavEntry[]
 ): SettingsSectionType {
-  if (!requested) return "account";
-  if (isPlansBillingTarget(requested)) {
-    return available.some((entry) => entry.id === "plansBilling") ? "plansBilling" : "account";
+  // Keep account as the default when available.
+  // If account is hidden, choose a section that actually exists.
+  const fallback: SettingsSectionType =
+    available.find((entry) => entry.id === "account")?.id ??
+    available[0]?.id ??
+    "general";
+
+  if (!requested) {
+    return fallback;
   }
+
+  if (isPlansBillingTarget(requested)) {
+    return available.some((entry) => entry.id === "plansBilling")
+      ? "plansBilling"
+      : fallback;
+  }
+
   const section = SECTION_ALIASES[requested] ?? requested;
-  if (available.some((entry) => entry.id === section)) return section as SettingsSectionType;
-  // A workspace page the user can't see (no workspace yet, or no manage_settings) still lands
-  // in the workspace group when it exists.
+
+  if (available.some((entry) => entry.id === section)) {
+    return section as SettingsSectionType;
+  }
+
+  // A workspace page the user can't see (no workspace yet, or no manage_settings)
+  // still lands in the workspace group when it exists.
   if (
     WORKSPACE_SECTIONS.has(section as SettingsSectionType) &&
     available.some((entry) => entry.id === "workspaceGeneral")
   ) {
     return "workspaceGeneral";
   }
-  return "account";
+
+  return fallback;
 }
 
 export type WorkspacePlanSection = `plansBilling:workspace:${string}`;
 
 // plansBillingTarget is untyped JS (shared with main); this gives openSettingsSection its literal.
-export function workspacePlanSection(workspaceId: string): WorkspacePlanSection {
+export function workspacePlanSection(
+  workspaceId: string
+): WorkspacePlanSection {
   return plansBillingTarget(workspaceId) as WorkspacePlanSection;
 }

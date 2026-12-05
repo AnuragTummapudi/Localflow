@@ -220,3 +220,19 @@ test("a workspace billing target resolves to the plansBilling section", async ()
     "plansBilling"
   );
 });
+test("hidden account sections fall back to an available section", async () => {
+  const { buildSettingsNav, resolveSettingsSection } = await load();
+
+  const nav = buildSettingsNav({
+    isSignedIn: false,
+    hasWorkspace: false,
+    canManageSettings: false,
+  }).filter(
+    (entry) => entry.id !== "account" && entry.id !== "plansBilling"
+  );
+
+  assert.equal(resolveSettingsSection(undefined, nav), "general");
+  assert.equal(resolveSettingsSection("account", nav), "general");
+  assert.equal(resolveSettingsSection("plansBilling", nav), "general");
+  assert.equal(resolveSettingsSection("unknownSection", nav), "general");
+});

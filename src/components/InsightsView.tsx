@@ -1,3 +1,4 @@
+import { ACCOUNT_SERVICE_ENABLED } from "../config/constants";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BarChart3, Cloud, CloudUpload, Flame, Gauge, Mic2, Trophy } from "./icons";
 import { useTranslation } from "react-i18next";
@@ -580,9 +581,12 @@ export default function InsightsView({ onSignIn }: InsightsViewProps) {
             <TabsTrigger value="usage" variant="pill">
               {t("insights.yourUsage")}
             </TabsTrigger>
-            <TabsTrigger value="leaderboard" variant="pill">
-              {t("insights.leaderboard.title")}
-            </TabsTrigger>
+            {/* The leaderboard is ranked on an account service. */}
+            {ACCOUNT_SERVICE_ENABLED && (
+              <TabsTrigger value="leaderboard" variant="pill">
+                {t("insights.leaderboard.title")}
+              </TabsTrigger>
+            )}
           </TabsList>
 
           {activeTab === "usage" ? (

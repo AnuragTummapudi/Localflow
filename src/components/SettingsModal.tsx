@@ -112,7 +112,11 @@ export default function SettingsModal({
         label: t(`settingsModal.sections.${id}.label`),
         icon: SECTION_ICONS[id],
         description: t(`settingsModal.sections.${id}.description`),
-        group: t(`settingsModal.groups.${group}`),
+        // Without an account service the "Account" group holds only preferences.
+        group:
+          group === "account" && !AUTH_URL
+            ? t("settingsModal.sections.general.label")
+            : t(`settingsModal.groups.${group}`),
       })),
     [nav, t]
   );

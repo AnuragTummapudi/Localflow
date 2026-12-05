@@ -241,7 +241,7 @@
         "title": "どの言語を話しますか？",
         "titleLineOne": "どの言語を",
         "titleLineTwo": "話しますか？",
-        "description": "当てはまるものをすべて選択してください。OpenWhisprが言語の切り替えをより正確に認識できるようになります。"
+        "description": "当てはまるものをすべて選択してください。LocalFlowが言語の切り替えをより正確に認識できるようになります。"
       },
       "dictationHotkey": {
         "title": "ディクテーション用のショートカットを選びましょう",
@@ -532,7 +532,7 @@
       "systemAudioDescription": "会議レコーダーが通話の相手側の音声（会議、講義、ポッドキャストなど）を聴けるようにします。後から設定で有効にできます。",
       "optional": "任意",
       "recommended": "推奨",
-      "accessibilityTroubleshooting": "システム設定 → アクセシビリティで、OpenWhisprのスイッチをオフにしてから再度オンにしてください。OpenWhisprがリストに表示されていない場合は、+ をクリックしてアプリケーションフォルダから追加してください。それでも解決しませんか？support@openwhispr.com までメールでお問い合わせください。"
+      "accessibilityTroubleshooting": "システム設定 → アクセシビリティで、LocalFlowのスイッチをオフにしてから再度オンにしてください。LocalFlowがリストに表示されていない場合は、+ をクリックしてアプリケーションフォルダから追加してください。それでも解決しませんか？github.com/AnuragTummapudi/Localflow/issues までメールでお問い合わせください。"
     },
     "transcription": {
       "title": "文字起こし設定",
@@ -559,7 +559,7 @@
     },
     "useCase": {
       "title": "LocalFlow をどのように使いますか？",
-      "titleLineOne": "OpenWhisprを",
+      "titleLineOne": "LocalFlowを",
       "titleLineTwo": "どう使いますか？",
       "description": "当てはまるものをすべて選んでください。それに合わせてセットアップします。",
       "noteLabel": "他に伝えておきたいことはありますか？",
@@ -638,15 +638,15 @@
       "return": "初期設定に戻る",
       "missingApp": "または＋でアプリを選択",
       "failed": "アクセスを確認できませんでした。",
-      "microphone": "「マイク」でOpenWhisprをオンにしてください。",
-      "accessibility": "OpenWhisprを「アクセシビリティ」にドラッグしてオンにしてください。",
-      "selectApp": "「プライバシーとセキュリティ」で「System & App Protection Override」を開き、OpenWhisprを選択してください。",
-      "systemAudio": "「システムオーディオの録音のみ」でOpenWhisprをオンにしてください。",
-      "screenContext": "OpenWhisprを「画面収録とシステムオーディオ録音」にドラッグしてオンにしてください。",
+      "microphone": "「マイク」でLocalFlowをオンにしてください。",
+      "accessibility": "LocalFlowを「アクセシビリティ」にドラッグしてオンにしてください。",
+      "selectApp": "「プライバシーとセキュリティ」で「System & App Protection Override」を開き、LocalFlowを選択してください。",
+      "systemAudio": "「システムオーディオの録音のみ」でLocalFlowをオンにしてください。",
+      "screenContext": "LocalFlowを「画面収録とシステムオーディオ録音」にドラッグしてオンにしてください。",
       "settings": "設定を開く",
       "check": "再確認",
       "restart": "アプリを再起動",
-      "restartRequired": "画面アクセスを適用するにはOpenWhisprを再起動してください。"
+      "restartRequired": "画面アクセスを適用するにはLocalFlowを再起動してください。"
     }
   },
   "streaming": {
@@ -987,7 +987,7 @@
   },
   "hooks": {
     "audioRecording": {
-      "cleanupSignedOut": "AIクリーンアップはOpenWhispr Cloudを使用しますが、サインインしていません。",
+      "cleanupSignedOut": "AIクリーンアップはLocalFlow Cloudを使用しますが、サインインしていません。",
       "cleanupUnconfigured": "AIクリーンアップはオンですが、クリーンアップモデルが設定されていません。",
       "errorTitles": {
         "sessionExpired": "セッション期限切れ",
@@ -1083,8 +1083,8 @@
       },
       "pastePermission": {
         "title": "自動貼り付けを許可",
-        "description": "システム設定 → プライバシーとセキュリティ → アクセシビリティでOpenWhisprを有効にしてください。",
-        "settingsFailed": "設定を開けませんでした。システム設定 → プライバシーとセキュリティ → アクセシビリティを開き、OpenWhisprを有効にしてください。",
+        "description": "システム設定 → プライバシーとセキュリティ → アクセシビリティでLocalFlowを有効にしてください。",
+        "settingsFailed": "設定を開けませんでした。システム設定 → プライバシーとセキュリティ → アクセシビリティを開き、LocalFlowを有効にしてください。",
         "manualPaste": "下のボタンでテキストをコピーし、{{shortcut}}を押して貼り付けてください。",
         "openSettings": "設定を開く",
         "copyToClipboard": "テキストをコピー",
@@ -2132,7 +2132,7 @@
           "manualTitle": "設定に以下を追加してください",
           "manualDesc": "ご自身で設定してからリビルドしてください。",
           "flakeTitle": "flakeからインストールする場合",
-          "flakeDesc": "flakeからOpenWhisprをインストールする場合、programs.openwhispr.enableを有効にするとydotool、uinputモジュール、グループのメンバーシップが自動で設定されます。",
+          "flakeDesc": "flakeからLocalFlowをインストールする場合、programs.openwhispr.enableを有効にするとydotool、uinputモジュール、グループのメンバーシップが自動で設定されます。",
           "rebuildNote": "sudo nixos-rebuild switchを実行し、グループの変更と/dev/uinputのルールを反映させるためにログアウト後に再ログインしてください。<you>はあなたのユーザー名に置き換えてください。"
         },
         "wlCopyDesc": "このデスクトップで Wayland アプリが貼り付けるテキストを読み取るクリップボードツール"
@@ -2243,7 +2243,7 @@
       "usageAnalytics": "使用状況の分析",
       "usageAnalyticsDescription": "匿名のパフォーマンスデータを共有して LocalFlow の改善にご協力ください。文字起こしの内容は送信されません。タイミングとエラーデータのみです。",
       "modelListUpdates": "モデル一覧の更新",
-      "modelListUpdatesDescription": "15分ごとにGitHub上のOpenWhispr公開モデル一覧を確認し、新しいモデルと提供終了したモデルを反映します。変更は再起動後に完全に反映されます。",
+      "modelListUpdatesDescription": "15分ごとにGitHub上のLocalFlow公開モデル一覧を確認し、新しいモデルと提供終了したモデルを反映します。変更は再起動後に完全に反映されます。",
       "dataRetention": "データ保持",
       "dataRetentionDescription": "文字起こしと音声を履歴にローカル保存します。無効にすると、文字起こしは貼り付けられますが保存されません。",
       "transcriptRetention": "文字起こしの保持",
@@ -3630,12 +3630,12 @@
     "policy": {
       "guidance": "組織がこれらのモデルを承認しています。お使いのコンピューターに合うものを選択してください。",
       "notApproved": "組織に承認されていません",
-      "noneSupported": "このアプリのバージョンで使えるローカルモデルは、組織に承認されていません。OpenWhisprを更新するか、管理者にお問い合わせください。",
+      "noneSupported": "このアプリのバージョンで使えるローカルモデルは、組織に承認されていません。LocalFlowを更新するか、管理者にお問い合わせください。",
       "emptyIntersection": "ワークスペース間で共通の承認済みローカルモデルがありません。管理者にお問い合わせください。",
       "modelBlocked": "組織が承認したローカルモデルを選択してください。",
       "modeBlocked": "組織がローカル処理を無効にしています。",
       "unresolved": "ワークスペースのポリシーを確認できませんでした。接続して再試行してください。",
-      "versionBlocked": "組織の承認済みモデルを使うには、OpenWhisprを更新してください。",
+      "versionBlocked": "組織の承認済みモデルを使うには、LocalFlowを更新してください。",
       "updateRequired": "更新が必要です",
       "unavailable": "現在利用できません",
       "installedTitle": "インストール済みのローカルモデル",
@@ -4478,7 +4478,7 @@
       "duplicate": "このトリガーのスニペットは既に存在します",
       "emptyTitle": "同じことを言うのは",
       "emptyTitleAccent": "一度だけ",
-      "emptyDescription": "トリガーワードを話すと、OpenWhisprが保存した内容に置き換えます。URL、自己紹介、署名、プロンプトなど。",
+      "emptyDescription": "トリガーワードを話すと、LocalFlowが保存した内容に置き換えます。URL、自己紹介、署名、プロンプトなど。",
       "new": "新規スニペット",
       "examples": {
         "linkedinTrigger": "私のLinkedIn",
@@ -5123,15 +5123,15 @@
       "openNote": "ノートを開く",
       "unknownTool": "不明なツール: {{name}}",
       "invalidArgs": "{{name}} のツール引数が無効です",
-      "search_openwhispr_helpName": "OpenWhisprのヘルプを検索",
-      "read_openwhispr_helpName": "OpenWhisprのヘルプを読む",
-      "get_openwhispr_contextName": "OpenWhisprの設定を読む",
+      "search_openwhispr_helpName": "LocalFlowのヘルプを検索",
+      "read_openwhispr_helpName": "LocalFlowのヘルプを読む",
+      "get_openwhispr_contextName": "LocalFlowの設定を読む",
       "load_skillName": "スキルを読み込み",
       "propose_skillName": "スキルを提案",
       "update_skillName": "スキルを更新",
-      "search_openwhispr_helpStatus": "OpenWhisprのヘルプを検索中...",
-      "read_openwhispr_helpStatus": "OpenWhisprのヘルプを読み込み中...",
-      "get_openwhispr_contextStatus": "OpenWhisprの設定を読み込み中...",
+      "search_openwhispr_helpStatus": "LocalFlowのヘルプを検索中...",
+      "read_openwhispr_helpStatus": "LocalFlowのヘルプを読み込み中...",
+      "get_openwhispr_contextStatus": "LocalFlowの設定を読み込み中...",
       "ask_userName": "質問",
       "ask_userStatus": "質問しています...",
       "request_connectionName": "接続",
@@ -5351,7 +5351,7 @@
     },
     "mcp": {
       "description": "Claude、ChatGPT、Cursor内でメモを使ってチャット、検索、作業ができます。",
-      "step1": "AIツールで、公開URLを使用してOpenWhispr MCPを追加します",
+      "step1": "AIツールで、公開URLを使用してLocalFlow MCPを追加します",
       "proRequired": "LocalFlow を Claude、ChatGPT、Cursor に接続するには、有料プランへのアップグレードが必要です。",
       "worksWith": "対応アプリ",
       "copyUrl": "MCP URLをコピー",
@@ -5443,7 +5443,7 @@
         "reconnect_needed": "設定でSlackを再接続する必要があります。",
         "connection_changed": "送信前にSlackの接続が変わったため、何も送信されませんでした。",
         "rate_limited": "Slackが混み合っています。しばらくしてからもう一度お試しください。",
-        "missing_scope": "OpenWhisprにはそこに投稿する権限がありません。設定でSlackを再接続してください。",
+        "missing_scope": "LocalFlowにはそこに投稿する権限がありません。設定でSlackを再接続してください。",
         "msg_too_long": "メッセージがSlackには長すぎます（整形後で最大12,000文字）。",
         "no_text": "メッセージが空です。",
         "network": "Slackに接続できませんでした。何も送信されていません。",
@@ -5462,9 +5462,9 @@
           "connection_changed": "投稿前にGitHubの接続が変わったため、何も投稿されませんでした。",
           "credential_save_failed": "このコンピューターにGitHubのログイン情報を保存できませんでした。何も投稿されていません。もう一度お試しください。",
           "generic": "問題が発生しました。GitHubには何も投稿されていません。",
-          "not_installed": "このリポジトリにはOpenWhisprのGitHub Appがインストールされていません。設定で追加してください。何も投稿されていません。",
-          "repo_unlisted": "このリポジトリにOpenWhisprのGitHub Appがインストールされているか確認できませんでした。リポジトリ名を確認してください。何も投稿されていません。",
-          "no_repositories": "OpenWhisprのGitHub Appにリポジトリがまだ選択されていません。設定で選択してください。何も投稿されていません。",
+          "not_installed": "このリポジトリにはLocalFlowのGitHub Appがインストールされていません。設定で追加してください。何も投稿されていません。",
+          "repo_unlisted": "このリポジトリにLocalFlowのGitHub Appがインストールされているか確認できませんでした。リポジトリ名を確認してください。何も投稿されていません。",
+          "no_repositories": "LocalFlowのGitHub Appにリポジトリがまだ選択されていません。設定で選択してください。何も投稿されていません。",
           "forbidden": "このリポジトリでこの操作を行う権限がありません。何も投稿されていません。",
           "not_found": "Issueまたはプルリクエストが見つかりませんでした。何も投稿されていません。",
           "issues_disabled": "このリポジトリではIssueが無効になっています。何も投稿されていません。",
@@ -5509,7 +5509,7 @@
           "wrong_workspace": "そのIssueは別のLinearワークスペースにあります。何も送信されていません。",
           "invalid_reference": "それはLinearのIssueではありません。何も送信されていません。",
           "refused": "Linearがリクエストを拒否しました。何も送信されていません。",
-          "unknown_action": "OpenWhisprはLinearでその操作を行えません。何も送信されていません。",
+          "unknown_action": "LocalFlowはLinearでその操作を行えません。何も送信されていません。",
           "generic": "問題が発生しました。Linearには何も送信されていません。"
         },
         "salesforce": {
@@ -5522,7 +5522,7 @@
           "invalid_input": "Salesforceはこの内容を受け付けませんでした。何も送信されていません。",
           "too_long": "Salesforceには長すぎます。何も送信されていません。",
           "refused": "Salesforceがリクエストを拒否しました。何も送信されていません。",
-          "unknown_action": "OpenWhisprはSalesforceでその操作を行えません。何も送信されていません。",
+          "unknown_action": "LocalFlowはSalesforceでその操作を行えません。何も送信されていません。",
           "generic": "問題が発生しました。Salesforceには何も送信されていません。",
           "stale_record": "確認後にSalesforceのデータが変更されました。更新して再確認してください。",
           "source_unavailable": "元のノートが見つからないか、アクセスできません。",
@@ -5669,19 +5669,19 @@
         "oauth_denied": "アクセスが許可されなかったため、Slackは接続されませんでした。",
         "oauth_timeout": "接続に時間がかかりすぎました。もう一度お試しください。",
         "oauth_state_mismatch": "そのサインインリンクは期限切れでした。もう一度お試しください。",
-        "ports_busy": "OpenWhisprが接続に必要なポートを別のアプリが使用しています。そのアプリを閉じてから、もう一度お試しください。",
+        "ports_busy": "LocalFlowが接続に必要なポートを別のアプリが使用しています。そのアプリを閉じてから、もう一度お試しください。",
         "token_exchange_failed": "Slackの接続が完了しませんでした。もう一度お試しください。",
         "not_configured": "このビルドではSlackを利用できません。",
         "connection_changed": "接続中にアカウントまたはSlackの接続が変わりました。もう一度お試しください。",
-        "signed_out": "Slackを接続するにはOpenWhisprにサインインしてください。",
+        "signed_out": "Slackを接続するにはLocalFlowにサインインしてください。",
         "policy_blocked": "組織によってコネクタが無効にされています。",
         "policy_unavailable": "組織の設定を確認できませんでした。もう一度お試しください。"
       },
       "browser": {
         "connectedTitle": "Slackが接続されました",
-        "connectedBody": "このタブを閉じてOpenWhisprに戻ることができます。",
+        "connectedBody": "このタブを閉じてLocalFlowに戻ることができます。",
         "failedTitle": "Slackは接続されませんでした",
-        "failedBody": "OpenWhisprに戻ってもう一度お試しください。"
+        "failedBody": "LocalFlowに戻ってもう一度お試しください。"
       },
       "pickDestination": "どの「{{destination}}」ですか？"
     },
@@ -5697,7 +5697,7 @@
       "connectedAs_unknown": "{{account}} として接続済み",
       "needsReconnect": "GitHubを再接続する必要があります。",
       "reviewOnGithub": "GitHubで確認",
-      "disconnectedHint": "このコンピューターから接続を解除しました。GitHub側でOpenWhisprの認可を削除するまで、認可はGitHubに残ります。",
+      "disconnectedHint": "このコンピューターから接続を解除しました。GitHub側でLocalFlowの認可を削除するまで、認可はGitHubに残ります。",
       "errors": {
         "connect_failed": "GitHubを接続できませんでした。もう一度お試しください。",
         "disconnect_failed": "GitHubの接続を解除できませんでした。もう一度お試しください。",
@@ -5705,7 +5705,7 @@
         "token_exchange_failed": "GitHubの接続が完了しませんでした。もう一度お試しください。",
         "not_configured": "このビルドではGitHubを利用できません。",
         "connection_changed": "接続中にアカウントまたはGitHubの接続が変わりました。もう一度お試しください。",
-        "signed_out": "GitHubを接続するにはOpenWhisprにサインインしてください。",
+        "signed_out": "GitHubを接続するにはLocalFlowにサインインしてください。",
         "policy_blocked": "組織によってコネクタが無効にされています。",
         "policy_unavailable": "組織の設定を確認できませんでした。もう一度お試しください。",
         "code_expired": "コードの有効期限が切れました。もう一度お試しください。",
@@ -5731,7 +5731,7 @@
       "connect": "接続",
       "reconnect": "再接続",
       "disconnect": "接続を解除",
-      "connecting": "ブラウザで接続を完了してください… Googleでアクセスがブロックされたと表示された場合は、組織のGoogle管理者がOpenWhisprを許可する必要があります。",
+      "connecting": "ブラウザで接続を完了してください… Googleでアクセスがブロックされたと表示された場合は、組織のGoogle管理者がLocalFlowを許可する必要があります。",
       "connectedAs": "{{account}} として接続済み",
       "needsReconnect": "Gmailを再接続する必要があります。",
       "grantKept": "接続を解除しました。Google カレンダーが同じ Google の権限を使用しているため、Google カレンダーの接続も解除するまで、LocalFlow は Google アカウントに表示されたままになります。",
@@ -5739,24 +5739,24 @@
         "connect_failed": "Gmailを接続できませんでした。もう一度お試しください。",
         "disconnect_failed": "Gmailの接続を解除できませんでした。もう一度お試しください。",
         "oauth_denied": "アクセスが許可されなかったため、Gmailは接続されませんでした。",
-        "oauth_timeout": "接続に時間がかかりすぎました。Googleでアクセスがブロックされたと表示された場合は、OpenWhisprを許可するよう組織のGoogle管理者に依頼してください。それ以外の場合は、もう一度お試しください。",
+        "oauth_timeout": "接続に時間がかかりすぎました。Googleでアクセスがブロックされたと表示された場合は、LocalFlowを許可するよう組織のGoogle管理者に依頼してください。それ以外の場合は、もう一度お試しください。",
         "oauth_state_mismatch": "そのサインインリンクは期限切れでした。もう一度お試しください。",
-        "ports_busy": "OpenWhisprが接続に必要なポートを別のアプリが使用しています。そのアプリを閉じてから、もう一度お試しください。",
+        "ports_busy": "LocalFlowが接続に必要なポートを別のアプリが使用しています。そのアプリを閉じてから、もう一度お試しください。",
         "token_exchange_failed": "Googleの接続が完了しませんでした。もう一度お試しください。",
         "not_configured": "このビルドではGmailを利用できません。",
         "connection_changed": "接続中にアカウントまたはGmailの接続が変わりました。もう一度お試しください。",
-        "signed_out": "Gmailを接続するにはOpenWhisprにサインインしてください。",
+        "signed_out": "Gmailを接続するにはLocalFlowにサインインしてください。",
         "policy_blocked": "組織によってコネクタが無効にされています。",
         "policy_unavailable": "組織の設定を確認できませんでした。もう一度お試しください。",
         "permission_not_granted": "メール送信の権限が許可されなかったため、Gmailは接続されませんでした。もう一度接続し、その権限をオンのままにしてください。",
         "email_not_verified": "このアカウントのメールアドレスがGoogleで確認されていないため、Gmailは接続されませんでした。",
-        "domain_policy": "組織のGoogle管理者がこのアプリをブロックしています。OpenWhisprを許可するよう管理者に依頼してください。"
+        "domain_policy": "組織のGoogle管理者がこのアプリをブロックしています。LocalFlowを許可するよう管理者に依頼してください。"
       },
       "browser": {
         "connectedTitle": "Gmailが接続されました",
-        "connectedBody": "このタブを閉じてOpenWhisprに戻ることができます。",
+        "connectedBody": "このタブを閉じてLocalFlowに戻ることができます。",
         "failedTitle": "Gmailは接続されませんでした",
-        "failedBody": "OpenWhisprに戻ってもう一度お試しください。"
+        "failedBody": "LocalFlowに戻ってもう一度お試しください。"
       }
     },
     "linear": {
@@ -5774,20 +5774,20 @@
         "oauth_denied": "アクセスが許可されなかったため、Linearは接続されませんでした。",
         "oauth_timeout": "接続に時間がかかりすぎました。もう一度お試しください。",
         "oauth_state_mismatch": "そのサインインリンクは期限切れでした。もう一度お試しください。",
-        "ports_busy": "OpenWhisprが接続に必要なポートを別のアプリが使用しています。そのアプリを閉じてから、もう一度お試しください。",
+        "ports_busy": "LocalFlowが接続に必要なポートを別のアプリが使用しています。そのアプリを閉じてから、もう一度お試しください。",
         "token_exchange_failed": "Linearの接続が完了しませんでした。もう一度お試しください。",
         "not_configured": "このビルドではLinearを利用できません。",
         "connection_changed": "接続中にアカウントまたはLinearの接続が変わりました。もう一度お試しください。",
-        "signed_out": "Linearを接続するにはOpenWhisprにサインインしてください。",
+        "signed_out": "Linearを接続するにはLocalFlowにサインインしてください。",
         "policy_blocked": "組織によってコネクタが無効にされています。",
         "policy_unavailable": "組織の設定を確認できませんでした。もう一度お試しください。",
         "permission_not_granted": "すべての権限が許可されなかったため、Linearは接続されませんでした。もう一度接続し、すべて許可してください。"
       },
       "browser": {
         "connectedTitle": "Linearが接続されました",
-        "connectedBody": "このタブを閉じてOpenWhisprに戻ることができます。",
+        "connectedBody": "このタブを閉じてLocalFlowに戻ることができます。",
         "failedTitle": "Linearは接続されませんでした",
-        "failedBody": "OpenWhisprに戻ってもう一度お試しください。"
+        "failedBody": "LocalFlowに戻ってもう一度お試しください。"
       },
       "notes": {
         "priority": {
@@ -5875,8 +5875,8 @@
           "connection_changed": "GitHubの接続が変わりました。",
           "credential_save_failed": "このコンピューターにGitHubのログイン情報を保存できませんでした。",
           "generic": "GitHubでうまくいきませんでした。",
-          "not_installed": "そこにはOpenWhisprのGitHub Appがインストールされていません。",
-          "repo_unlisted": "そこにOpenWhisprのGitHub Appがインストールされているか確認できませんでした。",
+          "not_installed": "そこにはLocalFlowのGitHub Appがインストールされていません。",
+          "repo_unlisted": "そこにLocalFlowのGitHub Appがインストールされているか確認できませんでした。",
           "no_repositories": "GitHubのリポジトリがまだ選択されていません。",
           "forbidden": "そのリポジトリでの権限がありません。",
           "not_found": "そのIssueまたはプルリクエストが見つかりませんでした。",
@@ -5977,11 +5977,11 @@
         "oauth_denied": "アクセスが許可されなかったため、Salesforceは接続されませんでした。",
         "oauth_timeout": "接続に時間がかかりすぎました。もう一度お試しください。",
         "oauth_state_mismatch": "そのサインインリンクは期限切れでした。もう一度お試しください。",
-        "ports_busy": "OpenWhisprが接続に必要なポートを別のアプリが使用しています。そのアプリを閉じてから、もう一度お試しください。",
+        "ports_busy": "LocalFlowが接続に必要なポートを別のアプリが使用しています。そのアプリを閉じてから、もう一度お試しください。",
         "token_exchange_failed": "Salesforceの接続が完了しませんでした。もう一度お試しください。",
         "not_configured": "このビルドではSalesforceを利用できません。",
         "connection_changed": "接続中にアカウントまたはSalesforceの接続が変わりました。もう一度お試しください。",
-        "signed_out": "Salesforceを接続するにはOpenWhisprにサインインしてください。",
+        "signed_out": "Salesforceを接続するにはLocalFlowにサインインしてください。",
         "policy_blocked": "組織によってコネクタが無効にされています。",
         "policy_unavailable": "組織の設定を確認できませんでした。もう一度お試しください。",
         "permission_not_granted": "すべての権限が許可されなかったため、Salesforceは接続されませんでした。もう一度接続し、すべて許可してください。",
@@ -5989,15 +5989,15 @@
       },
       "browser": {
         "connectedTitle": "Salesforceが接続されました",
-        "connectedBody": "このタブを閉じてOpenWhisprに戻ることができます。",
+        "connectedBody": "このタブを閉じてLocalFlowに戻ることができます。",
         "failedTitle": "Salesforceは接続されませんでした",
-        "failedBody": "OpenWhisprに戻ってもう一度お試しください。"
+        "failedBody": "LocalFlowに戻ってもう一度お試しください。"
       },
       "notes": {
         "updateExisting": "保存済みの活動を更新します。別のタスクは作成されません。",
         "earlierAttemptUncertain": "以前の試行ですでにSalesforceに保存されている可能性があります。もう一度送信する前に、Salesforceでレコードを確認してください。",
         "replacesMissing": "以前保存した活動はSalesforceのこのレコードにもうないか、表示できなくなったため、新しい活動が作成されます。",
-        "editedInSalesforce": "この活動は、OpenWhisprが保存した後にSalesforceで編集されました。送信するとその編集は置き換えられます。",
+        "editedInSalesforce": "この活動は、LocalFlowが保存した後にSalesforceで編集されました。送信するとその編集は置き換えられます。",
         "sourceNote": "メモ「{{title}}」から。",
         "sourceNoteUntitled": "タイトルのないメモから。"
       },
@@ -6117,7 +6117,7 @@
       "more": "{{name}}のその他の操作",
       "files": "ファイル",
       "copyFile": "{{path}}をコピー",
-      "neverRun": "OpenWhisprはスクリプトを実行しません",
+      "neverRun": "LocalFlowはスクリプトを実行しません",
       "uninstall": "アンインストール",
       "uninstallConfirm": "{{name}}をアンインストールしますか？このコンピューターから削除されます。",
       "uninstallConfirmSynced": "{{name}}をアンインストールしますか？このコンピューターとほかのデバイスから削除されます。",
@@ -6140,7 +6140,7 @@
       "revealFailed": "スキルのフォルダーが見つかりませんでした",
       "writeFailed": "スキルを保存できませんでした",
       "writeFailedNoSpace": "ディスクの空き容量がありません。",
-      "writeFailedPermission": "OpenWhisprがスキルフォルダーに書き込めません。",
+      "writeFailedPermission": "LocalFlowがスキルフォルダーに書き込めません。",
       "loadFailed": "スキルを読み込めませんでした"
     },
     "manage": {
@@ -6227,7 +6227,7 @@
       "reservedWord": "「claude」または「anthropic」を含む名前はClaudeにアップロードできません",
       "longBody": "指示が500行を超えているため、アシスタントの動作が遅くなることがあります",
       "longDescription": "説明が300文字を超えています。短い説明のほうが確実に選ばれます",
-      "unknownKeys": "先頭に追加の情報があります。OpenWhisprは保持しますが使用しません"
+      "unknownKeys": "先頭に追加の情報があります。LocalFlowは保持しますが使用しません"
     },
     "recommended": {
       "action-items-to-linear": {
@@ -6979,7 +6979,7 @@
       "introTitle": "LocalFlow を\nあなたの話し方に",
       "introDescription": "アプリごとにトーンとスタイルを設定します。",
       "personalize": "パーソナライズする",
-      "cleanupOffTitle": "あなたの書き方を\nOpenWhispr に",
+      "cleanupOffTitle": "あなたの書き方を\nLocalFlow に",
       "cleanupOffDescription": "テキスト補正をオンにして、アプリごとにトーンとスタイルを設定します。",
       "stepDescription": "いちばん自分らしい例を選んでください。",
       "progress": "ステップ {{current}}/{{total}}",

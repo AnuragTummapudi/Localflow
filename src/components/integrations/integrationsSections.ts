@@ -6,15 +6,21 @@ export type IntegrationsSection = "connectors" | "skills" | "calendars" | "api" 
 
 export const DEFAULT_INTEGRATIONS_SECTION: IntegrationsSection = "calendars";
 
-export const INTEGRATIONS_SECTION_GROUPS: ReadonlyArray<{
+type IntegrationsSectionGroup = {
   id: "assistant" | "meetings" | "developer";
   sections: readonly IntegrationsSection[];
-}> = [
+};
+
+const ALL_SECTION_GROUPS: IntegrationsSectionGroup[] = [
   { id: "meetings", sections: ["calendars"] },
   // Connectors, the hosted API and MCP need a paid account; without an account service they're hidden.
   { id: "assistant", sections: ACCOUNT_SERVICE_ENABLED ? ["connectors", "skills"] : ["skills"] },
-  { id: "developer", sections: ACCOUNT_SERVICE_ENABLED ? ["api", "mcp", "cli"] : ["cli"] },
+  // The command line tool is OpenWhispr's npm package, so LocalFlow without an account service leaves it out.
+  { id: "developer", sections: ACCOUNT_SERVICE_ENABLED ? ["api", "mcp", "cli"] : [] },
 ];
+
+export const INTEGRATIONS_SECTION_GROUPS: ReadonlyArray<IntegrationsSectionGroup> =
+  ALL_SECTION_GROUPS.filter((group) => group.sections.length > 0);
 
 export const INTEGRATIONS_SECTION_ICONS: Record<
   IntegrationsSection,

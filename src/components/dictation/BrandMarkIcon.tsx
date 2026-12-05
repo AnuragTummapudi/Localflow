@@ -6,7 +6,7 @@ interface BrandMarkIconProps {
 }
 
 /**
- * Circled sound-bars brand mark. Draws in `currentColor` so it follows the
+ * LocalFlow's wave mark, the line from the app icon. Draws in `currentColor` so it follows the
  * neutral foreground treatment of the surface that contains it.
  */
 export function BrandMarkIcon({ size = 24, className }: BrandMarkIconProps) {
@@ -19,10 +19,13 @@ export function BrandMarkIcon({ size = 24, className }: BrandMarkIconProps) {
       className={className}
       aria-hidden="true"
     >
-      <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" />
-      <rect x="7.75" y="9.5" width="2" height="5" rx="1" fill="currentColor" />
-      <rect x="11" y="7" width="2" height="10" rx="1" fill="currentColor" />
-      <rect x="14.25" y="9.5" width="2" height="5" rx="1" fill="currentColor" />
+      <polyline
+        points="2,12.5 5,15 8.5,8 12,16 15.5,8 19,14 22,12.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

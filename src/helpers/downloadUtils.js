@@ -8,7 +8,7 @@ const { pipeline } = require("stream");
 const debugLogger = require("./debugLogger");
 const { runSystemTar } = require("./systemTar");
 
-const USER_AGENT = "OpenWhispr/1.0";
+const USER_AGENT = "LocalFlow/1.0";
 // Only the main-process model/resource download helpers use this partition.
 function getAssetDownloadSession() {
   return session.fromPartition("local-model-assets", { cache: false });

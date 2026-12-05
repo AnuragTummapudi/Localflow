@@ -41,10 +41,13 @@ test("permitted retrieval uses only fixed topics, a fixed host, and no credentia
     { signal: controller().signal, allowed: true }
   );
   assert.equal(result.source, "live");
-  assert.equal(result.articles[0].url, "https://docs.openwhispr.com/help/dictation/hotkeys");
+  assert.equal(
+    result.articles[0].url,
+    "https://github.com/AnuragTummapudi/Localflow#/help/dictation/hotkeys"
+  );
   assert.equal(calls.length, 4);
   for (const call of calls) {
-    assert.equal(call.url, "https://docs.openwhispr.com/mcp");
+    assert.equal(call.url, "https://github.com/AnuragTummapudi/Localflow#/mcp");
     assert.equal(call.options.credentials, "omit");
     assert.equal(call.options.redirect, "error");
     assert.doesNotMatch(
@@ -142,7 +145,9 @@ test("untrusted result cannot supply foreign URLs or execute another operation",
   );
   assert.equal(r.articles.length, 2);
   assert.ok(r.articles.every((a) => topics.hotkeys.paths.includes(a.path)));
-  assert.ok(r.articles.every((a) => a.url === `https://docs.openwhispr.com${a.path}`));
+  assert.ok(
+    r.articles.every((a) => a.url === `https://github.com/AnuragTummapudi/Localflow#${a.path}`)
+  );
   assert.equal(f.calls.length, 4);
   assert.ok(
     f.calls.slice(2).every((c) => c.body.params.name === "query_docs_filesystem_open_whispr")

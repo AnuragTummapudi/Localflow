@@ -317,7 +317,7 @@ test("models without tools point to the existing documentation site", async () =
   const text = describeUnavailable([
     { name: "Tools", reason: "modelTooSmall", where: LOCATIONS.models },
   ]);
-  assert.match(text, /https:\/\/docs\.openwhispr\.com/);
+  assert.match(text, /https:\/\/github\.com\/AnuragTummapudi\/Localflow\b/);
   assert.doesNotMatch(text, /Support → LocalFlow Help/);
 });
 

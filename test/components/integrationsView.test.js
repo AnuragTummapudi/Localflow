@@ -266,7 +266,7 @@ test("sectionMeta shows counts on a paid plan and plan badges on a free one", as
   }
 });
 
-test("without an account service the nav shows only Calendars, Skills and the CLI", async (t) => {
+test("without an account service the nav shows only Calendars and Skills", async (t) => {
   const saved = process.env.VITE_AUTH_URL;
   delete process.env.VITE_AUTH_URL;
   t.after(() => (process.env.VITE_AUTH_URL = saved));
@@ -278,7 +278,7 @@ test("without an account service the nav shows only Calendars, Skills and the CL
   );
   assert.deepEqual(
     INTEGRATIONS_SECTION_GROUPS.flatMap((group) => group.sections),
-    ["calendars", "skills", "cli"]
+    ["calendars", "skills"]
   );
 });
 

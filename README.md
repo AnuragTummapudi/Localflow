@@ -27,12 +27,12 @@ provider key yourself.
 
 ## Download
 
-Builds will be published on the [Releases page](https://github.com/AnuragTummapudi/Localflow/releases).
+Get the installer, AppImage or `.deb` from the [latest release](https://github.com/AnuragTummapudi/Localflow/releases/latest).
 
 | Platform          | Package                                |
 | ----------------- | -------------------------------------- |
 | Windows 10+ (x64) | `.exe` installer                       |
-| Linux (x86-64)    | `.AppImage`, `.deb`, `.rpm`, `.tar.gz` |
+| Linux (x86-64)    | `.AppImage`, `.deb`                   |
 
 The Mac app is a separate native app in the `main` branch of the same repository.
 

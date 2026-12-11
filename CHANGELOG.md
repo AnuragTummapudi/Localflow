@@ -2,6 +2,23 @@
 
 All notable changes to LocalFlow are listed here.
 
+## 0.1.4 — 2026-12-11
+
+### Added
+- A switch to turn voice commands off, in Settings → Command Mode.
+- "Open" and "switch to" now work with Apple's built-in apps, such as Notes and Calendar.
+
+### Changed
+- Redesigned onboarding and Settings on the Mac.
+- Voice searches need a site ("search cats on Google", "play Midnight City on Spotify"). Anything that isn't clearly a command is typed.
+
+### Fixed
+- Ordinary sentences that start like a command ("Open the door…") are typed instead of lost.
+- Apple Speech no longer fails on recordings of several minutes.
+- The hotkey keeps working after a speech engine fails to load, and LocalFlow says why.
+- The Mac app reports its real version number.
+- Linux .deb: the installer sets up the sandbox.
+
 ## 0.1.3 — 2026-12-04
 
 ### Added

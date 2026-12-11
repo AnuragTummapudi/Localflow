@@ -31,3 +31,4 @@ jobs:
           mv localflow-linux/*.AppImage LocalFlow.AppImage
           mv localflow-linux/*.deb LocalFlow.deb
           gh release upload "$TAG" LocalFlow-Setup.exe LocalFlow.AppImage LocalFlow.deb -R "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$TAG" --latest -R "$GITHUB_REPOSITORY"

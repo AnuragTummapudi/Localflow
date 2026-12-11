@@ -1,226 +1,135 @@
 <p align="center">
-  <img src="assets/icon.png" width="128" height="128" alt="LocalFlow App Icon" />
+  <img src="assets/icon.png" width="96" height="96" alt="LocalFlow icon" />
 </p>
 
 <h1 align="center">LocalFlow</h1>
 
 <p align="center">
-  <strong>Voice-to-text and Mac control, on-device or with your own API key.</strong><br>
-  Speak naturally anywhere you type. Choose Apple Speech, local models, or a cloud provider.
+  <strong>Hold a key, speak, let go. Your words appear wherever you're typing.</strong><br>
+  Free, open-source dictation for Mac, Windows and Linux. On-device by default.
 </p>
 
 <p align="center">
-  <a href="https://apple.com/macos"><img src="https://img.shields.io/badge/macOS-14.0%2B-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS 14.0+" /></a>
-  <a href="https://developer.apple.com/xcode/"><img src="https://img.shields.io/badge/Xcode-26%2B-F05138?style=for-the-badge&logo=swift&logoColor=white" alt="Xcode 26+" /></a>
-  <a href="https://github.com/AnuragTummapudi/Localflow/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AnuragTummapudi/Localflow/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI" /></a>
-  <a href="#"><img src="https://img.shields.io/badge/Arch-Universal%20(Apple%20Silicon%20%26%20Intel)-4A154B?style=for-the-badge" alt="Universal Binary" /></a>
-  <a href="#privacy"><img src="https://img.shields.io/badge/Privacy-On--Device%20by%20Default-10B981?style=for-the-badge" alt="On-Device by Default" /></a>
-  <a href="https://github.com/AnuragTummapudi/Localflow/releases/latest"><img src="https://img.shields.io/badge/Download-LocalFlow.dmg-007AFF?style=for-the-badge&logo=apple&logoColor=white" alt="Download DMG" /></a>
+  <a href="https://github.com/AnuragTummapudi/Localflow/releases/latest"><img src="https://img.shields.io/github/v/release/AnuragTummapudi/Localflow?label=release&color=2F4CDD" alt="Latest release" /></a>
+  <a href="https://github.com/AnuragTummapudi/Localflow/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AnuragTummapudi/Localflow/ci.yml?branch=main&label=CI" alt="CI status" /></a>
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-555" alt="macOS, Windows and Linux" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2F4CDD" alt="MIT License" /></a>
 </p>
 
 <p align="center">
-  <a href="#key-features">Key Features</a> •
-  <a href="#download--installation">Download</a> •
-  <a href="#how-to-use">How to Use</a> •
-  <a href="#voice-commands">Voice Commands</a> •
-  <a href="#smart-polish--prompt-engineering">Smart Polish</a> •
-  <a href="#building-from-source">Build from Source</a> •
-  <a href="#privacy--security">Privacy</a>
+  <a href="https://localflow.in">Website</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="#development">Development</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
----
+<img src="assets/banner.png" alt="LocalFlow's History window beside the words: Speak. It's written." />
 
-<p align="center">
-  <img src="assets/banner.jpg" width="100%" alt="LocalFlow Quiet Desk Banner" style="border-radius: 8px;" />
-</p>
+## Why LocalFlow
 
-> **Choose where your words go.** Use LocalFlow on your Mac without API usage fees, or bring your own key for cloud dictation and Smart Polish.
+- **Works in any app.** Dictate into your editor, browser, chat or terminal. The text lands at your cursor.
+- **Private by default.** Speech is transcribed on your Mac. No account, no telemetry, no subscription.
+- **Your choice of engine.** Apple Speech, local Parakeet or Whisper models, or your own Groq, OpenAI, Gemini or Sarvam key.
+- **Clean text, not a transcript.** Filler words and false starts are removed, and formatting adapts to the app you're in.
+- **Learns your words.** Fix a name once and LocalFlow remembers it.
 
----
+## Install
 
-## ⚡ Key Features
-
-- **🎙️ Three dictation modes**: Apple Speech, local Parakeet / Whisper, or cloud transcription with your Groq, OpenAI, Gemini, or Sarvam API key.
-- **⌨️ Instant Text Insertion**: Hold **Fn** or **Right Option** to dictate, then release to insert text into any focused text box, IDE, browser, or terminal without stealing application focus.
-- **🙌 Hands-Free Toggle**: Double-tap your trigger key to lock dictation hands-free for continuous talking, and single-tap to stop.
-- **🧠 Smart Polish**: Rewrite selected text with **Option + 1** using Apple Intelligence or your Groq, OpenAI, Claude, Gemini, or Sarvam key.
-- **🛠️ Prompt Engineering**: Convert spoken engineering intent into high-leverage prompts with **Option + 2** (role, objective, context, instructions).
-- **🎵 Native Spotify Integration**: Say *"play Midnight City by M83 on Spotify"* or *"play Bohemian Rhapsody"* to instantly open Spotify with the song searched and results displayed. Also controls playback (`pause`, `resume`, `skip`, `previous`) locally.
-- **🖥️ System Voice Commands**: Control your Mac by voice: mute/unmute audio, sleep display, lock the screen, launch apps, or search directly on Google, YouTube, and GitHub.
-- **📝 App-Aware Smart Formatting**: Automatically adapts formatting for Slack, Gmail, Terminal, and code editors while removing spoken filler words and false starts.
-
----
-
-## 📥 Download & Installation
-
-### Option 1: Direct Download (.dmg)
-
-1. Download the latest Universal build: **[LocalFlow.dmg](https://github.com/AnuragTummapudi/Localflow/releases/latest)** from GitHub Releases
-2. Open `LocalFlow.dmg` and drag **LocalFlow.app** to your **Applications** folder.
-3. Launch **LocalFlow** from Applications or Spotlight.
-
-### Choose your processing mode
-
-Onboarding and **Settings → General → Dictation & Smart Polish** offer:
-
-1. **Apple Speech** — built-in on-device transcription on macOS 26+; may require a one-time language asset download.
-2. **Local models** — Parakeet on Apple Silicon or Whisper, downloaded once and used locally.
-3. **Your API key** — Groq (`whisper-large-v3-turbo`), OpenAI (`gpt-transcribe`), Gemini (`gemini-3.5-flash-lite`), or Sarvam Dictate (`dictate-v1-2026-11-11`, English + 22 Indian languages, 30 s per clip) for dictation.
-
-Smart Polish has an independent provider choice: Apple Intelligence, Groq, OpenAI, Claude, Gemini, or Sarvam (`sarvam-105b`). Claude is offered for text polishing only. Save the required keys, optionally check their connection, acknowledge cloud processing, then choose **Apply & prepare** (or **Finish setup**). Cloud usage requires internet and a provider account with model access and sufficient quota.
-
-Cloud recordings are converted to 16 kHz mono before upload and limited to about six minutes; use local processing for longer recordings. Smart Polish accepts up to 6,000 characters and keeps existing output validation and selection-change protection. Option + 2 Prompt Engineer remains on-device.
-
-Provider API references: [OpenAI transcription](https://developers.openai.com/api/docs/guides/speech-to-text), [Groq transcription](https://console.groq.com/docs/speech-to-text), [Gemini content generation](https://ai.google.dev/api/generate-content), [Claude Messages](https://platform.claude.com/docs/en/api/messages/create), [Sarvam Dictate](https://docs.sarvam.ai/api-reference/dictate/clip).
-
-### Required Permissions
-
-LocalFlow requires two standard macOS system permissions for audio capture and text insertion:
-
-| Permission | Purpose | Why It's Needed |
+| Platform | Download | Requirements |
 |---|---|---|
-| **🎤 Microphone** | Voice capture | Listens to your voice **only** while you hold your selected dictation key or while hands-free mode is active. |
-| **♿ Accessibility** | Text insertion | Inserts transcribed text directly into whatever application you are currently typing in. |
+| **macOS** | [LocalFlow.dmg](https://github.com/AnuragTummapudi/Localflow/releases/latest/download/LocalFlow.dmg) | macOS 14 or later, Apple Silicon or Intel |
+| **Windows** | [LocalFlow-Setup.exe](https://github.com/AnuragTummapudi/Localflow/releases/latest/download/LocalFlow-Setup.exe) | Windows 10 or later, x64 |
+| **Linux** | [AppImage](https://github.com/AnuragTummapudi/Localflow/releases/latest/download/LocalFlow.AppImage) · [.deb](https://github.com/AnuragTummapudi/Localflow/releases/latest/download/LocalFlow.deb) | x86-64 |
 
-*Grant permissions when prompted or via **System Settings → Privacy & Security**.*
+> [!NOTE]
+> These builds aren't signed by Apple or Microsoft yet, so your system will warn you the first time.
+> **macOS:** try to open LocalFlow, then choose **System Settings → Privacy & Security → Open Anyway**.
+> **Windows:** choose **More info → Run anyway**.
 
----
+On a Mac, LocalFlow asks for two permissions: **Microphone**, to hear you while you dictate, and **Accessibility**, to insert text into other apps.
 
-## 🚀 How to Use
+The rest of this page covers the Mac app. The Windows and Linux edition has [its own README](https://github.com/AnuragTummapudi/Localflow/tree/windows-linux#readme).
 
-### 1. Push-to-Talk Dictation (Default)
-- **Press & Hold** <kbd>Fn</kbd> (or <kbd>Right Option</kbd>, customizable in Settings).
-- Speak your thought.
-- **Release** the key — your text is transcribed and typed instantly into the active text field.
+## Usage
 
-### 2. Hands-Free Dictation
-- **Double-tap** <kbd>Fn</kbd> (or <kbd>Right Option</kbd>).
-- The pill overlay locks into active recording mode.
-- Speak freely for long-form thoughts, notes, or brainstorming.
-- Tap the trigger key once to finish and insert. Press <kbd>Esc</kbd> to cancel; **Undo** within a few seconds restores and inserts that recording.
-- No Fn or Right Option key? Choose **Start Dictation** from the LocalFlow menu bar icon, then **Stop & Transcribe** (or ✓ on the pill).
-- Recordings stop automatically at 10 minutes and are transcribed. If your microphone changes mid-recording (AirPods connect, headset unplugged), LocalFlow transcribes what it captured.
-
-### Dictionary that learns
-- Add names, jargon, and shortcuts (`btw → by the way`) in **Settings → Dictionary**.
-- **Learn from my corrections** (on by default): fix a word right after dictating, such as "Kieran" to "Kieron", and LocalFlow shows *New word learned* and adds `Kieran → Kieron` to the Dictionary. Next time the fix is applied automatically. The field is read on your Mac for up to 30 seconds after a paste; only the learned word is stored. Works in apps that expose their text to Accessibility (Notes, Mail, TextEdit, most native apps); many Electron editors don't.
-
-### 3. Smart Polish & Prompt Engineering
-- **Select any text** in your editor or browser.
-- Press <kbd>⌥ Option</kbd> + <kbd>1</kbd>: Polishes the selection into clean, concise prose using the Smart Polish provider you selected.
-- Press <kbd>⌥ Option</kbd> + <kbd>2</kbd>: Rewrites rough notes into a structured developer prompt with Role, Objective, and Constraints.
-
----
-
-## 🎙️ Voice Commands
-
-LocalFlow understands natural commands out of the box. Simply speak the command phrase while holding your dictation key. Anything that isn't exactly one of these commands is typed, and Settings → Command Mode can turn them off:
-
-### 🎵 Spotify & Media
-
-| Spoken Phrase | Action | Behavior |
-|---|---|---|
-| `play [song] on Spotify` | Search & Show Results | Opens the Spotify desktop app with the query filled into search and results immediately shown. |
-| `open [query] in Spotify` | In-App Search | Opens native Spotify search results for the given artist, album, or track. |
-| `pause Spotify` | Playback Control | Pauses the Spotify player using local macOS AppleScript. |
-| `resume Spotify` / `play Spotify` | Playback Control | Resumes Spotify playback locally. |
-| `next Spotify track` / `skip Spotify track` | Track Navigation | Skips to the next song in your queue. |
-| `previous Spotify track` | Track Navigation | Navigates to the previous track. |
-
-### 🖥️ Mac & Workspace Control
-
-| Spoken Phrase | Action |
+| To do this | Do this |
 |---|---|
-| `mute` / `unmute` | Toggles macOS system audio output mute. |
-| `sleep display` | Immediately turns off your displays via `pmset`. |
-| `lock it` | Locks your Mac screen immediately. |
-| `open [app]` / `switch to [app]` | Launches or brings the named application to the front. |
-| `quit [app]` | Terminates the named application. |
-| `open [URL]` | Opens the given web address in your default browser. |
-| `search [query] on [site]` | Searches directly on Google, YouTube, GitHub, Reddit, Amazon, etc. |
-| `open [query] in [site]` | In-site search scoped to the specified domain or platform. |
+| Dictate | Hold <kbd>Right Option</kbd> (or <kbd>Fn</kbd>, set in Settings), speak, release |
+| Dictate hands-free | Double-tap the key; tap once to finish |
+| Cancel | Press <kbd>Esc</kbd> (hands-free offers **Undo**) |
+| Polish selected text | <kbd>⌥</kbd> <kbd>1</kbd> |
+| Turn rough notes into a structured prompt | <kbd>⌥</kbd> <kbd>2</kbd> |
 
----
+No Fn or Right Option key? Choose **Start Dictation** in the menu bar. A recording can run up to 10 minutes on-device.
 
-## 🔒 Privacy & Security
+### Voice commands
 
-LocalFlow is **local-first**: nothing leaves your Mac unless you turn on a cloud provider.
+Say a command on its own while dictating. Anything that isn't clearly a command is typed. Turn commands off in **Settings → Command Mode**.
 
-- **On-device by default**: Apple Speech and local models keep audio on your Mac. Explicitly enabled cloud dictation sends the current recording directly to your chosen provider; cloud Smart Polish sends only the selected text. No dictation history is included.
-- **BYOK storage**: API keys are saved in macOS Keychain, with Save, Check connection, and Remove controls. Connection checks send no audio or selected text.
-- **Cloud privacy**: Provider billing and retention policies apply. The Privacy network block disables all BYOK calls. Failed requests do not fall back to another provider.
-- **No Telemetry or Tracking**: There are no analytics trackers, crash reporters sending telemetry, or user fingerprinting.
-- **AppleScript & Sandboxed Controls**: Spotify and system commands use standard macOS scripting interfaces; LocalFlow never asks for or stores Spotify login credentials.
-- **Apple Intelligence Integration**: When no cloud provider is selected, polishing uses Apple's on-device models on macOS 26+.
-- **Clipboard hygiene**: Text pasted by LocalFlow is marked transient so clipboard managers skip it, and your previous clipboard is restored.
+| Say | Result |
+|---|---|
+| `open Safari` · `switch to Notes` · `quit Slack` | Opens, switches to or quits an app |
+| `open github.com` | Opens a website |
+| `search rust async on GitHub` | Searches Google, YouTube, GitHub, Reddit, Amazon and more |
+| `play Midnight City on Spotify` | Shows the song in Spotify |
+| `pause Spotify` · `resume Spotify` · `next Spotify track` | Controls playback |
+| `mute` · `unmute` · `sleep display` · `lock it` | Controls your Mac |
 
----
+### Speech engines
 
-## 🛠️ Building from Source
+Choose one in **Settings → Speech & AI**.
 
-### Prerequisites
-- macOS 14.0 (Sonoma) or later
-- Xcode 26 or later (the macOS 26 SDK is needed for Apple Speech and Apple Intelligence)
+| Engine | Runs | Notes |
+|---|---|---|
+| **Apple Speech** | On your Mac | macOS 26 or later |
+| **Parakeet** | On your Mac | Apple Silicon; one-time download |
+| **Whisper** | On your Mac | Apple Silicon or Intel; one-time download |
+| **Groq, OpenAI, Gemini** | Cloud, your key | About 6 minutes per recording |
+| **Sarvam** | Cloud, your key | English and 22 Indian languages; 30 seconds per recording |
 
-### 1. Clone the Repository
+Smart Polish has its own setting: Apple Intelligence on your Mac, or Groq, OpenAI, Claude, Gemini or Sarvam with your key.
+
+## Privacy
+
+Nothing you say leaves your Mac unless you turn on a cloud provider.
+
+- **Cloud is opt-in.** Cloud dictation sends only that recording, and Smart Polish only the text you selected, straight to the provider you chose.
+- **Keys stay in your Keychain.** They are sent only to their own provider.
+- **No tracking.** No analytics and no crash reporting.
+- **A hard off switch.** The network block in **Settings → Privacy & Data** stops every cloud request.
+- **Corrections stay local.** After a paste, LocalFlow can read that field for up to 30 seconds to learn your fixes. It stores only the learned word, and you can turn this off.
+
+Found a security problem? See [SECURITY.md](SECURITY.md).
+
+## Development
+
+You need macOS 14 or later and Xcode 26 or later.
+
 ```sh
 git clone https://github.com/AnuragTummapudi/Localflow.git
 cd Localflow
+swift test                  # run the tests
+open LocalFlow.xcodeproj    # build and run the app
+./Scripts/build-dmg.sh      # package dist/LocalFlow.dmg
 ```
 
-### 2. Build via Xcode
-Open `LocalFlow.xcodeproj` in Xcode, select the **LocalFlow** scheme, and press **Cmd + R** to run or **Cmd + B** to build. Swift package dependencies will resolve automatically.
+| Folder | What's inside |
+|---|---|
+| `App/` | Menu bar, overlay, settings, and the dictation session |
+| `Core/` | Audio capture, hotkeys, model downloads, text insertion |
+| `Engines/` | Apple Speech, Parakeet, Whisper, cloud providers |
+| `Features/` | Voice commands, formatting, speech cleanup, privacy |
+| `Shared/` | Settings, history, dictionary, Keychain |
+| `Tests/` | Unit and integration tests |
 
-### 3. Build via Command Line
-```sh
-# Debug build
-xcodebuild -project LocalFlow.xcodeproj -scheme LocalFlow -configuration Debug CODE_SIGNING_ALLOWED=NO build
+The Windows and Linux app lives on the [`windows-linux`](https://github.com/AnuragTummapudi/Localflow/tree/windows-linux) branch.
 
-# Release build
-xcodebuild -project LocalFlow.xcodeproj -scheme LocalFlow -configuration Release -destination "generic/platform=macOS" -derivedDataPath .build/ReleaseDerivedData build
-```
+## Contributing
 
-### 4. Run the Test Suite
-LocalFlow includes extensive unit and integration tests:
-```sh
-swift test
-```
+Bug reports and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
-### 5. Package a Release DMG
-To build a universal, signed disk image:
-```sh
-./Scripts/build-dmg.sh
-```
-The output file will be created at `dist/LocalFlow.dmg`.
+## License
 
----
-
-## 🤝 Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as described in [SECURITY.md](SECURITY.md).
-
----
-
-## 📁 Project Architecture
-
-```
-LocalFlow/
-├── App/        # SwiftUI settings, menu bar, overlays; DictationCoordinator (session lifecycle)
-├── Core/
-│   ├── AudioCapture/    # AudioCaptureSession: mic capture, silence timing, device-change handling
-│   ├── HotkeyManager/   # Fn / Right Option monitoring, ⌥1 / ⌥2 Carbon hotkeys
-│   ├── ModelManager/    # Engine selection, pinned + checksummed Whisper downloads
-│   └── TextInjection/   # Paste / Accessibility insertion, layout-aware ⌘V, selection capture
-├── Engines/    # Apple Speech, Parakeet (FluidAudio), Whisper (WhisperKit), cloud providers
-├── Features/   # CommandMode, SmartFormatting, SpeechCleanup, PrivacyDashboard
-├── Shared/     # Settings, history, vocabulary + correction learning, cloud client, Keychain
-├── Resources/  # Fonts, icons, asset catalogs
-├── Scripts/    # DMG packaging, icon generation
-└── Tests/      # SharedTests, FeaturesTests
-```
-
----
-
-## 📄 License
-
-LocalFlow is free and open-source software licensed under the **MIT License**.
+[MIT](LICENSE). The Windows and Linux edition is built on [OpenWhispr](https://github.com/OpenWhispr/openwhispr), also MIT. Local speech models run on [FluidAudio](https://github.com/FluidInference/FluidAudio) and [WhisperKit](https://github.com/argmaxinc/WhisperKit).

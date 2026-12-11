@@ -17,8 +17,8 @@ body:
   - type: input
     id: macos
     attributes:
-      label: macOS version and Mac model
-      placeholder: macOS 26.1, MacBook Air M3
+      label: Operating system and computer
+      placeholder: macOS 26.1, MacBook Air M3 / Windows 11 / Ubuntu 24.04
     validations:
       required: true
   - type: dropdown

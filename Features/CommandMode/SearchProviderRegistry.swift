@@ -240,7 +240,7 @@ public final class SearchProviderRegistry: @unchecked Sendable {
             cleaned = cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
         }
 
-        guard let (verb, remainder) = Self.stripTriggerVerb(from: cleaned), !remainder.isEmpty else {
+        guard let (_, remainder) = Self.stripTriggerVerb(from: cleaned), !remainder.isEmpty else {
             return nil
         }
 
@@ -291,15 +291,6 @@ public final class SearchProviderRegistry: @unchecked Sendable {
             }
         }
 
-        // 3. Fallback: If the user explicitly used "search" or "search for" without a target platform,
-        // default to Google search (e.g. "search swift concurrency")
-        if verb == "search" || verb == "search for" || verb == "look up" {
-            let defaultProvider = findProvider(for: "google") ?? Self.defaultProviders[1]
-            if let url = defaultProvider.searchURL(for: remainder) {
-                return ParsedSearchCommand(query: remainder, providerName: defaultProvider.name, url: url)
-            }
-        }
-
         return nil
     }
 
@@ -323,12 +314,6 @@ public final class SearchProviderRegistry: @unchecked Sendable {
                   let spotify = findProvider(for: "spotify"),
                   let url = spotify.searchURL(for: query) else { return nil }
             return ParsedSearchCommand(query: query, providerName: spotify.name, url: url)
-        }
-        if !remainder.isEmpty,
-           NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.spotify.client") != nil,
-           let spotify = findProvider(for: "spotify"),
-           let url = spotify.searchURL(for: remainder) {
-            return ParsedSearchCommand(query: remainder, providerName: spotify.name, url: url)
         }
         return nil
     }

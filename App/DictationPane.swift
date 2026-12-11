@@ -114,7 +114,7 @@ public struct DictationPane: View {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "arrow.down.circle")
                         .foregroundStyle(LocalFlowDesign.signal)
-                    Text("Speech model not loaded. Open General → Apply & prepare (or finish onboarding) before dictating.")
+                    Text("Speech model not loaded. Open Speech & AI → Apply & prepare (or finish onboarding) before dictating.")
                         .font(LocalFlowDesign.generalSans(size: 12))
                         .foregroundStyle(LocalFlowDesign.ink)
                         .fixedSize(horizontal: false, vertical: true)

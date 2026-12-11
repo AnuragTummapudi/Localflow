@@ -9,7 +9,8 @@ private struct MockCatalog: ApplicationCatalog {
     func installedApplications() -> [ApplicationMatch] {
         [
             ApplicationMatch(name: "Safari", bundleIdentifier: "com.apple.Safari", url: URL(fileURLWithPath: "/Applications/Safari.app"), confidence: 1),
-            ApplicationMatch(name: "Xcode", bundleIdentifier: "com.apple.dt.Xcode", url: URL(fileURLWithPath: "/Applications/Xcode.app"), confidence: 1)
+            ApplicationMatch(name: "Xcode", bundleIdentifier: "com.apple.dt.Xcode", url: URL(fileURLWithPath: "/Applications/Xcode.app"), confidence: 1),
+            ApplicationMatch(name: "Visual Studio Code", bundleIdentifier: "com.microsoft.VSCode", url: URL(fileURLWithPath: "/Applications/Visual Studio Code.app"), confidence: 1)
         ]
     }
 }
@@ -32,22 +33,37 @@ final class FeaturesTests: XCTestCase {
         XCTAssertEqual(match.name, "Safari")
     }
 
-    func testLowConfidenceCommandRequiresConfirmation() {
-        let commandMode = CommandMode(catalog: MockCatalog(), highConfidenceThreshold: 0.99)
-
-        guard case .needsConfirmation(.openApplication(let match)) = commandMode.resolve("open safar") else {
-            return XCTFail("Expected low-confidence confirmation")
+    /// Sentences that merely start like a command must be typed, never run or dropped.
+    func testOrdinarySentencesAreDictatedNotRun() {
+        let commandMode = CommandMode(catalog: MockCatalog())
+        for sentence in [
+            "Open the door and let the dog out.",
+            "Quit complaining about mail delivery.",
+            "Quit telling everyone in Safari about it.",
+            "Open a",
+            "Launch is on Friday.",
+            "Switch to the new plan next month.",
+            "Look up the patient's blood test results and call me.",
+            "Search for a better way to say this.",
+            "Play with the kids tomorrow evening.",
+            "Open up. Thanks for waiting.",
+            "Go to bed. Now.",
+            "Open Safari. Then send me the report.",
+        ] {
+            XCTAssertEqual(commandMode.resolve(sentence, transcriptionConfidence: 1), .notCommand, sentence)
         }
-        XCTAssertEqual(match.name, "Safari")
     }
 
-    func testLowTranscriptionConfidenceRequiresConfirmation() {
+    func testAppNameWithPunctuationOrPartOfNameOpensApp() {
         let commandMode = CommandMode(catalog: MockCatalog())
-
-        guard case .needsConfirmation(.openApplication(let match)) = commandMode.resolve("open Safari", transcriptionConfidence: 0.4) else {
-            return XCTFail("Expected low ASR confidence to require confirmation")
+        for phrase in ["Open Safari.", "open safar", "Switch to code"] {
+            guard case .execute = commandMode.resolve(phrase) else { XCTFail(phrase); continue }
         }
-        XCTAssertEqual(match.name, "Safari")
+    }
+
+    func testPoorlyHeardAppCommandIsTyped() {
+        let commandMode = CommandMode(catalog: MockCatalog())
+        XCTAssertEqual(commandMode.resolve("open Safari", transcriptionConfidence: 0.4), .notCommand)
     }
 
     func testOpenURLWithoutScheme() {
@@ -164,17 +180,6 @@ final class FeaturesTests: XCTestCase {
         XCTAssertEqual(url.absoluteString, "https://github.com/search?q=localflow")
     }
 
-    func testGenericSearchFallbackToGoogle() {
-        let commandMode = CommandMode(catalog: MockCatalog())
-
-        guard case .execute(.searchWeb(let query, let provider, let url)) = commandMode.resolve("search for rust async") else {
-            return XCTFail("Expected 'search for rust async' to fallback to default Google search")
-        }
-        XCTAssertEqual(query, "rust async")
-        XCTAssertEqual(provider, "Google")
-        XCTAssertEqual(url.absoluteString, "https://www.google.com/search?q=rust%20async")
-    }
-
     func testCustomDomainSiteSearchFallback() {
         let commandMode = CommandMode(catalog: MockCatalog())
 
@@ -224,20 +229,6 @@ final class FeaturesTests: XCTestCase {
             url.absoluteString.hasPrefix("spotify:search:") || url.absoluteString.hasPrefix("https://open.spotify.com/search/"),
             "Expected Spotify deep link or web search URL, got \(url.absoluteString)"
         )
-    }
-
-    func testPlaySongWithoutProviderSuffixResolvesToSpotifyWhenInstalled() {
-        let commandMode = CommandMode(catalog: MockCatalog())
-
-        // "play Bohemian Rhapsody" should resolve to Spotify search when Spotify is installed on this Mac
-        if NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.spotify.client") != nil {
-            guard case .execute(.searchWeb(let query, let provider, let url)) = commandMode.resolve("play Bohemian Rhapsody") else {
-                return XCTFail("Expected 'play Bohemian Rhapsody' to resolve to Spotify searchWeb")
-            }
-            XCTAssertEqual(query, "Bohemian Rhapsody")
-            XCTAssertEqual(provider, "Spotify")
-            XCTAssertTrue(url.absoluteString.hasPrefix("spotify:search:"))
-        }
     }
 
     func testSpotifyPlaybackCommandsResolveLocally() {

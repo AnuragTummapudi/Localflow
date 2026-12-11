@@ -174,6 +174,12 @@ public final class LocalFlowSettings: ObservableObject, @unchecked Sendable {
         set { objectWillChange.send(); defaults.set(newValue, forKey: Keys.smartPolishShortcutEnabled) }
     }
 
+    /// Whether dictation that is exactly a command ("open Safari") runs instead of being typed.
+    public var voiceCommandsEnabled: Bool {
+        get { defaults.object(forKey: Keys.voiceCommandsEnabled) as? Bool ?? true }
+        set { objectWillChange.send(); defaults.set(newValue, forKey: Keys.voiceCommandsEnabled) }
+    }
+
     /// Learn words the user corrects right after a dictation (reads that field locally for ~30 s).
     public var learnFromCorrections: Bool {
         get { defaults.object(forKey: Keys.learnFromCorrections) as? Bool ?? true }
@@ -239,6 +245,7 @@ public final class LocalFlowSettings: ObservableObject, @unchecked Sendable {
         static let didCompleteOnboarding = "didCompleteOnboarding"
         static let didPlayLaunchAnimation = "didPlayLaunchAnimation"
         static let customVocabulary = "customVocabulary"
+        static let voiceCommandsEnabled = "voiceCommandsEnabled"
         static let learnFromCorrections = "learnFromCorrections"
         static let cleanSpeechEnabled = "cleanSpeechEnabled"
         static let removeFillerWords = "removeFillerWords"

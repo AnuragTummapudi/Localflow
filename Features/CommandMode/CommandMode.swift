@@ -48,7 +48,6 @@ public struct ApplicationMatch: Equatable, Identifiable, Sendable {
 public enum CommandResolution: Equatable, Sendable {
     case notCommand
     case execute(CommandIntent)
-    case needsConfirmation(CommandIntent)
 }
 
 /// Enumerates installed applications for command matching.
@@ -66,6 +65,7 @@ public struct LaunchServicesApplicationCatalog: ApplicationCatalog {
     public func installedApplications() -> [ApplicationMatch] {
         let directories = [
             URL(fileURLWithPath: "/Applications", isDirectory: true),
+            URL(fileURLWithPath: "/System/Applications", isDirectory: true),
             FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications", isDirectory: true)
         ]
         let resourceKeys: [URLResourceKey] = [.isApplicationKey, .localizedNameKey]
@@ -108,6 +108,8 @@ public final class CommandMode {
         let lower = normalized.lowercased()
         let commandPhrase = Self.removingTerminalPunctuation(from: lower)
         guard !lower.isEmpty else { return .notCommand }
+        // A command is one sentence; "Go to bed. Now." is dictation, not a web address.
+        guard normalized.range(of: "\\S[.!?]\\s+\\S", options: .regularExpression) == nil else { return .notCommand }
 
         if commandPhrase == "mute" { return .execute(.mute) }
         if commandPhrase == "unmute" { return .execute(.unmute) }
@@ -146,10 +148,10 @@ public final class CommandMode {
         ]
 
         for (verb, makeIntent) in verbs where lower.hasPrefix(verb) {
-            let phrase = String(lower.dropFirst(verb.count)).trimmingCharacters(in: .whitespacesAndNewlines)
+            let phrase = Self.removingTerminalPunctuation(from: String(lower.dropFirst(verb.count)))
             guard let match = bestApplicationMatch(for: phrase, transcriptionConfidence: transcriptionConfidence) else { return .notCommand }
-            let intent = makeIntent(match)
-            return match.confidence >= highConfidenceThreshold ? .execute(intent) : .needsConfirmation(intent)
+            // Unsure means dictation: typing a command is a smaller mistake than losing a sentence.
+            return match.confidence >= highConfidenceThreshold ? .execute(makeIntent(match)) : .notCommand
         }
 
         return .notCommand
@@ -296,7 +298,8 @@ public final class CommandMode {
 
     private static func confidence(phrase: String, candidate: String) -> Double {
         if phrase == candidate { return 1 }
-        if candidate.contains(phrase) || phrase.contains(candidate) { return 0.9 }
+        // "code" opens "Visual Studio Code", but a sentence that mentions an app does not.
+        if phrase.count > 2, " \(candidate) ".contains(" \(phrase) ") { return 0.9 }
         let distance = levenshtein(phrase, candidate)
         let length = max(phrase.count, candidate.count)
         guard length > 0 else { return 0 }

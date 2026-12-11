@@ -2,7 +2,7 @@ import AppKit
 import Combine
 import XCTest
 import Shared
-import Engines
+@testable import Engines
 import TextInjection
 import HotkeyManager
 @testable import LocalFlowApp
@@ -58,7 +58,8 @@ private final class FakeOverlay: DictationOverlayPresenting {
         lastCancelledAction = actionTitle
     }
     func showPolished(message: String, durationSeconds: Double) {}
-    func showError(_ message: String) {}
+    private(set) var errors: [String] = []
+    func showError(_ message: String) { errors.append(message) }
     func showPolishing(message: String) {}
     func showProcessing() {}
     func hide() {}
@@ -126,7 +127,7 @@ final class DictationCoordinatorTests: XCTestCase {
     }
 
     private func makeCoordinator(
-        engine: FakeEngine = FakeEngine(),
+        engine: FakeEngine? = FakeEngine(),
         outcome: TextInjectionOutcome = .inserted
     ) -> DictationCoordinator {
         injection = FakeInjection(outcome: outcome)
@@ -283,5 +284,57 @@ final class DictationCoordinatorTests: XCTestCase {
         await waitUntil { coordinator.state == .idle && self.injection.inserted.count == 1 }
         XCTAssertFalse(audio.isRecording)
         XCTAssertEqual(history.items.count, 1)
+    }
+
+    /// Makes loading an engine fail at once, without network or keychain.
+    private func withFailingEngineLoad(_ body: () async -> Void) async {
+        let settings = LocalFlowSettings.shared
+        let saved = (settings.dictationSource, settings.hardBlockNetworkAfterModelsDownloaded)
+        settings.dictationSource = .cloud
+        settings.hardBlockNetworkAfterModelsDownloaded = true
+        await body()
+        (settings.dictationSource, settings.hardBlockNetworkAfterModelsDownloaded) = saved
+    }
+
+    func testHotkeyStillWorksAfterAFailedEngineSwitch() async {
+        await withFailingEngineLoad {
+            let coordinator = makeCoordinator()
+            await coordinator.prepareModels()
+            XCTAssertEqual(coordinator.state, .error)
+            await coordinator.handle(hotkeyEvent: .pushToTalkDown)
+            XCTAssertEqual(coordinator.state, .listening)
+        }
+    }
+
+    func testHotkeyShowsWhyWhenNoEngineCanLoad() async {
+        await withFailingEngineLoad {
+            let coordinator = makeCoordinator(engine: nil)
+            await coordinator.prepareModels()
+            await coordinator.handle(hotkeyEvent: .pushToTalkDown)
+            XCTAssertEqual(overlay.errors.count, 1)
+            XCTAssertNotNil(coordinator.lastErrorMessage)
+            XCTAssertFalse(audio.isRecording)
+        }
+    }
+
+    func testVoiceCommandsCanBeTurnedOff() async {
+        let settings = LocalFlowSettings.shared
+        let saved = settings.voiceCommandsEnabled
+        settings.voiceCommandsEnabled = false
+        defer { settings.voiceCommandsEnabled = saved }
+
+        let coordinator = makeCoordinator(engine: FakeEngine(text: "unmute"))
+        await coordinator.handle(hotkeyEvent: .pushToTalkDown)
+        try? await Task.sleep(nanoseconds: 400_000_000)
+        await coordinator.handle(hotkeyEvent: .pushToTalkUp)
+        await waitUntil { self.injection.inserted.count == 1 }
+        XCTAssertEqual(history.items.count, 1)
+    }
+
+    func testAppleSpeechWaitGrowsWithTheRecording() {
+        XCTAssertEqual(AppleSpeechEngine.timeout(forAudioSeconds: 5), 20, accuracy: 1)
+        let longest = AppleSpeechEngine.timeout(forAudioSeconds: 600)
+        XCTAssertGreaterThan(longest, 60)
+        XCTAssertLessThan(longest, 120)  // must end before the coordinator gives up, so Retry is offered
     }
 }

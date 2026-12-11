@@ -24,9 +24,6 @@ public final class DictationCoordinator: ObservableObject {
         }
     }
 
-    /// The pending command that requires user confirmation.
-    @Published public var pendingCommand: CommandIntent?
-
     /// The display name of the engine currently handling transcription.
     @Published public private(set) var activeEngineName: String = "Not loaded"
 
@@ -214,18 +211,6 @@ public final class DictationCoordinator: ObservableObject {
         lastErrorMessage = nil
     }
 
-    /// Executes a command after explicit user confirmation.
-    public func confirmPendingCommand() {
-        guard let pendingCommand else { return }
-        commandMode.execute(pendingCommand)
-        self.pendingCommand = nil
-    }
-
-    /// Cancels the pending command confirmation.
-    public func cancelPendingCommand() {
-        pendingCommand = nil
-    }
-
     /// Unified session teardown: guarantees audio engine, overlay, tasks, flags,
     /// and state all return to a clean idle state through one single path.
     public func teardownSession(
@@ -308,7 +293,7 @@ public final class DictationCoordinator: ObservableObject {
                 sessionMode = .handsFree
                 setupHandsFreeTimers()
                 overlayController.show(mode: .handsFree, levelsPublisher: audioCapture.waveformLevelsPublisher)
-            } else if state == .idle {
+            } else if state == .idle || state == .error {
                 await beginDictation(mode: .handsFree)
             }
 
@@ -317,7 +302,7 @@ public final class DictationCoordinator: ObservableObject {
                 // "A single press/tap of the same hotkey while a hands-free session is active STOPS it
                 // and proceeds to transcription/injection, exactly like releasing in push-to-talk mode."
                 await endDictation()
-            } else if state == .idle {
+            } else if state == .idle || state == .error {
                 await beginDictation(mode: .pushToTalk)
             }
 
@@ -579,21 +564,19 @@ public final class DictationCoordinator: ObservableObject {
 
         // Never capture audio without a real engine — that was producing empty history.
         if !isEngineReady {
-            do {
-                try await prepareModelsWithError()
-            } catch {
-                lastErrorMessage = "Speech model not ready. Open Settings → General → Apply & prepare. (\(error.localizedDescription))"
-                state = .error
-                Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 800_000_000)
-                    if self.state == .error { self.teardownSession() }
-                }
+            guard !isPreparingEngine else {
+                overlayController.showError("Speech is still loading…")
                 return
             }
-        }
-
-        guard isEngineReady else {
-            lastErrorMessage = "Speech model not loaded. Finish onboarding or download a model in Settings → General."
+            do {
+                try await prepareModelsWithError()
+                // The key may be up by now, so recording here could never be stopped by releasing it.
+                overlayController.showPolished(message: "Ready. Press again to dictate", durationSeconds: 2)
+            } catch {
+                lastErrorMessage = "Speech model not ready. Open Settings → Speech & AI → Apply & prepare. (\(error.localizedDescription))"
+                state = .error
+                overlayController.showError("Speech isn't ready. Open Settings")
+            }
             return
         }
 
@@ -697,7 +680,8 @@ public final class DictationCoordinator: ObservableObject {
                     return
                 }
 
-                switch commandMode.resolve(trimmed, transcriptionConfidence: result.confidence) {
+                switch settings.voiceCommandsEnabled
+                    ? commandMode.resolve(trimmed, transcriptionConfidence: result.confidence) : .notCommand {
                 case .notCommand:
                     let target = resolvedTargetApplication()
                     let bundleID = target?.bundleIdentifier
@@ -740,9 +724,6 @@ public final class DictationCoordinator: ObservableObject {
                     } else if case .spotifySearchAndPlay = intent {
                         overlayController.showPolished(message: "Opening Spotify...", durationSeconds: 1.5)
                     }
-                case .needsConfirmation(let intent):
-                    pendingCommand = intent
-                    teardownSession(clearErrorMessage: true)
                 }
             } catch {
                 if Task.isCancelled || error is CancellationError { return }

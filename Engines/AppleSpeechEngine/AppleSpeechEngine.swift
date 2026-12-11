@@ -29,10 +29,13 @@ public final class AppleSpeechEngine: STTEngine, @unchecked Sendable {
     /// Creates an Apple Speech engine.
     public init() {}
 
+    /// Longer recordings get longer, up to 95 s at the 10-minute limit: under the app's own 120 s cutoff.
+    static func timeout(forAudioSeconds seconds: Double) -> Double { 20 + seconds / 8 }
+
     /// Transcribes captured audio using SpeechAnalyzer.
     public func transcribe(audio: CapturedAudio) async throws -> STTResult {
         if #available(macOS 26, *) {
-            return try await withTimeout(seconds: 20) {
+            return try await withTimeout(seconds: Self.timeout(forAudioSeconds: Double(audio.samples.count) / max(audio.sampleRate, 1))) {
                 try await self.transcribeOnMacOS26(audio: audio)
             }
         } else {
@@ -138,21 +141,12 @@ private extension AppleSpeechEngine {
         do {
 
             try await analyzer.start(inputAudioFile: audioFile, finishAfterFile: true)
-            let fullText: String = try await withThrowingTaskGroup(of: String.self) { group in
-                group.addTask {
-                    try await resultsTask.value
-                }
-                group.addTask {
-                    // Safety deadline: after analyzer completes reading the file,
-                    // results should finalize promptly.
-                    try await Task.sleep(nanoseconds: 3_000_000_000)
-                    return ""
-                }
-                let first = try await group.next() ?? ""
-                group.cancelAll()
-                return first
-            }.trimmingCharacters(in: .whitespacesAndNewlines)
-
+            // Cancelling matters: without it the timeout above would wait for this task forever.
+            let fullText = try await withTaskCancellationHandler {
+                try await resultsTask.value
+            } onCancel: {
+                resultsTask.cancel()
+            }
 
             guard !fullText.isEmpty else {
                 throw LocalFlowError.transcriptionFailed(

@@ -41,18 +41,6 @@ public struct SettingsRootView: View {
         .frame(minWidth: LocalFlowDesign.settingsSize.width, minHeight: LocalFlowDesign.settingsSize.height)
         .background(LocalFlowDesign.canvas)
         .preferredColorScheme(.light)
-        .popover(isPresented: Binding(
-            get: { coordinator.pendingCommand != nil },
-            set: { if !$0 { coordinator.cancelPendingCommand() } }
-        )) {
-            if let intent = coordinator.pendingCommand {
-                CommandConfirmationView(
-                    intent: intent,
-                    confirm: coordinator.confirmPendingCommand,
-                    cancel: coordinator.cancelPendingCommand
-                )
-            }
-        }
     }
 
     @ViewBuilder
@@ -281,10 +269,19 @@ private struct SpeechSettingsView: View {
 
 /// Placeholder pane for Command Mode settings.
 private struct CommandModeSettingsView: View {
+    @ObservedObject private var settings = LocalFlowSettings.shared
+
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             LFPaneTitle("Command Mode", subtitle: "Say a command phrase while holding the hotkey to trigger system actions — no dictation is inserted.")
                 .padding(.top, 24)
+
+            SettingsToggleRow(
+                title: "Voice commands",
+                subtitle: "When off, everything you say is typed.",
+                isOn: Binding(get: { settings.voiceCommandsEnabled }, set: { settings.voiceCommandsEnabled = $0 })
+            )
+            .background(LocalFlowDesign.cardBackground(cornerRadius: 16))
 
             Text("Available commands")
                 .font(LocalFlowDesign.instrumentSerif(size: 18))

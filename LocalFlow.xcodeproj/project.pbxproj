@@ -17,7 +17,6 @@
 		A10000000000000000000008 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* OnboardingView.swift */; };
 		A10000000000000000000009 /* SettingsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* SettingsViewModel.swift */; };
 		A1000000000000000000000A /* SettingsRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* SettingsRootView.swift */; };
-		A1000000000000000000000B /* CommandConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* CommandConfirmationView.swift */; };
 		A1000000000000000000000E /* LaunchAtLoginController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* LaunchAtLoginController.swift */; };
 		A1000000000000000000000F /* AppServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* AppServices.swift */; };
 		A10000000000000000000010 /* Shared in Frameworks */ = {isa = PBXBuildFile; productRef = A70000000000000000000001 /* Shared */; };
@@ -53,7 +52,6 @@
 		A20000000000000000000008 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		A20000000000000000000009 /* SettingsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewModel.swift; sourceTree = "<group>"; };
 		A2000000000000000000000A /* SettingsRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsRootView.swift; sourceTree = "<group>"; };
-		A2000000000000000000000B /* CommandConfirmationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandConfirmationView.swift; sourceTree = "<group>"; };
 		A2000000000000000000000E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A2000000000000000000000F /* LocalFlow.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LocalFlow.entitlements; sourceTree = "<group>"; };
 		A20000000000000000000010 /* ExportOptions.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = ExportOptions.plist; sourceTree = "<group>"; };
@@ -125,7 +123,6 @@
 				B20000000000000000000001 /* SourceConfigurationView.swift */,
 				A20000000000000000000009 /* SettingsViewModel.swift */,
 				A2000000000000000000000A /* SettingsRootView.swift */,
-				A2000000000000000000000B /* CommandConfirmationView.swift */,
 				A20000000000000000000014 /* LaunchAtLoginController.swift */,
 				A20000000000000000000015 /* AppServices.swift */,
 				A20000000000000000000016 /* LocalFlowDesign.swift */,
@@ -255,7 +252,6 @@
 				B10000000000000000000001 /* SourceConfigurationView.swift in Sources */,
 				A10000000000000000000009 /* SettingsViewModel.swift in Sources */,
 				A1000000000000000000000A /* SettingsRootView.swift in Sources */,
-				A1000000000000000000000B /* CommandConfirmationView.swift in Sources */,
 				A1000000000000000000000E /* LaunchAtLoginController.swift in Sources */,
 				A1000000000000000000000F /* AppServices.swift in Sources */,
 				A10000000000000000000019 /* LocalFlowDesign.swift in Sources */,

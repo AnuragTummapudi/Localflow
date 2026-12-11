@@ -114,14 +114,13 @@ LocalFlow requires two standard macOS system permissions for audio capture and t
 
 ## 🎙️ Voice Commands
 
-LocalFlow understands natural commands out of the box. Simply speak the command phrase while holding your dictation key:
+LocalFlow understands natural commands out of the box. Simply speak the command phrase while holding your dictation key. Anything that isn't exactly one of these commands is typed, and Settings → Command Mode can turn them off:
 
 ### 🎵 Spotify & Media
 
 | Spoken Phrase | Action | Behavior |
 |---|---|---|
 | `play [song] on Spotify` | Search & Show Results | Opens the Spotify desktop app with the query filled into search and results immediately shown. |
-| `play [song]` | Local Search | Directly opens search in Spotify when the desktop app is installed on this Mac. |
 | `open [query] in Spotify` | In-App Search | Opens native Spotify search results for the given artist, album, or track. |
 | `pause Spotify` | Playback Control | Pauses the Spotify player using local macOS AppleScript. |
 | `resume Spotify` / `play Spotify` | Playback Control | Resumes Spotify playback locally. |

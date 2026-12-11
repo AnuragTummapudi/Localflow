@@ -1,6 +1,6 @@
 {
   "name": "localflow",
-  "version": "1.12.1",
+  "version": "1.12.2",
   "description": "LocalFlow for Windows and Linux: free, open-source dictation, based on OpenWhispr",
   "main": "main.js",
   "private": true,

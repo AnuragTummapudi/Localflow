@@ -1,3 +1,4 @@
+import { forgetPendingLocalModel } from "./components/onboarding/pendingLocalModels";
 import "./models/registryBootstrap.js";
 import React from "react";
 import ReactDOM from "react-dom/client";
@@ -23,6 +24,9 @@ import "./brandFonts";
 import "./index.css";
 
 bindDocumentLanguage(i18n, document.documentElement, import.meta.hot);
+
+// Retire the pending setup choice without removing downloaded models or user content.
+forgetPendingLocalModel("assistant");
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(

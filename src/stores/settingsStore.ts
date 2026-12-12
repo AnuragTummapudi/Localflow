@@ -3736,12 +3736,7 @@ export function selectPolicyEffectiveSettings(
 }
 
 export function getSettings(): SettingsState {
-  const settings = selectPolicyEffectiveSettings(
-    useSettingsStore.getState(),
-    usePolicyStore.getState()
-  );
-  if (!settings.useDictationAgent && !settings.useDictationTranslation) return settings;
-  return { ...settings, useDictationAgent: false, useDictationTranslation: false };
+  return selectPolicyEffectiveSettings(useSettingsStore.getState(), usePolicyStore.getState());
 }
 
 /**

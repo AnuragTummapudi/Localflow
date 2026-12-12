@@ -103,6 +103,10 @@ Nothing you say leaves your Mac unless you turn on a cloud provider.
 
 Found a security problem? See [SECURITY.md](SECURITY.md).
 
+## Mac updates
+
+In a signed release with updates enabled, choose **Check for Updates…** at the bottom of Settings or in the LocalFlow app menu. If an update is available, confirm the install to replace LocalFlow and reopen it. An active dictation finishes before the restart. If your current build has no updater, download the first update-enabled DMG and replace the app in Applications.
+
 ## Development
 
 You need macOS 14 or later and Xcode 26 or later.
@@ -114,6 +118,8 @@ swift test                  # run the tests
 open LocalFlow.xcodeproj    # build and run the app
 ./Scripts/build-dmg.sh      # package dist/LocalFlow.dmg
 ```
+
+For an update-enabled release, configure the Developer ID and notarization secrets in the release workflow. Generate a separate [Sparkle signing key](https://sparkle-project.org/documentation/) and keep a backup. Set the repository variable `SPARKLE_PUBLIC_ED_KEY` to the public key and the Actions secret `SPARKLE_PRIVATE_ED_KEY` to the exported private key. Bump both `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` before tagging. The release workflow attaches the signed appcast beside the DMG. The installer-attach workflow promotes that release to Latest after all installers are attached.
 
 | Folder | What's inside |
 |---|---|

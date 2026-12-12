@@ -709,7 +709,6 @@ function initializeCoreManagers() {
       onStartRefused: (reason, trigger) => meetingAuditLog.recordingRefused({ reason, trigger }),
     }
   );
-  calendarReminderScheduler.meetingDetectionEngine = meetingDetectionEngine;
   updateManager = new UpdateManager({
     getPolicy: (options) => ipcHandlers?.getUpdatePolicy?.(options) ?? { success: false },
   });
@@ -1511,20 +1510,11 @@ async function startApp() {
 
   app.on("browser-window-focus", () => {
     managedDevicePolicy.refreshOnFocus();
-    if (googleCalendarManager) googleCalendarManager.syncOnFocus();
-    if (microsoftCalendarManager) microsoftCalendarManager.syncOnFocus();
-    if (appleCalendarManager) appleCalendarManager.syncOnFocus();
   });
 
   const { powerMonitor } = require("electron");
   powerMonitor.on("resume", () => {
     void managedDevicePolicy.refresh();
-    if (calendarReminderScheduler) calendarReminderScheduler.onWakeFromSleep();
-    if (googleCalendarManager) {
-      googleCalendarManager.onWakeFromSleep();
-    }
-    if (microsoftCalendarManager) microsoftCalendarManager.onWakeFromSleep();
-    if (appleCalendarManager) appleCalendarManager.onWakeFromSleep();
     // Sleep evicts the local GPU model from VRAM; reload it once the driver settles. See #766.
     // A GPU retry left over from the last wake would fire before then.
     whisperManager?.cancelWakeGpuRetry();

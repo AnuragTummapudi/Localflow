@@ -16,7 +16,12 @@ rm -rf "$STAGING_DIR" "$DMG_PATH"
 
 build_settings=()
 if [[ -n "${SIGN_IDENTITY:-}" ]]; then
-  build_settings+=("CODE_SIGN_STYLE=Manual" "CODE_SIGN_IDENTITY=$SIGN_IDENTITY" "OTHER_CODE_SIGN_FLAGS=--timestamp")
+  build_settings+=(
+    "CODE_SIGN_STYLE=Manual"
+    "CODE_SIGN_IDENTITY=$SIGN_IDENTITY"
+    "CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO"
+    "OTHER_CODE_SIGN_FLAGS=--timestamp"
+  )
 else
   # Ad-hoc builds lack the team identity required to load Sparkle under library validation.
   build_settings+=("CODE_SIGN_STYLE=Manual" "CODE_SIGN_IDENTITY=-" "ENABLE_HARDENED_RUNTIME=NO")
@@ -46,6 +51,21 @@ APP_BUNDLE="${BUILD_DIR}/${APP_NAME}.app"
 if [ ! -d "$APP_BUNDLE" ]; then
   echo "Error: App bundle not found at $APP_BUNDLE" >&2
   exit 1
+fi
+
+if [[ -n "${SIGN_IDENTITY:-}" ]]; then
+  echo "=== Signing bundled Sparkle helpers ==="
+  SPARKLE_FRAMEWORK="$APP_BUNDLE/Contents/Frameworks/Sparkle.framework"
+  SPARKLE_VERSION="$SPARKLE_FRAMEWORK/Versions/Current"
+  signing_options=(--force --sign "$SIGN_IDENTITY" --timestamp --options runtime)
+
+  # A plain Xcode build signs the framework but can leave its helpers ad-hoc signed.
+  codesign "${signing_options[@]}" "$SPARKLE_VERSION/Autoupdate"
+  codesign "${signing_options[@]}" "$SPARKLE_VERSION/Updater.app"
+  codesign "${signing_options[@]}" "$SPARKLE_VERSION/XPCServices/Installer.xpc"
+  codesign "${signing_options[@]}" --preserve-metadata=entitlements "$SPARKLE_VERSION/XPCServices/Downloader.xpc"
+  codesign "${signing_options[@]}" "$SPARKLE_FRAMEWORK"
+  codesign "${signing_options[@]}" --preserve-metadata=entitlements "$APP_BUNDLE"
 fi
 
 echo "=== 2. Verifying App Bundle ==="

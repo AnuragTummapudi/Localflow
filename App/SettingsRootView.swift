@@ -278,70 +278,87 @@ private struct SpeechSettingsView: View {
     }
 }
 
-// MARK: - Command Mode stub pane
+// MARK: - Command Mode
 
-/// Placeholder pane for Command Mode settings.
 private struct CommandModeSettingsView: View {
     @ObservedObject private var settings = LocalFlowSettings.shared
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            LFPaneTitle("Command Mode", subtitle: "Say a command phrase while holding the hotkey to trigger system actions — no dictation is inserted.")
-                .padding(.top, 24)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                LFPaneTitle("Command Mode", subtitle: "Hold your dictation shortcut and say a command on its own.")
 
-            SettingsToggleRow(
-                title: "Voice commands",
-                subtitle: "When off, everything you say is typed.",
-                isOn: Binding(get: { settings.voiceCommandsEnabled }, set: { settings.voiceCommandsEnabled = $0 })
-            )
-            .background(LocalFlowDesign.cardBackground(cornerRadius: 16))
+                SettingsToggleRow(
+                    title: "Voice commands",
+                    subtitle: "Turn this off to type commands as ordinary dictation.",
+                    isOn: Binding(get: { settings.voiceCommandsEnabled }, set: { settings.voiceCommandsEnabled = $0 })
+                )
+                .background(LocalFlowDesign.cardBackground(cornerRadius: 14))
 
-            Text("Available commands")
-                .font(LocalFlowDesign.instrumentSerif(size: 18))
-                .foregroundStyle(LocalFlowDesign.ink)
+                commandGroup("Apps", [
+                    ("open [app name]", "Open an app"),
+                    ("quit [app name]", "Quit an app"),
+                    ("switch to [app name]", "Bring an app to the front")
+                ])
+                commandGroup("System", [
+                    ("mute / unmute", "Mute or restore system audio"),
+                    ("sleep display", "Put the display to sleep"),
+                    ("lock it", "Lock this Mac")
+                ])
+                commandGroup("Web", [
+                    ("open [URL]", "Open an address in your default browser"),
+                    ("open [query] in [site]", "Search directly on a site like YouTube or GitHub"),
+                    ("search [query] on [site]", "Search a named platform or domain")
+                ])
+                commandGroup("Spotify", [
+                    ("play [song] on Spotify", "Open Spotify search results for a song"),
+                    ("pause / resume Spotify", "Pause or resume playback in the desktop app"),
+                    ("next / previous Spotify track", "Skip forward or back in the queue")
+                ])
+            }
+            .padding(.horizontal, 28)
+            .padding(.top, 24)
+            .padding(.bottom, 28)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(LocalFlowDesign.canvas)
+    }
 
-            let commands: [(phrase: String, action: String)] = [
-                ("open [app name]", "Opens the named application"),
-                ("quit [app name]", "Quits the named application"),
-                ("switch to [app name]", "Brings named app to front"),
-                ("mute / unmute", "Toggles system audio mute"),
-                ("sleep display", "Puts the display to sleep"),
-                ("lock it", "Locks this Mac immediately"),
-                ("open [URL]", "Opens the URL in the default browser"),
-                ("open [query] in [site]", "Searches query directly on YouTube, Google, GitHub, etc."),
-                ("search [query] on [site]", "Searches query on named platform or domain"),
-                ("play [song] on Spotify", "Opens Spotify's native results for that song"),
-                ("pause / resume Spotify", "Controls the installed Spotify desktop app"),
-                ("next / previous Spotify track", "Moves through Spotify's current queue")
-            ]
+    private func commandGroup(_ title: String, _ commands: [(phrase: String, action: String)]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(LocalFlowDesign.generalSans(size: 13, weight: .semibold))
+                .foregroundStyle(LocalFlowDesign.graphite)
+                .accessibilityAddTraits(.isHeader)
 
             VStack(spacing: 0) {
-                ForEach(commands, id: \.phrase) { cmd in
-                    HStack(spacing: 0) {
-                        Text(cmd.phrase)
+                ForEach(commands, id: \.phrase) { command in
+                    if command.phrase != commands.first?.phrase {
+                        Rectangle()
+                            .fill(LocalFlowDesign.hairline)
+                            .frame(height: 0.5)
+                            .padding(.horizontal, 14)
+                            .accessibilityHidden(true)
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 16) {
+                        Text(command.phrase)
                             .font(LocalFlowDesign.fragmentMono(size: 12))
                             .foregroundStyle(LocalFlowDesign.ink)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .frame(width: 236, alignment: .leading)
 
-                        Text(cmd.action)
-                            .font(LocalFlowDesign.generalSans(size: 12))
+                        Text(command.action)
+                            .font(LocalFlowDesign.generalSans(size: 13))
                             .foregroundStyle(LocalFlowDesign.graphite)
+                            .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding(.vertical, 10)
-                    .padding(.horizontal, 16)
-
-                    Divider()
-                        .background(LocalFlowDesign.hairline)
+                    .padding(.horizontal, 14)
+                    .accessibilityElement(children: .combine)
                 }
             }
-            .background(LocalFlowDesign.cardBackground(cornerRadius: 16))
-
-            Spacer()
+            .background(LocalFlowDesign.cardBackground(cornerRadius: 12))
         }
-        .padding(.horizontal, 28)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(LocalFlowDesign.canvas)
     }
 }
 

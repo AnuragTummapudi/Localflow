@@ -44,9 +44,7 @@
 | **Linux** | [AppImage](https://github.com/AnuragTummapudi/Localflow/releases/latest/download/LocalFlow.AppImage) · [.deb](https://github.com/AnuragTummapudi/Localflow/releases/latest/download/LocalFlow.deb) | x86-64 |
 
 > [!NOTE]
-> These builds aren't signed by Apple or Microsoft yet, so your system will warn you the first time.
-> **macOS:** try to open LocalFlow, then choose **System Settings → Privacy & Security → Open Anyway**.
-> **Windows:** choose **More info → Run anyway**.
+> The macOS download is signed and notarized. On Windows, if SmartScreen appears, choose **More info → Run anyway**.
 
 On a Mac, LocalFlow asks for two permissions: **Microphone**, to hear you while you dictate, and **Accessibility**, to insert text into other apps.
 

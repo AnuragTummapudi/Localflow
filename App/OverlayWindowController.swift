@@ -159,7 +159,7 @@ public final class OverlayWindowController {
         }
 
         let hosting = NSHostingController(rootView: WaveformOverlayView(model: model))
-        let panel = DictationPanel(size: size)
+        let panel = DictationPanel(size: size, isPill: true)
         panel.ignoresMouseEvents = true
         panel.acceptsMouseMovedEvents = true
         panel.contentViewController = hosting
@@ -177,11 +177,13 @@ public final class OverlayWindowController {
 /// Shared by the listening pill and the copy card so they follow the same display and Spaces.
 @MainActor
 final class DictationPanel: NSPanel {
+    private let isPill: Bool
     private var targetPID: pid_t?
     private var isPresented = false
     private var screenChanges = Set<AnyCancellable>()
 
-    init(size: CGSize) {
+    init(size: CGSize, isPill: Bool = false) {
+        self.isPill = isPill
         super.init(contentRect: NSRect(origin: .zero, size: size),
                    styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         level = .screenSaver
@@ -219,8 +221,18 @@ final class DictationPanel: NSPanel {
             ?? NSScreen.main
             ?? screens.first
         guard let screen else { return }
-        setFrameOrigin(NSPoint(x: screen.visibleFrame.midX - frame.width / 2, y: screen.visibleFrame.minY + 4))
+        let visible = screen.visibleFrame
+        let origin = isPill
+            ? Self.pillOrigin(width: frame.width, screen: screen.frame, visible: visible,
+                              isFullScreen: NSApp.currentSystemPresentationOptions.contains(.fullScreen))
+            : NSPoint(x: visible.midX - frame.width / 2, y: visible.minY + 4)
+        setFrameOrigin(origin)
         orderFrontRegardless()
+    }
+
+    static func pillOrigin(width: CGFloat, screen: NSRect, visible: NSRect, isFullScreen: Bool) -> NSPoint {
+        let edge = screen.minY + 14
+        return NSPoint(x: screen.midX - width / 2, y: isFullScreen ? edge : max(edge, visible.minY + 4))
     }
 
     private static func targetScreen(pid: pid_t, screens: [NSScreen]) -> NSScreen? {

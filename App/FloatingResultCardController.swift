@@ -14,7 +14,7 @@ public final class FloatingResultCardController {
     /// Creates a floating result card controller.
     public init() {}
 
-    /// Shows the floating result card at the same bottom-center anchor as the listening pill.
+    /// Shows the floating result card above the Dock at the bottom of the screen.
     public func show(text: String, status: String = "No text field selected", persistent: Bool = false) {
         dismissTask?.cancel()
 

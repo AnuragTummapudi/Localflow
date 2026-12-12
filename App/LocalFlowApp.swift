@@ -15,6 +15,7 @@ public struct LocalFlowApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var coordinator: DictationCoordinator
     @StateObject private var settings: SettingsViewModel
+    @ObservedObject private var updater = AppServices.shared.updater
     @State private var engineNameCancellable: AnyCancellable?
 
     /// Creates the LocalFlow app.
@@ -29,6 +30,10 @@ public struct LocalFlowApp: App {
         // ⌘, opens the same window as the menu bar item; a second SwiftUI Settings window drifted out of sync.
         Settings { EmptyView() }
             .commands {
+                CommandGroup(after: .appInfo) {
+                    Button("Check for Updates…") { updater.checkForUpdates() }
+                        .disabled(!updater.canCheckForUpdates)
+                }
                 CommandGroup(replacing: .appSettings) {
                     Button("Settings…") { appDelegate.statusController?.openSettingsWindow() }
                         .keyboardShortcut(",")

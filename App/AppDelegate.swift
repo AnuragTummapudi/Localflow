@@ -12,6 +12,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     public func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
         statusController = MenuBarController()
+        AppServices.shared.updater.start()
         if !LocalFlowSettings.shared.didCompleteOnboarding {
             showOnboardingWindow()
         } else {

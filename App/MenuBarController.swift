@@ -52,7 +52,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
                 self?.update(state: state)
                 let tip: String
                 switch state {
-                case .idle: tip = "LocalFlow — Hold Right Option to dictate"
+                case .idle: tip = "LocalFlow — Hold your dictation shortcut to speak"
                 case .listening: tip = "Listening…"
                 case .processing: tip = "Transcribing…"
                 case .error:

@@ -80,6 +80,12 @@ public final class DictationHistoryStore: ObservableObject, @unchecked Sendable 
         }
     }
 
+    public func waitForPendingWrites() async {
+        await withCheckedContinuation { continuation in
+            queue.async { continuation.resume() }
+        }
+    }
+
     private static func defaultFileURL() -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSTemporaryDirectory())

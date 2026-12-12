@@ -31,13 +31,18 @@ private final class FakeAudio: AudioCapturing {
 private final class FakeInjection: TextInjecting, @unchecked Sendable {
     private let lock = NSLock()
     private var _inserted: [String] = []
+    private var _targetPID: pid_t?
     private let outcome: TextInjectionOutcome
     init(outcome: TextInjectionOutcome = .inserted) { self.outcome = outcome }
     var inserted: [String] { lock.withLock { _inserted } }
+    var targetPID: pid_t? { lock.withLock { _targetPID } }
 
     func isAccessibilityTrusted(prompt: Bool) -> Bool { true }
     func insert(_ text: String, into targetApp: NSRunningApplication?) async throws -> TextInjectionOutcome {
-        lock.withLock { _inserted.append(text) }
+        lock.withLock {
+            _inserted.append(text)
+            _targetPID = targetApp?.processIdentifier
+        }
         return outcome
     }
     func captureCurrentSelection() async -> SelectedTextCaptureResult { .noSelection }
@@ -47,6 +52,7 @@ private final class FakeInjection: TextInjecting, @unchecked Sendable {
 
 @MainActor
 private final class FakeOverlay: DictationOverlayPresenting {
+    var targetPID: pid_t?
     var onCancel: (() -> Void)?
     var onFinishAndPaste: (() -> Void)?
     var onUndo: (() -> Void)?
@@ -57,7 +63,8 @@ private final class FakeOverlay: DictationOverlayPresenting {
         cancelledShown += 1
         lastCancelledAction = actionTitle
     }
-    func showPolished(message: String, durationSeconds: Double) {}
+    private(set) var lastStatus: String?
+    func showPolished(message: String, durationSeconds: Double) { lastStatus = message }
     private(set) var errors: [String] = []
     func showError(_ message: String) { errors.append(message) }
     func showPolishing(message: String) {}
@@ -67,6 +74,7 @@ private final class FakeOverlay: DictationOverlayPresenting {
 
 @MainActor
 private final class FakeResultCard: ResultCardPresenting {
+    var targetPID: pid_t?
     private(set) var shown: [String] = []
     func show(text: String, status: String, persistent: Bool) { shown.append(text) }
 }
@@ -237,6 +245,51 @@ final class DictationCoordinatorTests: XCTestCase {
         XCTAssertNil(coordinator.lastErrorMessage)
     }
 
+    func testUnreadableEditorShowsPasteSentAndKeepsHistory() async {
+        let coordinator = makeCoordinator(outcome: .sentUnverified)
+        await coordinator.beginDictation(mode: .pushToTalk, target: .current)
+        await coordinator.endDictation()
+
+        await waitUntil { self.overlay.lastStatus != nil }
+        XCTAssertEqual(overlay.lastStatus, "Paste sent. Transcript saved to History.")
+        XCTAssertEqual(history.items.first?.text, injection.inserted.first)
+    }
+
+    func testRewriteShortcutDoesNotCancelHandsFreeRecording() async {
+        let coordinator = makeCoordinator()
+        await coordinator.beginDictation(mode: .handsFree, target: .current)
+        await coordinator.handle(hotkeyEvent: .polishShortcut)
+        await coordinator.handle(hotkeyEvent: .promptEngineerShortcut)
+
+        XCTAssertEqual(coordinator.state, .listening)
+        XCTAssertTrue(audio.isRecording)
+        await coordinator.handle(hotkeyEvent: .escape)
+    }
+
+    func testUpdateRestartWaitsForDictationAndPersistsHistory() async {
+        let engine = FakeEngine(held: true)
+        let coordinator = makeCoordinator(engine: engine)
+        await coordinator.beginDictation(mode: .handsFree, target: .current)
+        XCTAssertFalse(coordinator.prepareToRestartForUpdate())
+
+        await coordinator.endDictation()
+        XCTAssertEqual(coordinator.state, .processing)
+        XCTAssertFalse(coordinator.prepareToRestartForUpdate())
+        await engine.release()
+        await waitUntil { coordinator.state == .idle }
+
+        XCTAssertTrue(coordinator.prepareToRestartForUpdate())
+        await history.waitForPendingWrites()
+        let saved = DictationHistoryStore(fileURL: tempDir.appendingPathComponent("history.json"))
+        XCTAssertEqual(saved.items.first?.text, injection.inserted.first)
+        await coordinator.beginDictation(mode: .handsFree, target: .current)
+        XCTAssertEqual(coordinator.state, .idle)
+        coordinator.cancelUpdateRestart()
+        await coordinator.beginDictation(mode: .handsFree, target: .current)
+        XCTAssertEqual(coordinator.state, .listening)
+        await coordinator.handle(hotkeyEvent: .escape)
+    }
+
     func testHandsFreeCancelThenUndoTranscribesCancelledAudio() async {
         let engine = FakeEngine()
         let coordinator = makeCoordinator(engine: engine)
@@ -259,9 +312,11 @@ final class DictationCoordinatorTests: XCTestCase {
     func testFailedTranscriptionOffersRetryThatInsertsText() async {
         let engine = FakeEngine(failures: 1)
         let coordinator = makeCoordinator(engine: engine)
-        await coordinator.handle(hotkeyEvent: .pushToTalkDown)
-        try? await Task.sleep(nanoseconds: 400_000_000)
-        await coordinator.handle(hotkeyEvent: .pushToTalkUp)
+        let target = NSRunningApplication.current
+        await coordinator.beginDictation(mode: .pushToTalk, target: target)
+        XCTAssertEqual(overlay.targetPID, target.processIdentifier)
+        XCTAssertEqual(resultCard.targetPID, target.processIdentifier)
+        await coordinator.endDictation()
 
         await waitUntil { coordinator.state == .idle && self.overlay.lastCancelledAction == "Retry" }
         XCTAssertNotNil(coordinator.lastErrorMessage)
@@ -271,8 +326,20 @@ final class DictationCoordinatorTests: XCTestCase {
         await waitUntil { self.injection.inserted.count == 1 && coordinator.state == .idle }
         let calls = await engine.calls
         XCTAssertEqual(calls, 2)
+        XCTAssertEqual(injection.targetPID, target.processIdentifier)
         XCTAssertEqual(history.items.count, 1)
         XCTAssertNil(coordinator.lastErrorMessage)
+    }
+
+    func testPillAndResultCardPreferTheDisplayContainingMostOfTheTargetWindow() {
+        let screens = [
+            CGRect(x: 0, y: 0, width: 1_000, height: 800),
+            CGRect(x: -1_200, y: -150, width: 1_200, height: 900)
+        ]
+        XCTAssertEqual(DictationPanel.screenIndex(
+            for: CGRect(x: -250, y: 100, width: 300, height: 200), screenFrames: screens), 1)
+        XCTAssertNil(DictationPanel.screenIndex(
+            for: CGRect(x: 2_000, y: 0, width: 300, height: 200), screenFrames: screens))
     }
 
     func testAudioInterruptionWhileListeningEndsAndTranscribes() async {

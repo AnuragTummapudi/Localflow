@@ -203,6 +203,18 @@ final class SharedTests: XCTestCase {
         cancellable.cancel()
     }
 
+    func testDictationShortcutChoicePersistsAndSwitchesBack() {
+        let suite = "LocalFlowTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = LocalFlowSettings(defaults: defaults)
+
+        settings.selectDictationHotkey(.functionKey)
+        XCTAssertEqual(LocalFlowSettings(defaults: defaults).activeHotkey, .functionKey)
+        settings.selectDictationHotkey(.rightOption)
+        XCTAssertEqual(LocalFlowSettings(defaults: defaults).activeHotkey, .rightOption)
+    }
+
     func testFunctionHotkeySuppressesOnlyThePhysicalFunctionKey() {
         XCTAssertTrue(
             HotkeyManager.shouldSuppressSystemFunctionAction(

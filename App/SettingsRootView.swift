@@ -50,7 +50,7 @@ public struct SettingsRootView: View {
             case .dictation:
                 DictationPane(
                     store: viewModel.historyStore,
-                    hotkeyName: viewModel.settings.useFnAsAlternateHotkey ? "Fn" : "Right Option"
+                    hotkeyName: viewModel.settings.activeHotkey.displayName
                 )
             case .insights:
                 InsightsPane(store: viewModel.historyStore)
@@ -77,6 +77,7 @@ public struct SettingsRootView: View {
 
 private struct SettingsSidebar: View {
     @Binding var selection: SettingsPane
+    @ObservedObject private var updater = AppServices.shared.updater
 
     var body: some View {
         VStack(spacing: 0) {
@@ -113,7 +114,19 @@ private struct SettingsSidebar: View {
                 .padding(.horizontal, 8)
             }
 
-            Spacer()
+            Divider().background(LocalFlowDesign.hairline)
+            VStack(alignment: .leading, spacing: 5) {
+                if let version = updater.version {
+                    Text("Version \(version)")
+                        .font(LocalFlowDesign.fragmentMono(size: 11))
+                        .foregroundStyle(LocalFlowDesign.graphite)
+                }
+                Button("Check for Updates…") { updater.checkForUpdates() }
+                    .font(LocalFlowDesign.generalSans(size: 12, weight: .medium))
+                    .disabled(!updater.canCheckForUpdates)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
         }
         .background(LocalFlowDesign.canvas.opacity(0.9))
     }
@@ -378,18 +391,18 @@ public struct GeneralSettingsView: View {
                             subtitle: "Hold ⌥ and speak",
                             isSelected: !viewModel.settings.useFnAsAlternateHotkey
                         ) {
-                            viewModel.settings.useFnAsAlternateHotkey = false
+                            viewModel.settings.selectDictationHotkey(.rightOption)
                         }
                         HotkeyOptionCard(
                             title: "Fn",
                             subtitle: "Hold Fn and speak",
                             isSelected: viewModel.settings.useFnAsAlternateHotkey
                         ) {
-                            viewModel.settings.useFnAsAlternateHotkey = true
+                            viewModel.settings.selectDictationHotkey(.functionKey)
                         }
                     }
 
-                    Text("Double-tap either key anytime for hands-free — no holding required.")
+                    Text("Double-tap your selected key for hands-free dictation.")
                         .font(LocalFlowDesign.generalSans(size: 12))
                         .foregroundStyle(LocalFlowDesign.graphite)
 
@@ -449,7 +462,7 @@ public struct GeneralSettingsView: View {
 
 }
 
-private struct HotkeyOptionCard: View {
+struct HotkeyOptionCard: View {
     let title: String
     let subtitle: String
     let isSelected: Bool
@@ -485,6 +498,7 @@ private struct HotkeyOptionCard: View {
             )
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

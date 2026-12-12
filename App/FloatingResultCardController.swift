@@ -5,7 +5,8 @@ import Combine
 /// Displays a floating card with transcribed text when dictation completes without a focused text target.
 @MainActor
 public final class FloatingResultCardController {
-    private var window: NSPanel?
+    private var window: DictationPanel?
+    var targetPID: pid_t?
     private var dismissTask: Task<Void, Never>?
     private let autoDismissDuration: TimeInterval = 12.0
     private let copiedDismissDuration: TimeInterval = 1.0
@@ -36,8 +37,7 @@ public final class FloatingResultCardController {
         )
 
         let panel = ensurePanel(contentViewController: hosting, size: cardSize)
-        positionAtBottomCenter(panel, size: cardSize)
-        panel.orderFrontRegardless()
+        panel.present(targetPID: targetPID)
 
         if !persistent { scheduleDismiss(after: autoDismissDuration) }
     }
@@ -46,7 +46,7 @@ public final class FloatingResultCardController {
     public func hide() {
         dismissTask?.cancel()
         dismissTask = nil
-        window?.orderOut(nil)
+        window?.dismiss()
     }
 
     private func scheduleDismiss(after seconds: TimeInterval) {
@@ -60,48 +60,19 @@ public final class FloatingResultCardController {
         }
     }
 
-    private func ensurePanel(contentViewController: NSViewController, size: CGSize) -> NSPanel {
+    private func ensurePanel(contentViewController: NSViewController, size: CGSize) -> DictationPanel {
         if let existing = window {
             existing.contentViewController = contentViewController
             existing.setContentSize(size)
             return existing
         }
 
-        let panel = NSPanel(
-            contentRect: NSRect(origin: .zero, size: size),
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: false
-        )
-        panel.level = .statusBar
-        panel.collectionBehavior = [.canJoinAllSpaces, .canJoinAllApplications, .fullScreenAuxiliary, .stationary]
-        panel.backgroundColor = .clear
-        panel.isOpaque = false
-        panel.hasShadow = false
+        let panel = DictationPanel(size: size)
         panel.ignoresMouseEvents = false
-        panel.hidesOnDeactivate = false
-        panel.becomesKeyOnlyIfNeeded = true
         panel.contentViewController = contentViewController
         panel.setContentSize(size)
         self.window = panel
         return panel
     }
 
-    private func positionAtBottomCenter(_ panel: NSPanel, size: CGSize) {
-        let mouse = NSEvent.mouseLocation
-        let screens = NSScreen.screens
-        // NSScreen.main is often the built-in display even while the user is working
-        // in a full-screen app or on an external display. Anchor to the active pointer
-        // display first so the fallback card stays at the bottom of the active workspace.
-        let targetScreen = screens.first(where: { NSPointInRect(mouse, $0.frame) }) ?? NSScreen.main ?? screens.first
-        guard let screen = targetScreen else {
-            return
-        }
-        let frame = screen.visibleFrame
-        let origin = NSPoint(
-            x: frame.midX - size.width / 2,
-            y: frame.minY + 12
-        )
-        panel.setFrame(NSRect(origin: origin, size: size), display: true)
-    }
 }

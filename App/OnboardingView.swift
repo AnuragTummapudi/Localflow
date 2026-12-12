@@ -6,6 +6,7 @@ import Shared
 import ModelManager
 import Engines
 import TextInjection
+import HotkeyManager
 
 /// First-run setup: welcome, permissions, processing choice, provider/model setup, and a "you're ready" card.
 public struct OnboardingView: View {
@@ -14,6 +15,7 @@ public struct OnboardingView: View {
     @State private var step: Step = LocalFlowSettings.shared.didPlayLaunchAnimation ? .welcome : .logo
     @State private var forward = true
     @State private var chosenSource = LocalFlowSettings.shared.dictationSource
+    @State private var chosenHotkey: HotkeyDescriptor?
     @StateObject private var permissions = PermissionStatus()
 
     public init() {}
@@ -90,8 +92,15 @@ public struct OnboardingView: View {
                             .font(LocalFlowDesign.generalSans(size: 12))
                             .foregroundStyle(LocalFlowDesign.graphite)
                     }
-                    LFPrimaryButton(permissions.allGranted ? "Continue" : "Skip for now") { go(.source) }
+                    LFPrimaryButton(permissions.allGranted ? "Continue" : "Skip for now") { go(.shortcut) }
                         .keyboardShortcut(.defaultAction)
+                case .shortcut:
+                    LFPrimaryButton("Continue", enabled: chosenHotkey != nil) {
+                        guard let chosenHotkey else { return }
+                        LocalFlowSettings.shared.selectDictationHotkey(chosenHotkey)
+                        go(.source)
+                    }
+                    .keyboardShortcut(.defaultAction)
                 case .source:
                     LFPrimaryButton("Continue") { go(.setup) }
                         .keyboardShortcut(.defaultAction)
@@ -143,6 +152,23 @@ public struct OnboardingView: View {
                     }
                 }
             }
+        case .shortcut:
+            stepPage(title: "Choose your dictation shortcut",
+                     subtitle: "Hold the key to talk, then release to insert. Double-tap it for hands-free dictation.") {
+                HStack(spacing: 12) {
+                    HotkeyOptionCard(title: "Right Option", subtitle: "Hold ⌥ and speak", isSelected: chosenHotkey == .rightOption) {
+                        chosenHotkey = .rightOption
+                    }
+                    HotkeyOptionCard(title: "Fn", subtitle: "Hold Fn and speak", isSelected: chosenHotkey == .functionKey) {
+                        chosenHotkey = .functionKey
+                    }
+                }
+                if chosenHotkey == .functionKey && GlobeKeySetting.conflictsWithFn {
+                    Text("If Fn opens Emoji & Symbols, set “Press 🌐 key to” to “Do Nothing” in macOS Keyboard Settings.")
+                        .font(LocalFlowDesign.generalSans(size: 12))
+                        .foregroundStyle(LocalFlowDesign.graphite)
+                }
+            }
         case .source:
             stepPage(title: "Your voice. Your choice.",
                      subtitle: "Choose where LocalFlow turns speech into text. You can change this anytime in Settings.") {
@@ -190,7 +216,7 @@ public struct OnboardingView: View {
     }
 
     private var done: some View {
-        let hotkey = LocalFlowSettings.shared.useFnAsAlternateHotkey ? "Fn" : "Right ⌥ Option"
+        let hotkey = LocalFlowSettings.shared.activeHotkey.displayName
         return VStack(spacing: 22) {
             Spacer(minLength: 0)
             Image(systemName: "checkmark.circle.fill")
@@ -324,17 +350,18 @@ public struct OnboardingView: View {
     }
 
     private enum Step: Int {
-        case logo, welcome, permissions, source, setup, done
+        case logo, welcome, permissions, shortcut, source, setup, done
 
-        static let progressCount = 4
+        static let progressCount = 5
 
         /// Position in the dots; nil for the splash and the finish card.
         var progressIndex: Int? {
             switch self {
             case .welcome: 0
             case .permissions: 1
-            case .source: 2
-            case .setup: 3
+            case .shortcut: 2
+            case .source: 3
+            case .setup: 4
             case .logo, .done: nil
             }
         }
@@ -342,7 +369,8 @@ public struct OnboardingView: View {
         var back: Step? {
             switch self {
             case .permissions: .welcome
-            case .source: .permissions
+            case .shortcut: .permissions
+            case .source: .shortcut
             case .setup: .source
             default: nil
             }

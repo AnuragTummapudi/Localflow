@@ -225,7 +225,7 @@ public final class HotkeyManager: ObservableObject, @unchecked Sendable {
 
         guard event.type == .flagsChanged else { return }
 
-        let descriptor = settings.useFnAsAlternateHotkey ? HotkeyDescriptor.functionKey : settings.hotkey
+        let descriptor = settings.activeHotkey
         let pressed: Bool
 
         if descriptor.isFunctionKey {

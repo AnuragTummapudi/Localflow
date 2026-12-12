@@ -255,7 +255,6 @@ public struct WaveformOverlayView: View {
                             .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
                     )
             )
-            .shadow(color: Color.black.opacity(0.35), radius: 14, y: 6)
         }
         .frame(width: LocalFlowDesign.handsFreeWindowSize.width, height: LocalFlowDesign.handsFreeWindowSize.height, alignment: .bottom)
         .accessibilityLabel("Hands-free recording")
@@ -276,7 +275,6 @@ public struct WaveformOverlayView: View {
                             .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
                     )
             )
-            .shadow(color: Color.black.opacity(0.35), radius: 8, y: 3)
     }
 
     // MARK: - "Polished ✨" State (Option + 1)
@@ -304,7 +302,6 @@ public struct WaveformOverlayView: View {
                         .strokeBorder(Color.white.opacity(0.13), lineWidth: 0.8)
                 )
         )
-        .shadow(color: Color.black.opacity(0.30), radius: 10, y: 4)
         .accessibilityLabel(model.polishMessage)
     }
 
@@ -333,7 +330,6 @@ public struct WaveformOverlayView: View {
                         .strokeBorder(Color.white.opacity(0.13), lineWidth: 0.8)
                 )
         )
-        .shadow(color: Color.black.opacity(0.30), radius: 10, y: 4)
         .accessibilityLabel(model.polishMessage)
     }
 
@@ -391,7 +387,6 @@ public struct WaveformOverlayView: View {
                         .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
                 )
         )
-        .shadow(color: Color.black.opacity(0.35), radius: 14, y: 6)
         .accessibilityLabel("\(model.cancelledTitle). Tap \(model.cancelledActionTitle).")
     }
 
@@ -415,7 +410,6 @@ public struct WaveformOverlayView: View {
                         .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
                 )
         )
-        .shadow(color: Color.black.opacity(0.30), radius: 12, y: 5)
         .accessibilityLabel("Listening")
         .animation(.easeOut(duration: 0.08), value: model.levels)
     }

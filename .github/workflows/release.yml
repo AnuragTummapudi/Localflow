@@ -14,8 +14,18 @@ jobs:
     env:
       CERT_P12: ${{ secrets.DEVELOPER_ID_CERT_P12 }}
       APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+      SPARKLE_PUBLIC_ED_KEY: ${{ vars.SPARKLE_PUBLIC_ED_KEY }}
     steps:
       - uses: actions/checkout@v4
+      - name: Validate update signing configuration
+        env:
+          SPARKLE_PRIVATE_ED_KEY: ${{ secrets.SPARKLE_PRIVATE_ED_KEY }}
+        run: |
+          if [[ -n "$SPARKLE_PUBLIC_ED_KEY" && -z "$SPARKLE_PRIVATE_ED_KEY" ]] ||
+             [[ -z "$SPARKLE_PUBLIC_ED_KEY" && -n "$SPARKLE_PRIVATE_ED_KEY" ]]; then
+            echo "Configure both Sparkle keys before publishing in-app updates." >&2
+            exit 1
+          fi
       - name: Import Developer ID certificate
         if: ${{ env.CERT_P12 != '' }}
         env:
@@ -38,9 +48,24 @@ jobs:
         env:
           SIGN_IDENTITY: ${{ secrets.DEVELOPER_ID_IDENTITY }}
           NOTARY_PROFILE: ${{ env.APPLE_ID != '' && 'localflow' || '' }}
-        run: ./Scripts/build-dmg.sh
+        run: EXPECTED_MARKETING_VERSION="${GITHUB_REF_NAME#v}" ./Scripts/build-dmg.sh
+      - name: Generate signed update feed
+        if: ${{ env.SPARKLE_PUBLIC_ED_KEY != '' }}
+        env:
+          SPARKLE_PRIVATE_ED_KEY: ${{ secrets.SPARKLE_PRIVATE_ED_KEY }}
+        run: |
+          sparkle_bin=.build/ReleaseDerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin
+          release_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases"
+          printf '%s\n' "$SPARKLE_PRIVATE_ED_KEY" | "$sparkle_bin/generate_appcast" \
+            --ed-key-file - --maximum-deltas 0 \
+            --download-url-prefix "$release_url/download/$GITHUB_REF_NAME/" \
+            --full-release-notes-url "$release_url/tag/$GITHUB_REF_NAME" dist
+          test -s dist/appcast.xml
       # Not "latest" yet: the website links to four files there, and the attach workflow adds the other three.
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/LocalFlow.dmg --generate-notes --verify-tag --latest=false
+        run: |
+          assets=(dist/LocalFlow.dmg)
+          if [[ -n "$SPARKLE_PUBLIC_ED_KEY" ]]; then assets+=(dist/appcast.xml); fi
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" --generate-notes --verify-tag --latest=false

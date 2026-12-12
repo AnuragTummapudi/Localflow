@@ -8,12 +8,15 @@ import Shared
 public enum TextInjectionOutcome: Equatable, Sendable {
     /// Text was successfully injected into a focused text field.
     case inserted
+    /// The paste shortcut was sent to an editor whose value could not be read back.
+    case sentUnverified
     /// No focused or editable text target was found.
     case noFocusedTarget
 }
 
 /// Immutable selection identity captured at the moment Smart Polish begins.
-public struct SelectedTextSnapshot: Sendable, Equatable {
+/// Retained AX handles identify the selection. Accessibility calls using them stay on the main actor.
+public struct SelectedTextSnapshot: @unchecked Sendable, Equatable {
     public enum Method: String, Sendable { case accessibility, clipboard }
     public let requestID: UUID
     public let processIdentifier: Int32
@@ -21,14 +24,24 @@ public struct SelectedTextSnapshot: Sendable, Equatable {
     public let text: String
     public let range: NSRange?
     public let method: Method
+    fileprivate let element: AXUIElement?
+    fileprivate let window: AXUIElement?
 
     public init(requestID: UUID = UUID(), processIdentifier: Int32, bundleIdentifier: String?, text: String, range: NSRange?, method: Method) {
+        self.init(requestID: requestID, processIdentifier: processIdentifier, bundleIdentifier: bundleIdentifier,
+                  text: text, range: range, method: method, element: nil, window: nil)
+    }
+
+    fileprivate init(requestID: UUID = UUID(), processIdentifier: Int32, bundleIdentifier: String?, text: String,
+                     range: NSRange?, method: Method, element: AXUIElement?, window: AXUIElement?) {
         self.requestID = requestID
         self.processIdentifier = processIdentifier
         self.bundleIdentifier = bundleIdentifier
         self.text = text
         self.range = range
         self.method = method
+        self.element = element
+        self.window = window
     }
 }
 
@@ -60,13 +73,8 @@ public protocol SelectedTextReplacing: Sendable {
 
 /// Inserts text into the focused field of a target application.
 ///
-/// Strategy (proven reliable for Notes / Electron / Chromium on macOS 26):
-/// 1. Activate the app that was frontmost when dictation started (not LocalFlow/Settings).
-/// 2. Try Accessibility insert, but **verify** the field value actually changed
-///    (many apps return AX success without inserting).
-/// 3. Fall back to clipboard + ⌘V posted at the annotated session tap
-///    (`.cghidEventTap` is silently dropped on newer macOS for some apps).
 public final class TextInjection: @unchecked Sendable {
+    @MainActor private var pendingPasteboardRestore: (snapshot: PasteboardSnapshot, changeCount: Int)?
     /// Creates a text injection service.
     public init() {}
 
@@ -77,16 +85,18 @@ public final class TextInjection: @unchecked Sendable {
         return AXIsProcessTrustedWithOptions(options)
     }
 
-    /// Inserts text into `targetApp` (or the current frontmost app).
+    /// Inserts text into the app captured when recording started.
     ///
     /// - Parameters:
     ///   - text: The transcript to insert.
     ///   - targetApp: The app that was frontmost when the user started holding the hotkey.
-    /// - Returns: Whether the text was inserted or no focused target was found.
-    @discardableResult
-    public func insert(_ text: String, into targetApp: NSRunningApplication? = nil) async throws -> TextInjectionOutcome {
+    /// - Returns: Whether insertion was verified, sent unverified, or skipped due to focus.
+    @MainActor @discardableResult
+    public func insert(_ text: String, into targetApp: NSRunningApplication?) async throws -> TextInjectionOutcome {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return .inserted }
+        guard let targetApp, !targetApp.isTerminated, targetApp.processIdentifier != ProcessInfo.processInfo.processIdentifier
+        else { return .noFocusedTarget }
 
         var trusted = isAccessibilityTrusted(prompt: false)
         if !trusted {
@@ -103,37 +113,71 @@ public final class TextInjection: @unchecked Sendable {
             throw LocalFlowError.accessibilityPermissionMissing
         }
 
-        await activateTargetIfNeeded(targetApp)
-        await waitForModifiersToClear()
+        let pid = targetApp.processIdentifier
+        guard await activateTargetIfNeeded(targetApp), await waitForModifiersToClear()
+        else { return .noFocusedTarget }
+        try await Task.sleep(for: .milliseconds(55))
 
-        // No focused element means ⌘V would land nowhere; never paste dictation into a password field.
-        // Opaque Electron/Chromium groups still count as focused and get the paste below.
-        guard let focused = focusedElement(preferredPID: targetApp?.processIdentifier),
-              !Self.isSecureTextField(focused) else {
-            return .noFocusedTarget
+        // An active Electron/Chromium editor may be temporarily absent from the AX tree.
+        var focused = focusedElement(preferredPID: pid)
+        for _ in 0..<3 where focused == nil {
+            try await Task.sleep(for: .milliseconds(45))
+            guard isFrontmost(pid) else { return .noFocusedTarget }
+            focused = focusedElement(preferredPID: pid)
         }
+        guard canPaste(in: pid) else { return .noFocusedTarget }
+        let readableField = focused.flatMap { isEditableTextElement($0) ? $0 : nil }
+        let before = readableField.flatMap { axString($0, attribute: kAXValueAttribute as String) }
+        let expected: String? = if let before, let readableField, let range = selectedUTF16Range(of: readableField) {
+            Self.splicing(current: before, utf16Location: range.location, utf16Length: range.length, insertion: trimmed)?.value
+        } else { nil }
 
-        // Electron and Chromium apps often expose their editor as an opaque AXGroup,
-        // even when the caret is visibly active, so AX role detection is not a gate for
-        // Cmd+V. Use the standard paste path for both native and opaque editors.
+        try Task.checkCancellation()
         do {
-            try await paste(trimmed)
-            return .inserted
+            try paste(trimmed, into: pid) {
+                focused == nil || self.focusedElement(preferredPID: pid) == focused
+            }
+        } catch is PasteTargetChanged {
+            return .noFocusedTarget
         } catch {
-            if insertViaAccessibility(trimmed, preferredPID: targetApp?.processIdentifier) {
+            if canPaste(in: pid), let readableField,
+               focusedElement(preferredPID: pid) == readableField,
+               insertViaAccessibility(trimmed, into: readableField) {
                 return .inserted
             }
             throw error
         }
+
+        guard let readableField, let before else { return .sentUnverified }
+        var after = before
+        for _ in 0..<4 {
+            try await Task.sleep(for: .milliseconds(45))
+            guard isFrontmost(pid), focusedElement(preferredPID: pid) == readableField,
+                  let value = axString(readableField, attribute: kAXValueAttribute as String)
+            else { return .sentUnverified }
+            after = value
+            if after != before, after == expected { return .inserted }
+        }
+        if after == before, expected.map({ $0 != before }) ?? !before.contains(trimmed) {
+            throw LocalFlowError.textInjectionFailed
+        }
+        return .sentUnverified
+    }
+
+    @MainActor @discardableResult
+    public func insert(_ text: String) async throws -> TextInjectionOutcome {
+        try await insert(text, into: NSWorkspace.shared.frontmostApplication)
     }
 
     /// Replaces recent text with polished text in the target application in-place.
     /// - If the user explicitly highlighted text, replaces the selection.
     /// - If no text was highlighted, matches the unpolished text in the field to replace it without duplicating.
     @discardableResult
-    public func replace(recent: String, with polished: String, hadExplicitSelection: Bool, in targetApp: NSRunningApplication? = nil) async throws -> TextInjectionOutcome {
+    @MainActor public func replace(recent: String, with polished: String, hadExplicitSelection: Bool, in targetApp: NSRunningApplication? = nil) async throws -> TextInjectionOutcome {
         let trimmedPolished = polished.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedPolished.isEmpty else { return .inserted }
+        guard let targetApp = targetApp ?? NSWorkspace.shared.frontmostApplication else { return .noFocusedTarget }
+        let pid = targetApp.processIdentifier
 
         // If user explicitly highlighted text, inserting directly replaces the selection
         if hadExplicitSelection {
@@ -148,10 +192,10 @@ public final class TextInjection: @unchecked Sendable {
             return try await insert(trimmedPolished, into: targetApp)
         }
 
-        await activateTargetIfNeeded(targetApp)
-        await waitForModifiersToClear()
+        guard await activateTargetIfNeeded(targetApp), await waitForModifiersToClear(),
+              canPaste(in: pid) else { return .noFocusedTarget }
 
-        guard let element = focusedElement(preferredPID: targetApp?.processIdentifier) else {
+        guard let element = focusedElement(preferredPID: pid) else {
             return try await insert(trimmedPolished, into: targetApp)
         }
 
@@ -163,8 +207,8 @@ public final class TextInjection: @unchecked Sendable {
            (before.trimmingCharacters(in: .whitespacesAndNewlines) == trimmedRecent || before == recent) {
             try postSelectAll()
             try await Task.sleep(nanoseconds: 20_000_000)
-            try await paste(trimmedPolished)
-            return .inserted
+            try paste(trimmedPolished, into: pid)
+            return .sentUnverified
         }
 
         // Case 2: Field ends with the recent text
@@ -177,8 +221,8 @@ public final class TextInjection: @unchecked Sendable {
                 _ = AXUIElementSetAttributeValue(element, kAXSelectedTextRangeAttribute as CFString, axValue)
                 try await Task.sleep(nanoseconds: 15_000_000)
             }
-            try await paste(trimmedPolished)
-            return .inserted
+            try paste(trimmedPolished, into: pid)
+            return .sentUnverified
         }
 
         // Case 3: Recent text is found anywhere in the field
@@ -191,8 +235,8 @@ public final class TextInjection: @unchecked Sendable {
                     _ = AXUIElementSetAttributeValue(element, kAXSelectedTextRangeAttribute as CFString, axValue)
                     try await Task.sleep(nanoseconds: 15_000_000)
                 }
-                try await paste(trimmedPolished)
-                return .inserted
+                try paste(trimmedPolished, into: pid)
+                return .sentUnverified
             }
         }
 
@@ -221,13 +265,18 @@ public final class TextInjection: @unchecked Sendable {
 
     /// Captures only the live selection owned by the current external frontmost app.
     /// It never consults dictation history or a previous target application.
-    public func captureCurrentSelection() async -> SelectedTextCaptureResult {
+    @MainActor public func captureCurrentSelection() async -> SelectedTextCaptureResult {
         guard let app = NSWorkspace.shared.frontmostApplication,
               app.bundleIdentifier != Bundle.main.bundleIdentifier,
               !app.isTerminated else { return .unsupported }
         guard isAccessibilityTrusted(prompt: false) else { return .permissionDenied }
 
-        if let element = focusedElement(in: app.processIdentifier),
+        let pid = app.processIdentifier
+        let element = focusedElement(preferredPID: pid)
+        let window = focusedWindow(in: pid)
+        guard canPaste(in: pid) else { return isFrontmost(pid) ? .secureInput : .unsupported }
+
+        if let element,
            let selected = selectedText(from: element),
            !selected.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return .captured(SelectedTextSnapshot(
@@ -235,7 +284,7 @@ public final class TextInjection: @unchecked Sendable {
                 bundleIdentifier: app.bundleIdentifier,
                 text: selected,
                 range: selectedRange(from: element),
-                method: .accessibility
+                method: .accessibility, element: element, window: window
             ))
         }
 
@@ -247,27 +296,38 @@ public final class TextInjection: @unchecked Sendable {
 
     /// Replaces a previously captured live selection only when the same app and selection
     /// are still focused. It intentionally never inserts at an arbitrary cursor.
-    public func replaceCapturedSelection(_ snapshot: SelectedTextSnapshot, with polished: String) async -> SelectionReplacementResult {
+    @MainActor public func replaceCapturedSelection(_ snapshot: SelectedTextSnapshot, with polished: String) async -> SelectionReplacementResult {
         let replacement = polished.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !replacement.isEmpty else { return .failed }
+        let pid = snapshot.processIdentifier
+        guard await waitForModifiersToClear() else { return .failed }
         guard let front = NSWorkspace.shared.frontmostApplication,
-              front.processIdentifier == snapshot.processIdentifier,
+              front.processIdentifier == pid,
               !front.isTerminated else { return .targetChanged }
-        guard isAccessibilityTrusted(prompt: false) else { return .unsupported }
+        guard isAccessibilityTrusted(prompt: false), canPaste(in: pid) else { return .unsupported }
+        guard selectionHasSameFocus(snapshot) else { return .selectionChanged }
 
         switch snapshot.method {
         case .accessibility:
-            guard let element = focusedElement(in: front.processIdentifier),
-                  selectedText(from: element) == snapshot.text else { return .selectionChanged }
+            guard let element = focusedElement(preferredPID: pid),
+                  selectedText(from: element) == snapshot.text,
+                  snapshot.range == nil || selectedRange(from: element) == snapshot.range
+            else { return .selectionChanged }
 
             // Direct AX replacement is preferred and can be verified against the text value.
             let before = axString(element, attribute: kAXValueAttribute as String)
-            if AXUIElementSetAttributeValue(element, kAXSelectedTextAttribute as CFString, replacement as CFString) == .success {
+            guard isFrontmost(pid) else { return .targetChanged }
+            guard selectionHasSameFocus(snapshot) else { return .selectionChanged }
+            let sent = AXUIElementSetAttributeValue(element, kAXSelectedTextAttribute as CFString, replacement as CFString) == .success
+            if sent {
                 let after = axString(element, attribute: kAXValueAttribute as String)
                 if let before, let after, after != before, after.contains(replacement) {
                     return .verified
                 }
             }
+            guard selectedText(from: element) == snapshot.text,
+                  snapshot.range == nil || selectedRange(from: element) == snapshot.range
+            else { return sent ? .sentUnverified : .selectionChanged }
 
         case .clipboard:
             // Opaque Chromium/Electron editors cannot expose their live selection through
@@ -275,14 +335,26 @@ public final class TextInjection: @unchecked Sendable {
             // this preserves the same safety guarantee without pretending AX can see it.
             let recapture = await captureSelectionViaClipboard(from: front)
             guard case .captured(let current) = recapture,
-                  current.text == snapshot.text else { return .selectionChanged }
+                  current.text == snapshot.text,
+                  selectionHasSameFocus(current)
+            else { return isFrontmost(pid) ? .selectionChanged : .targetChanged }
         }
 
+        guard isFrontmost(pid) else { return .targetChanged }
+        guard selectionHasSameFocus(snapshot) else { return .selectionChanged }
         do {
-            try await paste(replacement)
+            try paste(replacement, into: pid) {
+                guard self.selectionHasSameFocus(snapshot) else { return false }
+                guard snapshot.method == .accessibility else { return true }
+                guard let element = self.focusedElement(preferredPID: pid) else { return false }
+                return self.selectedText(from: element) == snapshot.text
+                    && (snapshot.range == nil || self.selectedRange(from: element) == snapshot.range)
+            }
             // Opaque editors cannot reliably expose their post-paste value. The snapshot
             // was rechecked immediately before sending the paste, so report this honestly.
             return .sentUnverified
+        } catch is PasteTargetChanged {
+            return isFrontmost(pid) ? .selectionChanged : .targetChanged
         } catch {
             return .failed
         }
@@ -388,86 +460,44 @@ public final class TextInjection: @unchecked Sendable {
 
     // MARK: - Target activation
 
-    private func activateTargetIfNeeded(_ targetApp: NSRunningApplication?) async {
+    @MainActor private func activateTargetIfNeeded(_ targetApp: NSRunningApplication) async -> Bool {
         // Never leave LocalFlow/Settings as the paste target.
         resignLocalFlowKeyWindows()
 
-        guard let targetApp, !targetApp.isTerminated else { return }
+        guard !targetApp.isTerminated else { return false }
+        let pid = targetApp.processIdentifier
+        if isFrontmost(pid) { return true }
+        targetApp.activate()
 
-        let getFrontPID = { NSWorkspace.shared.frontmostApplication?.processIdentifier }
-        let frontPID: pid_t? = if Thread.isMainThread {
-            getFrontPID()
-        } else {
-            DispatchQueue.main.sync { getFrontPID() }
+        for _ in 0..<25 {
+            if isFrontmost(pid) { return true }
+            do { try await Task.sleep(for: .milliseconds(20)) } catch { return false }
         }
+        return isFrontmost(pid)
+    }
 
-        if frontPID == targetApp.processIdentifier {
-            // Already frontmost — do not re-activate (drops first responder in Chromium/Electron).
-            return
-        }
-
-        let activateAction = {
-            _ = targetApp.activate(options: [.activateAllWindows, .activateIgnoringOtherApps])
-        }
-        if Thread.isMainThread {
-            activateAction()
-        } else {
-            DispatchQueue.main.sync { activateAction() }
-        }
-
-        // Brief poll — keep dictation snappy for short phrases.
-        for _ in 0..<16 {
-            let currentFront: pid_t? = if Thread.isMainThread {
-                getFrontPID()
-            } else {
-                DispatchQueue.main.sync { getFrontPID() }
-            }
-            if currentFront == targetApp.processIdentifier {
-                break
-            }
-            // Full-screen Electron and Chromium windows can take longer to restore
-            // their editor responder after a global hotkey releases.
-            try? await Task.sleep(nanoseconds: 20_000_000)
+    @MainActor private func resignLocalFlowKeyWindows() {
+        for window in NSApp.windows where window.isVisible && window.canBecomeKey {
+            if window.isKeyWindow { window.resignKey() }
+            if window.isMainWindow { window.resignMain() }
         }
     }
 
-    private func resignLocalFlowKeyWindows() {
-        let block = {
-            for window in NSApp.windows where window.isVisible && window.canBecomeKey {
-                // Keep the window open, but stop it from eating keystrokes / paste.
-                if window.isKeyWindow {
-                    window.resignKey()
-                }
-                if window.isMainWindow {
-                    window.resignMain()
-                }
-            }
-        }
-        if Thread.isMainThread {
-            block()
-        } else {
-            DispatchQueue.main.sync {
-                block()
-            }
-        }
-    }
-
-    private func waitForModifiersToClear() async {
+    private func waitForModifiersToClear() async -> Bool {
         for _ in 0..<60 {
             let flags = CGEventSource.flagsState(.combinedSessionState)
-            let blockers: CGEventFlags = [.maskCommand, .maskAlternate, .maskControl, .maskSecondaryFn]
+            let blockers: CGEventFlags = [.maskCommand, .maskAlternate, .maskControl, .maskShift, .maskSecondaryFn]
             if flags.intersection(blockers).isEmpty {
-                return
+                return !Task.isCancelled
             }
-            try? await Task.sleep(nanoseconds: 10_000_000)
+            do { try await Task.sleep(for: .milliseconds(10)) } catch { return false }
         }
+        return false
     }
 
     // MARK: - Accessibility
 
-    private func insertViaAccessibility(_ text: String, preferredPID: pid_t?) -> Bool {
-        guard let element = focusedElement(preferredPID: preferredPID) else { return false }
-
+    private func insertViaAccessibility(_ text: String, into element: AXUIElement) -> Bool {
         let role = axString(element, attribute: kAXRoleAttribute as String)
         let textRoles: Set<String> = [kAXTextFieldRole as String, kAXTextAreaRole as String]
         // Still attempt AX on unknown roles, but require a verified value change.
@@ -508,21 +538,12 @@ public final class TextInjection: @unchecked Sendable {
             kAXFocusedUIElementAttribute as CFString,
             &focused
         ) == .success, let element = Self.axElement(focused) {
-            return element
+            if preferredPID == nil { return element }
+            var pid: pid_t = 0
+            if AXUIElementGetPid(element, &pid) == .success, pid == preferredPID { return element }
         }
-
-        let pid = preferredPID ?? NSWorkspace.shared.frontmostApplication?.processIdentifier
-        guard let pid else { return nil }
-        let axApp = AXUIElementCreateApplication(pid)
-        focused = nil
-        guard AXUIElementCopyAttributeValue(
-            axApp,
-            kAXFocusedUIElementAttribute as CFString,
-            &focused
-        ) == .success else {
-            return nil
-        }
-        return Self.axElement(focused)
+        guard let pid = preferredPID ?? NSWorkspace.shared.frontmostApplication?.processIdentifier else { return nil }
+        return focusedElement(in: pid)
     }
 
     /// The focused field's full text, for learning corrections. Nil for password fields,
@@ -543,11 +564,38 @@ public final class TextInjection: @unchecked Sendable {
         return (subrole as? String) == (kAXSecureTextFieldSubrole as String)
     }
 
+    private func isFrontmost(_ pid: pid_t) -> Bool {
+        pid != ProcessInfo.processInfo.processIdentifier
+            && NSWorkspace.shared.frontmostApplication?.processIdentifier == pid
+    }
+
+    private func canPaste(in pid: pid_t) -> Bool {
+        guard isFrontmost(pid), !IsSecureEventInputEnabled() else { return false }
+        if let focused = focusedElement(preferredPID: pid), Self.isSecureTextField(focused) { return false }
+        return isFrontmost(pid)
+    }
+
     private func focusedElement(in pid: pid_t) -> AXUIElement? {
         let axApp = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(axApp, 0.15)
         var focused: CFTypeRef?
         guard AXUIElementCopyAttributeValue(axApp, kAXFocusedUIElementAttribute as CFString, &focused) == .success else { return nil }
         return Self.axElement(focused)
+    }
+
+    private func focusedWindow(in pid: pid_t) -> AXUIElement? {
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(app, 0.15)
+        var window: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(app, kAXFocusedWindowAttribute as CFString, &window) == .success else { return nil }
+        return Self.axElement(window)
+    }
+
+    private func selectionHasSameFocus(_ snapshot: SelectedTextSnapshot) -> Bool {
+        let pid = snapshot.processIdentifier
+        return isFrontmost(pid)
+            && (snapshot.window == nil || focusedWindow(in: pid) == snapshot.window)
+            && (snapshot.element == nil || focusedElement(preferredPID: pid) == snapshot.element)
     }
 
     private func selectedText(from element: AXUIElement) -> String? {
@@ -587,28 +635,26 @@ public final class TextInjection: @unchecked Sendable {
         }
     }
 
-    private func captureSelectionViaClipboard(from app: NSRunningApplication) async -> SelectedTextCaptureResult {
-        guard let front = NSWorkspace.shared.frontmostApplication,
-              front.processIdentifier == app.processIdentifier,
-              !front.isTerminated else { return .unsupported }
-
+    @MainActor private func captureSelectionViaClipboard(from app: NSRunningApplication) async -> SelectedTextCaptureResult {
+        let pid = app.processIdentifier
         // Carbon reports Option+1/2 on key-down. Wait for the physical Option key to be
         // released so the synthetic copy is ⌘C rather than an unintended ⌥⌘C chord.
-        await waitForModifiersToClear()
+        guard await waitForModifiersToClear(), canPaste(in: pid) else { return .unsupported }
 
-        guard let currentFront = NSWorkspace.shared.frontmostApplication,
-              currentFront.processIdentifier == app.processIdentifier,
-              !currentFront.isTerminated else { return .unsupported }
-
+        let element = focusedElement(preferredPID: pid)
+        let window = focusedWindow(in: pid)
         let pasteboard = NSPasteboard.general
-        let snapshot = PasteboardSnapshot(pasteboard)
+        let snapshot = originalContents(of: pasteboard)
         let initialChangeCount = pasteboard.changeCount
+        guard isFrontmost(pid) else { return .unsupported }
         do { try postCommandC() } catch { return .failed("Could not copy the selected text.") }
 
         for _ in 0..<12 {
-            try? await Task.sleep(nanoseconds: 25_000_000)
+            do { try await Task.sleep(for: .milliseconds(25)) } catch { return .unsupported }
             let copiedChangeCount = pasteboard.changeCount
             guard copiedChangeCount != initialChangeCount else { continue }
+            guard isFrontmost(pid), element == focusedElement(preferredPID: pid), window == focusedWindow(in: pid)
+            else { return .unsupported }
             guard let text = pasteboard.string(forType: .string), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 if pasteboard.changeCount == copiedChangeCount { snapshot.restore(to: pasteboard) }
                 return .noSelection
@@ -621,7 +667,7 @@ public final class TextInjection: @unchecked Sendable {
                 bundleIdentifier: app.bundleIdentifier,
                 text: text,
                 range: nil,
-                method: .clipboard
+                method: .clipboard, element: element, window: window
             ))
         }
         return .noSelection
@@ -697,9 +743,20 @@ public final class TextInjection: @unchecked Sendable {
 
     // MARK: - Clipboard fallback
 
-    private func paste(_ text: String) async throws {
+    private struct PasteTargetChanged: Error {}
+
+    @MainActor private func originalContents(of pasteboard: NSPasteboard) -> PasteboardSnapshot {
+        if let pendingPasteboardRestore, pendingPasteboardRestore.changeCount == pasteboard.changeCount {
+            return pendingPasteboardRestore.snapshot
+        }
+        return PasteboardSnapshot(pasteboard)
+    }
+
+    @MainActor private func paste(_ text: String, into pid: pid_t, validating: () -> Bool = { true }) throws {
         let pasteboard = NSPasteboard.general
-        let snapshot = PasteboardSnapshot(pasteboard)
+        let snapshot = originalContents(of: pasteboard)
+        try Task.checkCancellation()
+        guard isFrontmost(pid), !IsSecureEventInputEnabled() else { throw PasteTargetChanged() }
 
         // Avoid clearContents() — it races paste. Transient/concealed markers (nspasteboard.org)
         // keep dictated text out of clipboard-manager history.
@@ -707,22 +764,29 @@ public final class TextInjection: @unchecked Sendable {
         let concealed = NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType")
         pasteboard.declareTypes([.string, transient, concealed], owner: nil)
         guard pasteboard.setString(text, forType: .string) else {
+            snapshot.restore(to: pasteboard)
             throw LocalFlowError.textInjectionFailed
         }
         pasteboard.setData(Data(), forType: transient)
         pasteboard.setData(Data(), forType: concealed)
         let ownChangeCount = pasteboard.changeCount
 
-        // Give Electron/Chromium a short turn to restore its editor responder after
-        // LocalFlow's non-activating overlay is dismissed.
-        try await Task.sleep(nanoseconds: 55_000_000)
-
-        try postCommandV()
+        do {
+            guard validating(), canPaste(in: pid), pasteboard.changeCount == ownChangeCount
+            else { throw PasteTargetChanged() }
+            try postCommandV()
+        } catch {
+            if pasteboard.changeCount == ownChangeCount { snapshot.restore(to: pasteboard) }
+            throw error
+        }
 
         // Restore the full previous clipboard once paste has consumed ours, unless the
         // user or another app has written to the clipboard since.
-        Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 600_000_000)
+        pendingPasteboardRestore = (snapshot, ownChangeCount)
+        Task { @MainActor [self] in
+            try? await Task.sleep(for: .milliseconds(600))
+            guard pendingPasteboardRestore?.changeCount == ownChangeCount else { return }
+            pendingPasteboardRestore = nil
             if NSPasteboard.general.changeCount == ownChangeCount { snapshot.restore(to: NSPasteboard.general) }
         }
     }

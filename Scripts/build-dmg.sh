@@ -14,13 +14,32 @@ echo "=== 1. Building Release Universal App for macOS ==="
 mkdir -p "$OUTPUT_DIR"
 rm -rf "$STAGING_DIR" "$DMG_PATH"
 
+build_settings=()
+if [[ -n "${SIGN_IDENTITY:-}" ]]; then
+  build_settings+=("CODE_SIGN_STYLE=Manual" "CODE_SIGN_IDENTITY=$SIGN_IDENTITY" "OTHER_CODE_SIGN_FLAGS=--timestamp")
+else
+  # Ad-hoc builds lack the team identity required to load Sparkle under library validation.
+  build_settings+=("CODE_SIGN_STYLE=Manual" "CODE_SIGN_IDENTITY=-" "ENABLE_HARDENED_RUNTIME=NO")
+fi
+if [[ -n "${SPARKLE_PUBLIC_ED_KEY:-}" ]]; then
+  if [[ -z "${SIGN_IDENTITY:-}" || -z "${NOTARY_PROFILE:-}" ]]; then
+    echo "Enabling release updates requires a Developer ID identity and a notary profile." >&2
+    exit 1
+  fi
+  build_settings+=(
+    "SPARKLE_FEED_URL=https://github.com/AnuragTummapudi/Localflow/releases/latest/download/appcast.xml"
+    "SPARKLE_PUBLIC_ED_KEY=$SPARKLE_PUBLIC_ED_KEY"
+  )
+fi
+
 xcodebuild \
   -project "$PROJECT" \
   -scheme "$SCHEME" \
   -configuration Release \
   -destination "generic/platform=macOS" \
   -derivedDataPath "$DERIVED_DATA" \
-  build
+  -clonedSourcePackagesDirPath "$DERIVED_DATA/SourcePackages" \
+  "${build_settings[@]}" build
 
 APP_BUNDLE="${BUILD_DIR}/${APP_NAME}.app"
 
@@ -29,14 +48,14 @@ if [ ! -d "$APP_BUNDLE" ]; then
   exit 1
 fi
 
-echo "=== 2. Signing App Bundle ==="
-# Set SIGN_IDENTITY="Developer ID Application: …" for a distributable, hardened-runtime build.
-# Without it the app is ad-hoc signed, which only runs on the machine that built it without warnings.
-if [ -n "${SIGN_IDENTITY:-}" ]; then
-  codesign --force --deep --options runtime --timestamp \
-    --entitlements App/LocalFlow.entitlements --sign "$SIGN_IDENTITY" "$APP_BUNDLE"
-else
-  codesign --force --deep --sign - "$APP_BUNDLE"
+echo "=== 2. Verifying App Bundle ==="
+codesign --verify --deep --strict "$APP_BUNDLE"
+if [[ -n "${EXPECTED_MARKETING_VERSION:-}" ]]; then
+  version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_BUNDLE/Contents/Info.plist")"
+  if [[ "$version" != "$EXPECTED_MARKETING_VERSION" ]]; then
+    echo "Expected version $EXPECTED_MARKETING_VERSION from the release tag, built $version." >&2
+    exit 1
+  fi
 fi
 
 echo "=== 3. Preparing DMG Staging ==="

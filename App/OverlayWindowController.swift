@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import SwiftUI
 import Combine
 import Shared
@@ -10,7 +11,8 @@ import Shared
 /// shows and AppKit layout warnings.
 @MainActor
 public final class OverlayWindowController {
-    private var window: NSPanel?
+    private var window: DictationPanel?
+    var targetPID: pid_t?
     private let model = WaveformOverlayModel()
     private var levelsCancellable: AnyCancellable?
     private var terminalDismissTask: Task<Void, Never>?
@@ -47,8 +49,7 @@ public final class OverlayWindowController {
         let panel = ensurePanel(size: size)
         panel.ignoresMouseEvents = (mode == .pushToTalk)
         panel.setContentSize(size)
-        position(panel, size: size)
-        panel.orderFrontRegardless()
+        panel.present(targetPID: targetPID)
 
         levelsCancellable = levelsPublisher
             .receive(on: DispatchQueue.main)
@@ -79,8 +80,7 @@ public final class OverlayWindowController {
         let panel = ensurePanel(size: size)
         panel.ignoresMouseEvents = false
         panel.setContentSize(size)
-        position(panel, size: size)
-        panel.orderFrontRegardless()
+        panel.present(targetPID: targetPID)
 
         model.triggerCancelled(title: title, actionTitle: actionTitle, durationSeconds: durationSeconds) { [weak self] in
             self?.hide()
@@ -111,8 +111,7 @@ public final class OverlayWindowController {
         let panel = ensurePanel(size: size)
         panel.ignoresMouseEvents = true
         panel.setContentSize(size)
-        position(panel, size: size)
-        panel.orderFrontRegardless()
+        panel.present(targetPID: targetPID)
 
         terminalDismissTask = Task { @MainActor [weak self] in
             do { try await Task.sleep(nanoseconds: UInt64(durationSeconds * 1_000_000_000)) } catch { return }
@@ -140,8 +139,7 @@ public final class OverlayWindowController {
         let panel = ensurePanel(size: size)
         panel.ignoresMouseEvents = true
         panel.setContentSize(size)
-        position(panel, size: size)
-        panel.orderFrontRegardless()
+        panel.present(targetPID: targetPID)
     }
 
     /// Hides the overlay without destroying the panel (keeps it ready for reuse).
@@ -150,59 +148,125 @@ public final class OverlayWindowController {
         levelsCancellable?.cancel()
         levelsCancellable = nil
         model.resetAll()
-        window?.orderOut(nil)
+        window?.dismiss()
     }
 
     // MARK: - Private
 
-    private func ensurePanel(size: CGSize) -> NSPanel {
+    private func ensurePanel(size: CGSize) -> DictationPanel {
         if let window {
             return window
         }
 
         let hosting = NSHostingController(rootView: WaveformOverlayView(model: model))
-        let panel = NSPanel(
-            contentRect: NSRect(origin: .zero, size: size),
-            styleMask: [.borderless, .nonactivatingPanel],
-            backing: .buffered,
-            defer: false
-        )
-        // A status-bar-level panel may remain behind a different application's native
-        // full-screen window. screenSaver is the standard non-key overlay level that stays
-        // visible across full-screen Spaces without activating LocalFlow.
-        panel.level = .screenSaver
-        panel.collectionBehavior = [.canJoinAllSpaces, .canJoinAllApplications, .fullScreenAuxiliary, .stationary]
-        panel.backgroundColor = .clear
-        panel.isOpaque = false
-        panel.hasShadow = false
+        let panel = DictationPanel(size: size)
         panel.ignoresMouseEvents = true
         panel.acceptsMouseMovedEvents = true
-        panel.hidesOnDeactivate = false
-        panel.becomesKeyOnlyIfNeeded = true
         panel.contentViewController = hosting
         panel.setContentSize(size)
         self.window = panel
         return panel
     }
 
-    private func position(_ panel: NSPanel, size: CGSize) {
-        let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first(where: { NSPointInRect(mouse, $0.frame) })
-            ?? NSScreen.main
-            ?? NSScreen.screens.first
-        // `visibleFrame` stops above the Dock and leaves the pill visually stranded on
-        // larger screens. Use the full display frame so this stays anchored to the actual
-        // bottom edge, including while the frontmost app is full screen.
-        let screenFrame = screen?.frame ?? NSRect(x: 0, y: 0, width: 1470, height: 956)
-        let origin = NSPoint(
-            x: screenFrame.midX - size.width / 2,
-            y: screenFrame.minY + 12
-        )
-        panel.setFrame(NSRect(origin: origin, size: size), display: true)
-    }
-
     private func cancelTerminalDismissal() {
         terminalDismissTask?.cancel()
         terminalDismissTask = nil
+    }
+}
+
+/// Shared by the listening pill and the copy card so they follow the same display and Spaces.
+@MainActor
+final class DictationPanel: NSPanel {
+    private var targetPID: pid_t?
+    private var isPresented = false
+    private var screenChanges = Set<AnyCancellable>()
+
+    init(size: CGSize) {
+        super.init(contentRect: NSRect(origin: .zero, size: size),
+                   styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        level = .screenSaver
+        collectionBehavior = [.canJoinAllSpaces, .canJoinAllApplications, .fullScreenAuxiliary, .stationary]
+        backgroundColor = .clear
+        isOpaque = false
+        hasShadow = false
+        hidesOnDeactivate = false
+        becomesKeyOnlyIfNeeded = true
+
+        NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.activeSpaceDidChangeNotification)
+            .merge(with: NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification))
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.refreshPosition() }
+            .store(in: &screenChanges)
+    }
+
+    func present(targetPID: pid_t?) {
+        self.targetPID = targetPID
+        isPresented = true
+        refreshPosition()
+    }
+
+    func dismiss() {
+        isPresented = false
+        orderOut(nil)
+    }
+
+    private func refreshPosition() {
+        guard isPresented else { return }
+        let screens = NSScreen.screens
+        let mouse = NSEvent.mouseLocation
+        let screen = targetPID.flatMap { Self.targetScreen(pid: $0, screens: screens) }
+            ?? screens.first(where: { $0.frame.contains(mouse) })
+            ?? NSScreen.main
+            ?? screens.first
+        guard let screen else { return }
+        setFrameOrigin(NSPoint(x: screen.frame.midX - frame.width / 2, y: screen.frame.minY + 12))
+        orderFrontRegardless()
+    }
+
+    private static func targetScreen(pid: pid_t, screens: [NSScreen]) -> NSScreen? {
+        guard let primary = screens.first else { return nil }
+        if screens.count == 1 { return primary }
+        let frames = screens.map(\.frame)
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(app, 0.1)
+        var window: CFTypeRef?
+        var position: CFTypeRef?
+        var size: CFTypeRef?
+        if AXUIElementCopyAttributeValue(app, kAXFocusedWindowAttribute as CFString, &window) == .success,
+           let window, CFGetTypeID(window) == AXUIElementGetTypeID(),
+           AXUIElementCopyAttributeValue(window as! AXUIElement, kAXPositionAttribute as CFString, &position) == .success,
+           AXUIElementCopyAttributeValue(window as! AXUIElement, kAXSizeAttribute as CFString, &size) == .success,
+           let position, CFGetTypeID(position) == AXValueGetTypeID(),
+           let size, CFGetTypeID(size) == AXValueGetTypeID() {
+            var origin = CGPoint.zero
+            var dimensions = CGSize.zero
+            if AXValueGetValue(position as! AXValue, .cgPoint, &origin),
+               AXValueGetValue(size as! AXValue, .cgSize, &dimensions) {
+                let bounds = CGRect(x: origin.x, y: primary.frame.maxY - origin.y - dimensions.height,
+                                    width: dimensions.width, height: dimensions.height)
+                if let index = screenIndex(for: bounds, screenFrames: frames) { return screens[index] }
+            }
+        }
+        // When a full-screen window is between Spaces, AX may not have a focused window yet.
+        if let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] {
+            for window in windows where (window[kCGWindowOwnerPID as String] as? Int32) == pid
+                && (window[kCGWindowLayer as String] as? Int) == 0 {
+                guard let coordinates = window[kCGWindowBounds as String] as? [String: Any],
+                      let rect = CGRect(dictionaryRepresentation: coordinates as CFDictionary)
+                else { continue }
+                let bounds = CGRect(x: rect.minX, y: primary.frame.maxY - rect.maxY,
+                                    width: rect.width, height: rect.height)
+                if let index = screenIndex(for: bounds, screenFrames: frames) { return screens[index] }
+            }
+        }
+        if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid { return NSScreen.main }
+        return nil
+    }
+
+    static func screenIndex(for window: CGRect, screenFrames: [CGRect]) -> Int? {
+        let overlaps = screenFrames.map { window.intersection($0) }
+        let areas = overlaps.map { $0.isNull ? 0 : $0.width * $0.height }
+        guard let index = areas.indices.max(by: { areas[$0] < areas[$1] }), areas[index] > 0 else { return nil }
+        return index
     }
 }

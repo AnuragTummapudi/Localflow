@@ -74,6 +74,15 @@ public final class LocalFlowSettings: ObservableObject, @unchecked Sendable {
         set { setCodableValue(newValue, forKey: Keys.hotkey) }
     }
 
+    public var activeHotkey: HotkeyDescriptor {
+        useFnAsAlternateHotkey ? .functionKey : hotkey
+    }
+
+    public func selectDictationHotkey(_ shortcut: HotkeyDescriptor) {
+        if !shortcut.isFunctionKey { hotkey = shortcut }
+        useFnAsAlternateHotkey = shortcut.isFunctionKey
+    }
+
     /// Whether the unreliable Fn trigger is offered as the active hotkey.
     public var useFnAsAlternateHotkey: Bool {
         get { defaults.bool(forKey: Keys.useFnAsAlternateHotkey) }

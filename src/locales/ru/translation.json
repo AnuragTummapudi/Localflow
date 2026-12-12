@@ -5037,6 +5037,7 @@
     }
   },
   "sidebar": {
+    "history": "История",
     "insights": "Статистика",
     "home": "Главная",
     "notes": "Заметки",
@@ -6608,6 +6609,8 @@
     }
   },
   "commandSearch": {
+    "dictationDescription": "Ищите в истории диктовки",
+    "dictationPlaceholder": "Поиск по истории диктовки…",
     "allSpaces": "Все пространства",
     "title": "Поиск",
     "description": "Поиск по заметкам и транскрипциям",

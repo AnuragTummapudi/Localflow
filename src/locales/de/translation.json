@@ -3864,6 +3864,7 @@
     }
   },
   "sidebar": {
+    "history": "Verlauf",
     "insights": "Statistiken",
     "home": "Startseite",
     "notes": "Notizen",
@@ -6740,6 +6741,8 @@
     }
   },
   "commandSearch": {
+    "dictationDescription": "Durchsuche deinen Diktatverlauf",
+    "dictationPlaceholder": "Diktatverlauf durchsuchen…",
     "allSpaces": "Alle Bereiche",
     "title": "Suche",
     "description": "In Notizen und Transkripten suchen",

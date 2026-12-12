@@ -4865,6 +4865,7 @@
     }
   },
   "sidebar": {
+    "history": "历史记录",
     "insights": "统计",
     "home": "首页",
     "notes": "笔记",
@@ -6422,6 +6423,8 @@
     }
   },
   "commandSearch": {
+    "dictationDescription": "搜索你的听写历史记录",
+    "dictationPlaceholder": "搜索听写历史记录…",
     "allSpaces": "所有空间",
     "title": "搜索",
     "description": "搜索笔记和转录",

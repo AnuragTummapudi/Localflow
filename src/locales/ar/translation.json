@@ -6967,6 +6967,7 @@
     "title": "الإعدادات"
   },
   "sidebar": {
+    "history": "السجل",
     "home": "الرئيسية",
     "notes": "الملاحظات",
     "upload": "رفع",
@@ -7266,6 +7267,8 @@
     }
   },
   "commandSearch": {
+    "dictationDescription": "ابحث في سجل الإملاء الصوتي",
+    "dictationPlaceholder": "البحث في سجل الإملاء الصوتي…",
     "allSpaces": "جميع المساحات",
     "title": "البحث",
     "description": "البحث في جميع الملاحظات والنصوص المفرَّغة",

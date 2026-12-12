@@ -3871,6 +3871,7 @@
     }
   },
   "sidebar": {
+    "history": "Historique",
     "insights": "Statistiques",
     "home": "Accueil",
     "notes": "Notes",
@@ -6768,6 +6769,8 @@
     }
   },
   "commandSearch": {
+    "dictationDescription": "Recherchez dans votre historique de dictée",
+    "dictationPlaceholder": "Rechercher dans l’historique de dictée…",
     "allSpaces": "Tous les espaces",
     "title": "Rechercher",
     "description": "Rechercher dans les notes et transcriptions",

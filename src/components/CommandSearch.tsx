@@ -433,7 +433,7 @@ export default function CommandSearch({
             {t("commandSearch.title")}
           </DialogPrimitive.Title>
           <DialogPrimitive.Description className="sr-only">
-            {t("commandSearch.description")}
+            {t(includesNotes ? "commandSearch.description" : "commandSearch.dictationDescription")}
           </DialogPrimitive.Description>
 
           {/* Search input */}
@@ -490,7 +490,7 @@ export default function CommandSearch({
                   ? t("chat.search")
                   : includesNotes
                     ? t("commandSearch.placeholder")
-                    : t("controlPanel.searchHistory", { defaultValue: "Search dictation history" })
+                    : t("commandSearch.dictationPlaceholder")
               }
               autoFocus
               className="flex-1 text-sm text-foreground placeholder:text-muted-foreground/70"

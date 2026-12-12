@@ -629,7 +629,7 @@ public struct FormattingSettingsView: View {
                     }
                     .background(LocalFlowDesign.cardBackground(cornerRadius: 16))
 
-                    Text("Local spelling and typography cleanup respects your custom vocabulary and preserves technical literals. Gmail and Slack receive light destination-aware formatting; every other app uses neutral dictation.")
+                    Text("Local spelling and typography cleanup respects your vocabulary and preserves technical literals. Gmail separates spoken greetings and closings, and Slack uses light chat punctuation when LocalFlow can identify the destination.")
                         .font(LocalFlowDesign.generalSans(size: 12))
                         .foregroundStyle(LocalFlowDesign.graphite)
                         .fixedSize(horizontal: false, vertical: true)

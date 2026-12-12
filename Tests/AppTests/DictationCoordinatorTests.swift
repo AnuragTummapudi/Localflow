@@ -360,6 +360,17 @@ final class DictationCoordinatorTests: XCTestCase {
             for: CGRect(x: 2_000, y: 0, width: 300, height: 200), screenFrames: screens))
     }
 
+    func testPillUsesDisplayEdgeInFullScreenAndClearsDockOnDesktop() {
+        let screen = CGRect(x: -1_200, y: -150, width: 1_200, height: 900)
+        let dockReserved = CGRect(x: -1_200, y: -56, width: 1_200, height: 806)
+        XCTAssertEqual(DictationPanel.pillOrigin(width: 144, screen: screen, visible: dockReserved,
+                                                isFullScreen: true), CGPoint(x: -672, y: -136))
+        XCTAssertEqual(DictationPanel.pillOrigin(width: 104, screen: screen, visible: dockReserved,
+                                                isFullScreen: false), CGPoint(x: -652, y: -52))
+        XCTAssertEqual(DictationPanel.pillOrigin(width: 144, screen: screen, visible: screen,
+                                                isFullScreen: false), CGPoint(x: -672, y: -136))
+    }
+
     func testAudioInterruptionWhileListeningEndsAndTranscribes() async {
         let coordinator = makeCoordinator()
         await coordinator.handle(hotkeyEvent: .pushToTalkDown)

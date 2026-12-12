@@ -219,7 +219,7 @@ final class DictationPanel: NSPanel {
             ?? NSScreen.main
             ?? screens.first
         guard let screen else { return }
-        setFrameOrigin(NSPoint(x: screen.frame.midX - frame.width / 2, y: screen.visibleFrame.minY + 12))
+        setFrameOrigin(NSPoint(x: screen.visibleFrame.midX - frame.width / 2, y: screen.visibleFrame.minY + 4))
         orderFrontRegardless()
     }
 

@@ -9,7 +9,7 @@ const {
 } = require("../lib/rendererTestHarness");
 
 // The real ControlPanel, so its wiring (main's pending navigation to the recording
-// request, the New chat menu) is what's under test; everything it renders around that is a stub.
+// request) is what's under test; everything it renders around that is a stub.
 const NULL_COMPONENT = "export default () => null;";
 const MOCKS = {
   "./notes/PersonalNotesView": `
@@ -65,11 +65,6 @@ const MOCKS = {
   "./HistoryView": NULL_COMPONENT,
   "./MeetingRecordingMount": NULL_COMPONENT,
   "./notes/MeetingRecordingPill": NULL_COMPONENT,
-  "./notes/NewNoteMenu": `
-    export default function NewNoteMenu(props) {
-      globalThis.__newNoteMenu = props;
-      return null;
-    }`,
   "./chat/ChatView": NULL_COMPONENT,
   "./ProfileMenu": NULL_COMPONENT,
   "./notes/BackgroundActionToastListener": NULL_COMPONENT,
@@ -104,7 +99,14 @@ function electronApi(navigation, calls) {
   });
 }
 
-async function mount(t, navigation, transcriptionStart, features = {}, apiOverrides = {}) {
+async function mount(
+  t,
+  navigation,
+  transcriptionStart,
+  features = {},
+  apiOverrides = {},
+  legacyNotes = true
+) {
   let root;
   const unmount = async () => {
     const mounted = root;
@@ -116,7 +118,6 @@ async function mount(t, navigation, transcriptionStart, features = {}, apiOverri
     delete globalThis.__notesProps;
     delete globalThis.__starts;
     delete globalThis.__createNoteCheck;
-    delete globalThis.__newNoteMenu;
   });
   const calls = { noteOnly: [], restore: [], closed: [], unmount, vite: null };
   globalThis.__starts = [];
@@ -130,7 +131,14 @@ async function mount(t, navigation, transcriptionStart, features = {}, apiOverri
   const container = installHostDom(t);
   const vite = await createRendererServer(t, {
     cachePrefix: "control-panel-meeting-navigation-",
-    mockModules: MOCKS,
+    mockModules: legacyNotes
+      ? {
+          ...MOCKS,
+          "./controlPanelNav": `export const useControlPanelNavItems = () => [
+            { id: "home", label: "History" }, { id: "personal-notes", label: "Notes" },
+          ];`,
+        }
+      : MOCKS,
   });
   calls.vite = vite;
   const { usePolicyStore } = await vite.ssrLoadModule("/stores/policyStore.ts");
@@ -310,10 +318,23 @@ for (const unavailable of [null, { ...NOTE, deleted_at: "2026-11-17T10:00:00Z" }
   });
 }
 
-test("New chat from the menu opens a new chat, not the conversation Chat had open", async (t) => {
-  const { vite } = await mount(t, null, "automatic", { agentEnabled: true });
-  const { useChatTurnStore, selectChat } = await vite.ssrLoadModule("/stores/chatTurnStore.ts");
-  selectChat({ kind: "conversation", conversationId: 7 });
-  await React.act(async () => globalThis.__newNoteMenu.onNewChat());
-  assert.deepEqual(useChatTurnStore.getState().selection, { kind: "new-chat" });
+test("LocalFlow cancels a stale meeting prompt without loading a Notes view", async (t) => {
+  const confirmations = [];
+  await mount(
+    t,
+    NOTIFICATION,
+    "automatic",
+    {},
+    {
+      confirmMeetingNoteNavigation: async (...args) => {
+        confirmations.push(args);
+      },
+    },
+    false
+  );
+
+  await until(() => confirmations.length > 0);
+  assert.deepEqual(confirmations, [["nav", "cancel"]]);
+  assert.equal(globalThis.__notesProps, undefined);
+  assert.deepEqual(globalThis.__starts, []);
 });

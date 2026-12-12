@@ -175,6 +175,7 @@ export default function ControlPanel({ initialSettingsSection }: ControlPanelPro
   const [showSearch, setShowSearch] = useState(false);
   const showDiscarded = useShowDiscarded();
   const navItems = useControlPanelNavItems();
+  const notesAvailable = navItems.some((item) => item.id === "personal-notes");
   const [requestedView, setActiveView] = useState<ControlPanelView>("home");
   const activeView = navItems.some((item) => item.id === requestedView) ? requestedView : "home";
   // The chat keeps its turns running behind other views; one that waits on the user marks Chat.
@@ -502,6 +503,14 @@ export default function ControlPanel({ initialSettingsSection }: ControlPanelPro
     const drain = async () => {
       const data = await window.electronAPI?.getPendingMeetingNoteNavigation?.();
       if (!data) return;
+      if (!notesAvailable) {
+        if (data.navigationId) {
+          await window.electronAPI.confirmMeetingNoteNavigation(data.navigationId, "cancel");
+        } else if (data.noteSessionId) {
+          await window.electronAPI.meetingNoteClosed?.(data.noteSessionId);
+        }
+        return;
+      }
       if (data.navigationId) {
         if (!isCurrent() || data.spaceId == null) {
           await window.electronAPI.confirmMeetingNoteNavigation(data.navigationId, "cancel");
@@ -592,7 +601,7 @@ export default function ControlPanel({ initialSettingsSection }: ControlPanelPro
       meetingNavigationMounted.current = false;
       cleanup?.();
     };
-  }, [canAutoStartMeeting, meetingNoteSession]);
+  }, [canAutoStartMeeting, meetingNoteSession, notesAvailable]);
 
   useEffect(() => {
     const drain = async () => {

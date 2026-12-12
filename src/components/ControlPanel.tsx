@@ -38,11 +38,7 @@ import {
   selectPolicyEffectiveSettings,
   useSettingsStore,
 } from "../stores/settingsStore";
-import {
-  startNewChat,
-  subscribeChatAccountScope,
-  subscribeChatPolicy,
-} from "../stores/chatTurnStore";
+import { subscribeChatAccountScope, subscribeChatPolicy } from "../stores/chatTurnStore";
 import { useChatNeedsAttention } from "./chat/useChatNeedsAttention";
 import { usePolicyStore } from "../stores/policyStore";
 import { useWorkspaceStore } from "../stores/workspaceStore";
@@ -86,8 +82,6 @@ import {
 } from "./meetingNotificationNavigation";
 import MeetingRecordingMount from "./MeetingRecordingMount";
 import MeetingRecordingPill from "./notes/MeetingRecordingPill";
-import NewNoteMenu from "./notes/NewNoteMenu";
-import ProfileMenu from "./ProfileMenu";
 
 import { getCachedPlatform } from "../utils/platform";
 import { isAccessibilitySkipped } from "../utils/permissions";
@@ -180,7 +174,9 @@ export default function ControlPanel({ initialSettingsSection }: ControlPanelPro
   const [invitationToken, setInvitationToken] = useState<string | null>(null);
   const [showSearch, setShowSearch] = useState(false);
   const showDiscarded = useShowDiscarded();
-  const [activeView, setActiveView] = useState<ControlPanelView>("home");
+  const navItems = useControlPanelNavItems();
+  const [requestedView, setActiveView] = useState<ControlPanelView>("home");
+  const activeView = navItems.some((item) => item.id === requestedView) ? requestedView : "home";
   // The chat keeps its turns running behind other views; one that waits on the user marks Chat.
   const chatNeedsAttention = useChatNeedsAttention();
   useModalGate("invitation", invitationToken !== null);
@@ -195,7 +191,6 @@ export default function ControlPanel({ initialSettingsSection }: ControlPanelPro
   const [integrationsSection, setIntegrationsSection] = useState<IntegrationsSection>(
     DEFAULT_INTEGRATIONS_SECTION
   );
-  const navItems = useControlPanelNavItems();
   const {
     collapsed: sidebarCollapsed,
     peek: sidebarPeek,
@@ -1243,11 +1238,7 @@ export default function ControlPanel({ initialSettingsSection }: ControlPanelPro
           open={showSearch}
           onOpenChange={setShowSearch}
           transcriptions={history}
-          onNoteSelect={openNoteInNotes}
-          onContainerSelect={(spaceId, folderId) => {
-            navigateToContainer(spaceId, folderId);
-            setActiveView("personal-notes");
-          }}
+          mode="transcripts"
           onTranscriptSelect={() => {
             setActiveView("home");
           }}
@@ -1280,7 +1271,6 @@ export default function ControlPanel({ initialSettingsSection }: ControlPanelPro
               setSettingsSection(undefined);
               setShowSettings(true);
             }}
-            onOpenReferrals={() => setShowReferrals(true)}
             onUpgrade={() => {
               setSettingsSection("plansBilling");
               setShowSettings(true);
@@ -1288,8 +1278,6 @@ export default function ControlPanel({ initialSettingsSection }: ControlPanelPro
             isOverLimit={usage?.isOverLimit ?? false}
             isSignedIn={isSignedIn}
             upsell={upsell}
-            // The side-panel layout (a meeting, or a narrow window with a note open) has no room for it.
-            workspaceIntroAllowed={!showSettings && !isSidePanelLayout}
             updateAction={
               updateStatus.updateMode !== "it_managed" &&
               !updateStatus.isDevelopment &&
@@ -1321,29 +1309,6 @@ export default function ControlPanel({ initialSettingsSection }: ControlPanelPro
               onOpenSearch={() => setShowSearch(true)}
               isSidePanelLayout={isSidePanelLayout}
               onExitSidePanel={handleExitSidePanel}
-              actions={
-                <div className="flex items-center gap-2">
-                  <NewNoteMenu
-                    onNewNote={handleNewNote}
-                    onNewChat={
-                      agentAllowedByPolicy
-                        ? () => {
-                            startNewChat();
-                            setActiveView("chat");
-                          }
-                        : undefined
-                    }
-                  />
-                  <ProfileMenu
-                    onOpenSettings={(section) => {
-                      setSettingsSection(section);
-                      setShowSettings(true);
-                    }}
-                    onOpenReferrals={() => setShowReferrals(true)}
-                    onSignOut={requestSignOut}
-                  />
-                </div>
-              }
             />
             <div className="scrollbar-hidden flex-1 overflow-y-auto">
               {updateRequiredByOrg && (
@@ -1476,10 +1441,6 @@ export default function ControlPanel({ initialSettingsSection }: ControlPanelPro
                   onOpenSettings={(section) => {
                     setSettingsSection(section);
                     setShowSettings(true);
-                  }}
-                  onOpenIntegrations={() => {
-                    setIntegrationsSection("calendars");
-                    setActiveView("integrations");
                   }}
                 />
               )}

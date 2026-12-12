@@ -111,9 +111,6 @@ export default function App() {
   useWindowResizeCompensation();
   useMainProcessNotifications({ toast, dismiss, t });
 
-  const agentAllowed = usePolicyStore(isAgentAllowed);
-  const meetingAllowed = useTranscriptionContextAllowed("meeting");
-
   const mainWindowResizeCoordinatorRef = useRef(null);
   useEffect(() => {
     // Created in the effect, not lazily during render: React StrictMode's
@@ -613,29 +610,10 @@ export default function App() {
               buttonRef={buttonRef}
               align={voicePillPopoverAlign}
               isRecording={isRecording}
-              agentAllowed={agentAllowed}
-              meetingAllowed={meetingAllowed}
               isHovered={isHovered}
               setWindowInteractivity={setWindowInteractivity}
               onToggleListening={() => {
                 toggleListening();
-              }}
-              onAskAssistant={() => {
-                setIsCommandMenuOpen(false);
-                void window.electronAPI?.openAgentWindow?.();
-              }}
-              onStartMeeting={() => {
-                setIsCommandMenuOpen(false);
-                // Main refuses under policy before the start reaches the
-                // engine, so it never sends meeting-start-refused for this.
-                void window.electronAPI?.startManualMeeting?.().then((result) => {
-                  if (
-                    result?.code === "POLICY_MEETING_RECORDING_DISABLED" ||
-                    result?.code === "POLICY_UNRESOLVABLE"
-                  ) {
-                    refuse(meetingStartRefusalKey(result.code));
-                  }
-                });
               }}
               onHide={() => {
                 setIsCommandMenuOpen(false);

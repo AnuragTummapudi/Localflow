@@ -700,3 +700,24 @@ test("a rotated token keeps a step that owns downloads up through the policy ref
   assert.equal(keeps({ lastResolvedAccountId: "someone-else" }), false, "another account reloads");
   assert.equal(keeps({ policyAccountId: null, lastResolvedAccountId: null }), false, "suspended");
 });
+
+test("LocalFlow skips inherited assistant and calendar steps", async () => {
+  const { getOnboardingRoute, reconcileStepWithRoute } = await load();
+  const route = getOnboardingRoute({
+    authPath: "account",
+    setupMode: "byok",
+    agentAllowed: true,
+    localFlow: true,
+  });
+
+  assert.deepEqual(route, [
+    "auth",
+    "permissions",
+    "languages",
+    "dictation-hotkey",
+    "dictation-demo",
+    "setup-choice",
+    "byok-dictation",
+  ]);
+  assert.ok(route.includes(reconcileStepWithRoute("notes", route)));
+});

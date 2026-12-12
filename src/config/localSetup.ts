@@ -357,6 +357,7 @@ export function buildLocalSetupPlan(input: {
   profile: ComputerProfile;
   spokenLanguages: string[]; // settings.spokenLanguages; [] for guests
   policy: PolicyDecisionSnapshot;
+  includeAssistant?: boolean;
   requiredSpeechModelId?: string; // first org-required speech model, if any
 }): LocalSetupPlan {
   const { profile, policy, requiredSpeechModelId } = input;
@@ -393,7 +394,11 @@ export function buildLocalSetupPlan(input: {
     isLocalModelAllowedByPolicy(policy, "llm", table.models[id]);
   if (localTextAllowed) {
     if (textModelApproved("cleanup")) rows.push(textRow("cleanup", profile, machine));
-    if (isAgentAllowed(policy) && textModelApproved("assistant")) {
+    if (
+      input.includeAssistant !== false &&
+      isAgentAllowed(policy) &&
+      textModelApproved("assistant")
+    ) {
       rows.push(textRow("assistant", profile, machine));
     }
   }

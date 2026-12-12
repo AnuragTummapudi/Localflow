@@ -55,7 +55,7 @@ interface JumpTarget {
 export interface CommandSearchProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  mode?: "all" | "conversations";
+  mode?: "all" | "conversations" | "transcripts";
   transcriptions?: TranscriptionItem[];
   onNoteSelect?: (noteId: number, folderId: number | null, spaceId?: number) => void;
   onContainerSelect?: (spaceId: number, folderId: number | null) => void;
@@ -128,6 +128,7 @@ export default function CommandSearch({
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchVersionRef = useRef(0);
   const isConversationsMode = mode === "conversations";
+  const includesNotes = mode === "all";
   const [prevOpen, setPrevOpen] = useState(open);
   const [prevNotes, setPrevNotes] = useState(notes);
   const [prevQuery, setPrevQuery] = useState(query);
@@ -135,7 +136,7 @@ export default function CommandSearch({
   // Read on every open: a space created since would otherwise be missing from
   // the workspace's list, and its notes filtered out with the hidden ones.
   useEffect(() => {
-    if (!open || isConversationsMode) return;
+    if (!open || !includesNotes) return;
     window.electronAPI
       .getFolders()
       .then(setFolders)
@@ -144,7 +145,7 @@ export default function CommandSearch({
       .getSpaces?.()
       .then((items) => setSpaces(items ?? []))
       .catch(() => {});
-  }, [open, isConversationsMode]);
+  }, [open, includesNotes]);
 
   // Other workspaces' spaces and notes (their teamspaces and their Private) stay out of search,
   // as in the tree. The queries always name the spaces in scope, so a space the list read on open
@@ -187,13 +188,13 @@ export default function CommandSearch({
           if (r) setConversations(r);
         })
         .catch(() => {});
-    } else if (visibleSpaceIds) {
+    } else if (includesNotes && visibleSpaceIds) {
       window.electronAPI
         .getNotes(null, undefined, null, null, visibleSpaceIds)
         .then(setNotes)
         .catch(() => {});
     }
-  }, [open, isConversationsMode, visibleSpaceIds]);
+  }, [open, isConversationsMode, includesNotes, visibleSpaceIds]);
 
   useEffect(() => {
     if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
@@ -220,7 +221,7 @@ export default function CommandSearch({
           /* keep current */
         }
       }, 200);
-    } else if (visibleSpaceIds) {
+    } else if (includesNotes && visibleSpaceIds) {
       if (!query.trim()) {
         window.electronAPI
           .getNotes(null, undefined, null, null, visibleSpaceIds)
@@ -247,7 +248,7 @@ export default function CommandSearch({
     return () => {
       if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     };
-  }, [query, isConversationsMode, scopeSpaceIds, visibleSpaceIds]);
+  }, [query, isConversationsMode, includesNotes, scopeSpaceIds, visibleSpaceIds]);
 
   if (notes !== prevNotes || query !== prevQuery) {
     setPrevNotes(notes);
@@ -296,7 +297,7 @@ export default function CommandSearch({
 
   const jumpTargets = useMemo<JumpTarget[]>(() => {
     const q = query.trim().toLowerCase();
-    if (!q || isConversationsMode) return [];
+    if (!q || !includesNotes) return [];
     const targets: JumpTarget[] = [];
     const visibleIds = new Set(visibleSpaces.map((space) => space.id));
     // A Private folder sharing its name with one in the section's first Private is that row.
@@ -333,7 +334,7 @@ export default function CommandSearch({
     folders,
     spaceMap,
     spaceLabel,
-    isConversationsMode,
+    includesNotes,
     t,
   ]);
 
@@ -349,11 +350,20 @@ export default function CommandSearch({
       return conversations.map((c) => ({ kind: "conversation" as const, conversation: c }));
     }
     const items: FlatItem[] = [];
-    for (const target of jumpTargets) items.push({ kind: "container", target });
-    for (const note of scopedNotes) items.push({ kind: "note", note });
+    if (includesNotes) {
+      for (const target of jumpTargets) items.push({ kind: "container", target });
+      for (const note of scopedNotes) items.push({ kind: "note", note });
+    }
     for (const transcript of filteredTranscripts) items.push({ kind: "transcript", transcript });
     return items;
-  }, [jumpTargets, scopedNotes, filteredTranscripts, conversations, isConversationsMode]);
+  }, [
+    jumpTargets,
+    scopedNotes,
+    filteredTranscripts,
+    conversations,
+    isConversationsMode,
+    includesNotes,
+  ]);
 
   const selectItem = useCallback(
     (item: FlatItem) => {
@@ -429,7 +439,7 @@ export default function CommandSearch({
           {/* Search input */}
           <div className="flex items-center gap-2.5 px-3.5 py-3 border-b border-border/70">
             <Search size={14} className="shrink-0 text-muted-foreground/70" />
-            {!isConversationsMode && scopeChoices.length > 1 && (
+            {includesNotes && scopeChoices.length > 1 && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
@@ -475,7 +485,13 @@ export default function CommandSearch({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder={isConversationsMode ? t("chat.search") : t("commandSearch.placeholder")}
+              placeholder={
+                isConversationsMode
+                  ? t("chat.search")
+                  : includesNotes
+                    ? t("commandSearch.placeholder")
+                    : t("controlPanel.searchHistory", { defaultValue: "Search dictation history" })
+              }
               autoFocus
               className="flex-1 text-sm text-foreground placeholder:text-muted-foreground/70"
               style={{

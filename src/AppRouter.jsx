@@ -1,7 +1,6 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import App from "./App.jsx";
-import MeetingNotificationOverlay from "./components/MeetingNotificationOverlay.tsx";
 import { PermissionGuideOverlay } from "./components/onboarding/PermissionGuideOverlay";
 import ReauthenticationScreen from "./components/ReauthenticationScreen.tsx";
 import BackgroundModelDownloadTray from "./components/onboarding/BackgroundModelDownloadTray.tsx";
@@ -31,7 +30,6 @@ const isOnboardingInProgress = () =>
 
 const ControlPanel = React.lazy(() => import("./components/ControlPanel.tsx"));
 const OnboardingFlow = React.lazy(() => import("./components/OnboardingFlow.tsx"));
-const AgentWindow = React.lazy(() => import("./components/agent/AgentWindow.tsx"));
 
 export default function AppRouter() {
   useTheme();
@@ -75,19 +73,7 @@ export default function AppRouter() {
 
   if (params.includes("permission-guide=true")) return <PermissionGuideOverlay />;
 
-  if (params.includes("meeting-notification=true")) {
-    return <MeetingNotificationOverlay />;
-  }
-
-  // Before MainApp: it reports the onboarding state, which only the dictation
-  // window and the control panel may do.
-  if (isAgentWindow()) {
-    return (
-      <Suspense fallback={null}>
-        <AgentWindow />
-      </Suspense>
-    );
-  }
+  if (params.includes("meeting-notification=true") || isAgentWindow()) return null;
 
   return <MainApp />;
 }

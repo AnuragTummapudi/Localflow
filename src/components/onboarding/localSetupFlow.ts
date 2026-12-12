@@ -24,11 +24,13 @@ export function planLocalSetup(input: {
   guest: boolean;
   spokenLanguages: string[];
   requiredModelIds: string[];
+  includeAssistant?: boolean;
 }): LocalSetupPlan | null {
   const { profile, policy } = input;
   if (!profile || policy.status === "loading" || policy.status === "error") return null;
   return buildLocalSetupPlan({
     profile,
+    includeAssistant: input.includeAssistant,
     spokenLanguages: input.guest ? [] : input.spokenLanguages,
     policy,
     requiredSpeechModelId: input.requiredModelIds.find(

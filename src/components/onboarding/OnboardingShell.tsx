@@ -369,7 +369,7 @@ export function CompactOnboardingFrame({
             "shadow-(--shadow-brand-tile)"
           )}
         >
-          <BrandMark className="size-13" />
+          <BrandMark className="size-13 motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:fade-in motion-safe:duration-500" />
         </div>
       )}
 

@@ -22,8 +22,8 @@ provider key yourself.
   Mistral or AssemblyAI key. API keys are encrypted with the operating system's keystore.
 - **Works everywhere you type** — pastes into the focused app, with native hotkeys on Windows and on
   Linux (X11, GNOME, KDE, Hyprland and other Wayland desktops).
-- **Cleanup, notes and meetings** — optional AI cleanup of what you said, local notes, meeting
-  transcription and a custom dictionary.
+- **Cleanup and history** — optional cleanup for dictated text, a custom dictionary, and local
+  dictation history and insights.
 
 ## Download
 

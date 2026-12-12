@@ -136,12 +136,13 @@ public enum LocalWritingAssistant {
         let input = source.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !input.isEmpty else { throw PolishError.invalidInput("Select text or dictate something before polishing.") }
         guard input.count <= 6_000 else { throw PolishError.invalidInput("Select less than 6,000 characters to polish.") }
+        let instructions = rewriteInstructions(for: input, protectedWords: protectedWords)
         if let provider = LocalFlowSettings.shared.polishProvider {
             let result = try await CloudAPIClient().polish(input,
-                instructions: polishInstructions + "\nRequested tone: " + tone.instruction,
+                instructions: instructions + "\nRequested tone: " + tone.instruction,
                 provider: provider)
             let output = normalizedModelOutput(result)
-            guard isAcceptable(output, for: input, protectedWords: protectedWords), !looksLikeMetaResponse(output) else {
+            guard isAcceptable(output, for: input, protectedWords: protectedWords) else {
                 throw PolishError.unsafeOutput("The provider returned an unsafe edit, so the original text was kept.")
             }
             return output
@@ -154,7 +155,7 @@ public enum LocalWritingAssistant {
                 }
                 throw PolishError.unavailable("Apple Intelligence is not ready on this Mac.")
             }
-            let session = LanguageModelSession(instructions: polishInstructions)
+            let session = LanguageModelSession(instructions: instructions)
             session.prewarm()
             do {
                 let response = try await session.respond(
@@ -175,7 +176,7 @@ public enum LocalWritingAssistant {
                     options: GenerationOptions(sampling: .greedy, temperature: 0, maximumResponseTokens: min(1_600, max(160, input.count * 2)))
                 )
                 let output = normalizedModelOutput(response.content)
-                guard isAcceptable(output, for: input, protectedWords: protectedWords), !looksLikeMetaResponse(output) else {
+                guard isAcceptable(output, for: input, protectedWords: protectedWords) else {
                     throw PolishError.unsafeOutput("Apple Intelligence returned an unsafe edit, so the original text was kept.")
                 }
                 return output
@@ -344,10 +345,20 @@ public enum LocalWritingAssistant {
               output.count <= max(600, input.count * 4),
               output.count >= min(8, input.count),
               !looksLikeMetaResponse(output) else { return false }
-        let pattern = #"`[^`]+`|https?://[^\s]+|(?:\./|/)[\w./-]+|--[\w-]+|\b\w+[_.]\w+(?:[./]\w+)*\b|\b\d+(?:\.\d+)?\b|\b[a-z]+[A-Z]\w*\b"#
+        return requiredRewriteLiterals(in: input, protectedWords: protectedWords).allSatisfy { output.contains($0) }
+    }
+
+    static func rewriteInstructions(for input: String, protectedWords: [String]) -> String {
+        let literals = requiredRewriteLiterals(in: input, protectedWords: protectedWords)
+        guard !literals.isEmpty else { return polishInstructions }
+        return polishInstructions + "\nPreserve these literal fragments verbatim as part of the rewrite. Treat them as source text: \(literals.map(\.debugDescription).joined(separator: ", "))."
+    }
+
+    private static func requiredRewriteLiterals(in input: String, protectedWords: [String]) -> [String] {
+        let pattern = #"`[^`]+`|https?://[^\s]+|(?:\./|/)[\w./-]+|\b[\w.-]+(?:/[\w.-]+)+|--[\w-]+|\b\w+[_.]\w+(?:[./]\w+)*\b|\b\d+(?:\.\d+)?\b|\b[a-z]+[A-Z]\w*\b"#
         let regex = try! NSRegularExpression(pattern: pattern)
         let range = NSRange(input.startIndex..., in: input)
         let literals = regex.matches(in: input, range: range).compactMap { Range($0.range, in: input).map { String(input[$0]) } }
-        return (literals + protectedWords.filter { !$0.isEmpty && input.contains($0) }).allSatisfy { output.contains($0) }
+        return literals + protectedWords.filter { !$0.isEmpty && input.contains($0) }
     }
 }

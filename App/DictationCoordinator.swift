@@ -472,7 +472,16 @@ public final class DictationCoordinator: ObservableObject {
                 case .unavailable(let reason): message = reason
                 case .invalidInput: message = "Select some text, then press ⌥1 to polish it."
                 case .generationFailed: message = "Apple Intelligence could not finish polishing."
-                case .unsafeOutput: message = "The rewrite was not safe to apply; your selection was kept."
+                case .unsafeOutput:
+                    let options = SmartFormattingOptions(autocorrectEnabled: false)
+                    let fallback = formatter.format(selection.text, profile: .neutral, options: options)
+                    let protectedWords = vocabularyStore.entries.flatMap { [$0.phrase, $0.replacement] }
+                    if !Task.isCancelled, fallback != selection.text,
+                       LocalWritingAssistant.isAcceptable(fallback, for: selection.text, protectedWords: protectedWords) {
+                        await applyPolish(fallback, selection: selection, requestID: requestID, formattedOnly: true)
+                        return
+                    }
+                    message = "Couldn’t safely rewrite the selection."
                 }
             } else {
                 message = error.localizedDescription
@@ -486,18 +495,19 @@ public final class DictationCoordinator: ObservableObject {
     private func applyPolish(
         _ polished: String,
         selection: SelectedTextSnapshot,
-        requestID: UUID
+        requestID: UUID,
+        formattedOnly: Bool = false
     ) async {
         let outcome = await textInjection.replaceCapturedSelection(selection, with: polished)
         switch outcome {
         case .verified:
             Self.polishLog.debug("request \(requestID.uuidString, privacy: .public) replacement verified")
             historyStore.append(text: polished, bundleIdentifier: selection.bundleIdentifier)
-            overlayController.showPolished(message: "Text polished.")
+            overlayController.showPolished(message: formattedOnly ? "Formatting cleaned up." : "Text polished.")
         case .sentUnverified:
             Self.polishLog.debug("request \(requestID.uuidString, privacy: .public) replacement sent without AX verification")
             historyStore.append(text: polished, bundleIdentifier: selection.bundleIdentifier)
-            overlayController.showPolished(message: "Polished text sent to the selected app.")
+            overlayController.showPolished(message: formattedOnly ? "Formatted text sent." : "Polished text sent to the selected app.")
         case .selectionChanged, .targetChanged:
             Self.polishLog.notice("request \(requestID.uuidString, privacy: .public) replacement suppressed because selection changed")
             resultCardController.show(text: polished, status: "The original selection changed, so LocalFlow did not replace it.", persistent: true)
@@ -694,7 +704,11 @@ public final class DictationCoordinator: ObservableObject {
                     ? commandMode.resolve(trimmed, transcriptionConfidence: result.confidence) : .notCommand {
                 case .notCommand:
                     let bundleID = target?.bundleIdentifier
-                    let profile = formatter.profile(for: bundleID, applicationName: target?.localizedName)
+                    let profile = formatter.profile(
+                        for: bundleID,
+                        applicationName: target?.localizedName,
+                        activeDomain: textInjection.focusedWebDomain(in: target)
+                    )
                     let cleaned = speechCleanup.clean(
                         trimmed,
                         options: SpeechCleanupOptions(settings: settings),
@@ -712,7 +726,6 @@ public final class DictationCoordinator: ObservableObject {
                             watchForCorrections(of: formatted, in: target)
                         case .sentUnverified:
                             teardownSession(clearErrorMessage: true)
-                            overlayController.showPolished(message: "Paste sent. Transcript saved to History.")
                         case .noFocusedTarget:
                             // Fallback UI: show floating result card near cursor
                             resultCardController.show(text: formatted)
@@ -810,6 +823,7 @@ extension AudioCaptureSession: AudioCapturing {
 
 protocol TextInjecting: AnyObject, Sendable {
     func isAccessibilityTrusted(prompt: Bool) -> Bool
+    @MainActor func focusedWebDomain(in target: NSRunningApplication?) -> String?
     func insert(_ text: String, into targetApp: NSRunningApplication?) async throws -> TextInjectionOutcome
     func captureCurrentSelection() async -> SelectedTextCaptureResult
     func replaceCapturedSelection(_ snapshot: SelectedTextSnapshot, with polished: String) async -> SelectionReplacementResult

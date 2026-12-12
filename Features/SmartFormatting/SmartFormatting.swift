@@ -38,6 +38,8 @@ public final class SmartFormatting {
     private static let emDashRegex = try! NSRegularExpression(pattern: "\\s*--\\s*|\\s+-\\s+", options: [])
     private static let ellipsisRegex = try! NSRegularExpression(pattern: "\\.{3,}", options: [])
     private static let standalonePronounIRegex = try! NSRegularExpression(pattern: "(?<![A-Za-z0-9_])i(?![A-Za-z0-9_])", options: [])
+    private static let emailGreeting = #"^(?i:hi|hello|hey|dear)(?: [\p{L}][\p{L}'’\-]*){0,2}, +"#
+    private static let emailClosing = #"([.!?]) +((?i:thanks|thank you|best regards|kind regards|regards)[.!]?)$"#
 
     // Common spoken contractions that dictation engines sometimes miss apostrophes for
     private static let commonContractions: [String: String] = [
@@ -452,8 +454,16 @@ public final class SmartFormatting {
 
     private func applyProfile(_ text: String, profile: SmartFormattingProfile) -> String {
         switch profile {
-        case .neutral, .gmail:
+        case .neutral:
             return sentenceCase(text)
+        case .gmail:
+            var email = sentenceCase(text)
+            if let greeting = email.range(of: Self.emailGreeting, options: .regularExpression) {
+                let bodyIndex = greeting.upperBound
+                let salutation = email[greeting].trimmingCharacters(in: .whitespaces)
+                email = salutation + "\n\n" + sentenceCase(String(email[bodyIndex...]))
+            }
+            return email.replacingOccurrences(of: Self.emailClosing, with: "$1\n\n$2", options: .regularExpression)
         case .slack:
             // Relax trailing period on single-sentence chat messages (casual messaging convention)
             var formatted = text

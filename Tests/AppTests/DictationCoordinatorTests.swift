@@ -33,11 +33,16 @@ private final class FakeInjection: TextInjecting, @unchecked Sendable {
     private var _inserted: [String] = []
     private var _targetPID: pid_t?
     private let outcome: TextInjectionOutcome
-    init(outcome: TextInjectionOutcome = .inserted) { self.outcome = outcome }
+    private let webDomain: String?
+    init(outcome: TextInjectionOutcome = .inserted, webDomain: String? = nil) {
+        self.outcome = outcome
+        self.webDomain = webDomain
+    }
     var inserted: [String] { lock.withLock { _inserted } }
     var targetPID: pid_t? { lock.withLock { _targetPID } }
 
     func isAccessibilityTrusted(prompt: Bool) -> Bool { true }
+    @MainActor func focusedWebDomain(in target: NSRunningApplication?) -> String? { webDomain }
     func insert(_ text: String, into targetApp: NSRunningApplication?) async throws -> TextInjectionOutcome {
         lock.withLock {
             _inserted.append(text)
@@ -136,9 +141,10 @@ final class DictationCoordinatorTests: XCTestCase {
 
     private func makeCoordinator(
         engine: FakeEngine? = FakeEngine(),
-        outcome: TextInjectionOutcome = .inserted
+        outcome: TextInjectionOutcome = .inserted,
+        webDomain: String? = nil
     ) -> DictationCoordinator {
-        injection = FakeInjection(outcome: outcome)
+        injection = FakeInjection(outcome: outcome, webDomain: webDomain)
         let suite = "LocalFlowAppTests.\(UUID().uuidString)"
         let vocabulary = VocabularyStore(settings: LocalFlowSettings(defaults: UserDefaults(suiteName: suite)!))
         return DictationCoordinator(
@@ -245,13 +251,25 @@ final class DictationCoordinatorTests: XCTestCase {
         XCTAssertNil(coordinator.lastErrorMessage)
     }
 
-    func testUnreadableEditorShowsPasteSentAndKeepsHistory() async {
+    func testUnreadableEditorDismissesPillAndKeepsHistoryAfterSendingPaste() async {
         let coordinator = makeCoordinator(outcome: .sentUnverified)
         await coordinator.beginDictation(mode: .pushToTalk, target: .current)
         await coordinator.endDictation()
 
-        await waitUntil { self.overlay.lastStatus != nil }
-        XCTAssertEqual(overlay.lastStatus, "Paste sent. Transcript saved to History.")
+        await waitUntil { coordinator.state == .idle && !self.injection.inserted.isEmpty }
+        XCTAssertNil(overlay.lastStatus)
+        XCTAssertTrue(resultCard.shown.isEmpty)
+        XCTAssertEqual(history.items.first?.text, injection.inserted.first)
+    }
+
+    func testDictationUsesTheFocusedWebDomainBeforePasting() async {
+        let engine = FakeEngine(text: "hi Sam, please review the draft. Thanks")
+        let coordinator = makeCoordinator(engine: engine, webDomain: "mail.google.com")
+        await coordinator.beginDictation(mode: .pushToTalk, target: .current)
+        await coordinator.endDictation()
+
+        await waitUntil { coordinator.state == .idle && !self.injection.inserted.isEmpty }
+        XCTAssertEqual(injection.inserted, ["Hi Sam,\n\nPlease review the draft.\n\nThanks."])
         XCTAssertEqual(history.items.first?.text, injection.inserted.first)
     }
 

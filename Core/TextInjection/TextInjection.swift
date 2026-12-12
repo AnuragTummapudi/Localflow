@@ -546,6 +546,34 @@ public final class TextInjection: @unchecked Sendable {
         return focusedElement(in: pid)
     }
 
+    @MainActor
+    public func focusedWebDomain(in target: NSRunningApplication?) -> String? {
+        guard let target,
+              ["com.google.Chrome", "com.apple.Safari", "com.microsoft.edgemac", "org.mozilla.firefox", "com.brave.Browser"]
+                  .contains(target.bundleIdentifier ?? ""),
+              isFrontmost(target.processIdentifier),
+              isAccessibilityTrusted(),
+              var element = focusedElement(preferredPID: target.processIdentifier) else { return nil }
+
+        // Use the document containing the focused field. Browser chrome and other tabs stay out of scope.
+        var document: AXUIElement?
+        for _ in 0..<24 {
+            if axString(element, attribute: kAXRoleAttribute) == "AXWebArea" {
+                document = element
+            }
+            var parent: CFTypeRef?
+            guard AXUIElementCopyAttributeValue(element, kAXParentAttribute as CFString, &parent) == .success,
+                  let next = Self.axElement(parent), next != element else { break }
+            element = next
+        }
+        guard let document, isFrontmost(target.processIdentifier) else { return nil }
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(document, kAXURLAttribute as CFString, &value) == .success,
+              let url = (value as? URL) ?? (value as? String).flatMap({ URL(string: $0) }),
+              url.scheme == "https" else { return nil }
+        return url.host
+    }
+
     /// The focused field's full text, for learning corrections. Nil for password fields,
     /// fields that don't expose their value (many Electron editors), or very large documents.
     public func focusedFieldText(preferredPID: pid_t?) -> (element: AXUIElement, text: String)? {

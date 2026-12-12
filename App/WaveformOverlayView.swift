@@ -129,10 +129,11 @@ public final class WaveformOverlayModel: ObservableObject {
 public struct WaveformOverlayView: View {
     @ObservedObject public var model: WaveformOverlayModel
 
-    @State private var hoveredButton: HoveredButton? = nil
-    @State private var isCancelHovered = false
-    @State private var isFinishHovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hoveredButton: HoveredButton?
     @State private var isUndoHovered = false
+
+    private let signalTint = Color(red: 0.68, green: 0.73, blue: 1)
 
     public enum HoveredButton: Equatable, Sendable {
         case cancel
@@ -163,118 +164,66 @@ public struct WaveformOverlayView: View {
         }
     }
 
-    // MARK: - Hands-Free Mode
+    // MARK: - Listening
 
     private var handsFreeView: some View {
-        let effectiveHover = hoveredButton ?? initialHover
-        let isCancelActive = isCancelHovered || effectiveHover == .cancel
-        let isFinishActive = isFinishHovered || effectiveHover == .finish
-
-        return VStack(spacing: 8) {
-            // Floating hover tooltip pill
-            HStack {
-                if effectiveHover == .cancel {
-                    tooltipPill("Cancel")
-                        .padding(.leading, -12)
-                    Spacer(minLength: 0)
-                } else if effectiveHover == .finish {
-                    Spacer(minLength: 0)
-                    tooltipPill("Finish and paste")
-                        .padding(.trailing, -28)
-                }
-            }
-            .frame(width: LocalFlowDesign.handsFreePillSize.width, height: 28)
-            .animation(.easeInOut(duration: 0.12), value: effectiveHover)
-
-            // Main hands-free pill
-            HStack(alignment: .center, spacing: 9) {
-                // Circular Cancel button
-                Button(action: { model.onCancel?() }) {
-                    ZStack {
-                        Circle()
-                            .fill(isCancelActive ? Color.white.opacity(0.28) : Color.white.opacity(0.18))
-                        Image(systemName: "xmark")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(Color.white)
-                    }
-                    .frame(width: 24, height: 24)
-                }
-                .buttonStyle(.plain)
-                .onHover { isHovered in
-                    isCancelHovered = isHovered
-                    withAnimation(.easeInOut(duration: 0.12)) {
-                        if isHovered {
-                            hoveredButton = .cancel
-                        } else if hoveredButton == .cancel {
-                            hoveredButton = nil
-                        }
-                    }
-                }
-
-                // Clean 11-bar waveform
-                HStack(alignment: .center, spacing: 2.4) {
-                    ForEach(Array(model.levels.enumerated()), id: \.offset) { _, level in
-                        Capsule(style: .continuous)
-                            .fill(Color.white)
-                            .frame(width: 2.6, height: max(4, level * 18))
-                    }
-                }
-                .frame(width: 56)
-
-                // Circular Finish & Paste button
-                Button(action: { model.onFinishAndPaste?() }) {
-                    ZStack {
-                        Circle()
-                            .fill(Color.white)
-                            .opacity(isFinishActive ? 0.92 : 1.0)
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(Color(red: 0.08, green: 0.08, blue: 0.10))
-                    }
-                    .frame(width: 24, height: 24)
-                }
-                .buttonStyle(.plain)
-                .onHover { isHovered in
-                    isFinishHovered = isHovered
-                    withAnimation(.easeInOut(duration: 0.12)) {
-                        if isHovered {
-                            hoveredButton = .finish
-                        } else if hoveredButton == .finish {
-                            hoveredButton = nil
-                        }
-                    }
-                }
-            }
-            .padding(.horizontal, 8)
-            .frame(width: LocalFlowDesign.handsFreePillSize.width, height: LocalFlowDesign.handsFreePillSize.height)
-            .background(
-                Capsule(style: .continuous)
-                    .fill(Color(red: 0.08, green: 0.08, blue: 0.09).opacity(0.96))
-                    .overlay(
-                        Capsule(style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-                    )
-            )
+        HStack(spacing: 12) {
+            recordingButton(.cancel, label: "Cancel recording", symbol: "xmark", action: model.onCancel)
+            waveform
+            recordingButton(.finish, label: "Finish and paste", symbol: "checkmark", action: model.onFinishAndPaste)
         }
-        .frame(width: LocalFlowDesign.handsFreeWindowSize.width, height: LocalFlowDesign.handsFreeWindowSize.height, alignment: .bottom)
+        .frame(width: LocalFlowDesign.handsFreePillSize.width, height: LocalFlowDesign.handsFreePillSize.height)
+        .background(pillBackground(cornerRadius: LocalFlowDesign.handsFreePillSize.height / 2))
+        .accessibilityElement(children: .contain)
         .accessibilityLabel("Hands-free recording")
-        .animation(.easeOut(duration: 0.08), value: model.levels)
     }
 
-    private func tooltipPill(_ text: String) -> some View {
-        Text(text)
-            .font(LocalFlowDesign.generalSans(size: 13, weight: .regular))
-            .foregroundStyle(Color.white)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 6)
-            .background(
+    private var waveform: some View {
+        let levels = Array(model.levels.dropFirst().dropLast())
+        return HStack(spacing: 2.5) {
+            ForEach(Array(levels.enumerated()), id: \.offset) { index, level in
+                let isCenter = (3...5).contains(index)
                 Capsule(style: .continuous)
-                    .fill(Color(red: 0.08, green: 0.08, blue: 0.09).opacity(0.96))
-                    .overlay(
-                        Capsule(style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
-                    )
-            )
+                    .fill(isCenter ? signalTint : LocalFlowDesign.inkDark.opacity(0.85))
+                    .frame(width: 2, height: reduceMotion ? (isCenter ? 7 : 4) : max(3, level * 16))
+            }
+        }
+        .frame(width: 42, height: 18)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.10), value: levels)
+        .accessibilityHidden(true)
+    }
+
+    private func recordingButton(_ role: HoveredButton, label: String, symbol: String, action: (() -> Void)?) -> some View {
+        let hovered = (hoveredButton ?? initialHover) == role
+        return Button(action: { action?() }) {
+            Image(systemName: symbol)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(role == .finish ? signalTint : LocalFlowDesign.inkDark)
+                .frame(width: 30, height: 30)
+                .background {
+                    Circle()
+                        .fill(hovered ? Color.white.opacity(0.12) : Color.clear)
+                        .padding(4)
+                }
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .help(label)
+        .onHover { inside in
+            if inside { hoveredButton = role }
+            else if hoveredButton == role { hoveredButton = nil }
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: hovered)
+    }
+
+    private func pillBackground(cornerRadius: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            .fill(LocalFlowDesign.darkSurface)
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
+            }
     }
 
     // MARK: - "Polished ✨" State (Option + 1)
@@ -294,14 +243,7 @@ public struct WaveformOverlayView: View {
         }
         .padding(.horizontal, 13)
         .frame(width: size.width, height: size.height)
-        .background(
-            RoundedRectangle(cornerRadius: size.height / 2, style: .continuous)
-                .fill(Color(red: 0.08, green: 0.08, blue: 0.09).opacity(0.96))
-                .overlay(
-                    RoundedRectangle(cornerRadius: size.height / 2, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.13), lineWidth: 0.8)
-                )
-        )
+        .background(pillBackground(cornerRadius: size.height / 2))
         .accessibilityLabel(model.polishMessage)
     }
 
@@ -310,9 +252,9 @@ public struct WaveformOverlayView: View {
         let isUnchanged: Bool = { if case .terminal(.unchanged) = model.pillState { return true }; return false }()
         let size = LocalFlowDesign.polishPillSize(for: model.polishMessage)
         return HStack(spacing: 8) {
-            Image(systemName: isError ? "exclamationmark.triangle.fill" : (isUnchanged ? "checkmark.circle" : "sparkles"))
+            Image(systemName: isError ? "exclamationmark.triangle.fill" : (isUnchanged ? "minus.circle" : "checkmark"))
                 .font(.system(size: 11.5, weight: .semibold))
-                .foregroundStyle(isError ? LocalFlowDesign.destructiveRed : LocalFlowDesign.signal)
+                .foregroundStyle(isError ? LocalFlowDesign.marker : signalTint)
 
             Text(model.polishMessage)
                 .font(LocalFlowDesign.generalSans(size: 12.5, weight: .medium))
@@ -322,14 +264,7 @@ public struct WaveformOverlayView: View {
         }
         .padding(.horizontal, 13)
         .frame(width: size.width, height: size.height)
-        .background(
-            RoundedRectangle(cornerRadius: size.height / 2, style: .continuous)
-                .fill(Color(red: 0.08, green: 0.08, blue: 0.09).opacity(0.96))
-                .overlay(
-                    RoundedRectangle(cornerRadius: size.height / 2, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.13), lineWidth: 0.8)
-                )
-        )
+        .background(pillBackground(cornerRadius: size.height / 2))
         .accessibilityLabel(model.polishMessage)
     }
 
@@ -379,39 +314,16 @@ public struct WaveformOverlayView: View {
             .clipShape(Capsule(style: .continuous))
         }
         .frame(width: LocalFlowDesign.cancelledPillSize.width, height: LocalFlowDesign.cancelledPillSize.height)
-        .background(
-            Capsule(style: .continuous)
-                .fill(Color(red: 0.08, green: 0.08, blue: 0.09).opacity(0.96))
-                .overlay(
-                    Capsule(style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-                )
-        )
+        .background(pillBackground(cornerRadius: LocalFlowDesign.cancelledPillSize.height / 2))
         .accessibilityLabel("\(model.cancelledTitle). Tap \(model.cancelledActionTitle).")
     }
 
-    // MARK: - Push-to-Talk Mode (Compact Waveform, No Buttons)
-
     private var pushToTalkView: some View {
-        HStack(alignment: .center, spacing: 2.6) {
-            ForEach(Array(model.levels.enumerated()), id: \.offset) { _, level in
-                Capsule(style: .continuous)
-                    .fill(Color.white)
-                    .frame(width: 2.8, height: max(4, level * 20))
-            }
-        }
-        .padding(.horizontal, 14)
-        .frame(width: LocalFlowDesign.overlaySize.width, height: LocalFlowDesign.overlaySize.height)
-        .background(
-            Capsule(style: .continuous)
-                .fill(Color(red: 0.08, green: 0.08, blue: 0.09).opacity(0.96))
-                .overlay(
-                    Capsule(style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-                )
-        )
-        .accessibilityLabel("Listening")
-        .animation(.easeOut(duration: 0.08), value: model.levels)
+        waveform
+            .frame(width: LocalFlowDesign.overlaySize.width, height: LocalFlowDesign.overlaySize.height)
+            .background(pillBackground(cornerRadius: LocalFlowDesign.overlaySize.height / 2))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Listening")
     }
 }
 

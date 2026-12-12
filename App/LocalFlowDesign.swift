@@ -55,14 +55,13 @@ public enum LocalFlowDesign {
     /// Fixed settings content size — wide enough for sidebar + detail.
     public static let settingsSize = CGSize(width: 900, height: 600)
 
-    /// Compact floating listening-pill size (clean 11 waveform bars).
-    public static let overlaySize = CGSize(width: 114, height: 36)
+    /// Compact floating listening pill.
+    public static let overlaySize = CGSize(width: 104, height: 30)
 
-    /// Floating hands-free listening-pill size (Cancel circle + 11 waveform bars + Finish circle).
-    public static let handsFreePillSize = CGSize(width: 164, height: 36)
+    /// Hands-free pill with room for both controls and the waveform.
+    public static let handsFreePillSize = CGSize(width: 144, height: 34)
 
-    /// Floating hands-free window size (allows hover tooltip to float above pill without clipping).
-    public static let handsFreeWindowSize = CGSize(width: 252, height: 80)
+    public static let handsFreeWindowSize = handsFreePillSize
 
     /// Cancelled "Transcript cancelled" pill size with Undo button and progress bar.
     public static let cancelledPillSize = CGSize(width: 286, height: 46)

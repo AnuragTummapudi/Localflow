@@ -10,6 +10,7 @@ final class SmartFormattingTests: XCTestCase {
         XCTAssertEqual(formatter.profile(for: "com.google.Chrome", activeDomain: "app.slack.com"), .slack)
         XCTAssertEqual(formatter.profile(for: "com.google.Gmail"), .gmail)
         XCTAssertEqual(formatter.profile(for: "com.google.Chrome", activeDomain: "mail.google.com"), .gmail)
+        XCTAssertEqual(formatter.profile(for: "com.google.Chrome", activeDomain: "mail.google.com.example.org"), .neutral)
         for identifier in ["com.openai.codex", "com.anthropic.claudefordesktop", "com.microsoft.VSCode", "com.apple.Terminal", "com.google.Chrome"] {
             XCTAssertEqual(formatter.profile(for: identifier), .neutral)
         }
@@ -28,6 +29,9 @@ final class SmartFormattingTests: XCTestCase {
         let formatter = SmartFormatting()
         XCTAssertEqual(formatter.format("sounds good thanks", profile: .slack), "Sounds good thanks")
         XCTAssertEqual(formatter.format("thanks for the update", profile: .gmail), "Thanks for the update.")
+        let input = "hi team, the build is ready. Thanks"
+        XCTAssertEqual(formatter.format(input, profile: .gmail), "Hi team,\n\nThe build is ready.\n\nThanks.")
+        XCTAssertEqual(formatter.format(input, profile: .neutral), "Hi team, the build is ready. Thanks.")
     }
 
     func testDestinationPipelineRemovesFillersWithoutInventingContent() {
@@ -72,6 +76,15 @@ final class SmartFormattingTests: XCTestCase {
         XCTAssertTrue(LocalWritingAssistant.isAcceptable("Role:\nEngineer\n\nObjective:\n\(input)", for: input, protectedWords: ["Missy"]))
         XCTAssertFalse(LocalWritingAssistant.isAcceptable("Fix userid in src/app.ts using --dry-run for Missy on port 3000", for: input))
         XCTAssertFalse(LocalWritingAssistant.isAcceptable("Fix userID in src/app.ts using --dry-run for messy on port 3000", for: input, protectedWords: ["Missy"]))
+    }
+
+    @MainActor
+    func testRewriteInstructionsIdentifyOnlyLiteralsInTheSelection() {
+        let input = "Check these 2 issues in src/app.ts for LocalFlow."
+        let instructions = LocalWritingAssistant.rewriteInstructions(for: input, protectedWords: ["LocalFlow", "Unrelated"])
+        XCTAssertTrue(instructions.contains(#""2", "src/app.ts", "LocalFlow""#))
+        XCTAssertFalse(instructions.contains("Unrelated"))
+        XCTAssertFalse(LocalWritingAssistant.isAcceptable("Check both issues in src/app.ts for LocalFlow.", for: input, protectedWords: ["LocalFlow"]))
     }
 
     @MainActor

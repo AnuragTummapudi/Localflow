@@ -66,15 +66,16 @@ test("unregisterSlot never releases an accelerator the slot does not own", async
   const manager = new HotkeyManager();
 
   await manager.registerSlot("meeting", "F7", noop, { atomic: true });
-  await manager.registerSlot("cancel", "F8", noop, { atomic: true });
+  const cancel = await manager.registerSlot("cancel", "F10", noop, { atomic: true });
+  assert.equal(cancel.success, true);
   // Linux registration defensively unregisters first; only teardown is under test.
   unregisterCalls.length = 0;
 
   manager.unregisterSlot("meeting");
 
   assert.deepEqual(unregisterCalls, ["F7"]);
-  assert.deepEqual([...registered.keys()], ["F8"]);
-  assert.deepEqual(manager.getSlotHotkeys("cancel"), ["F8"]);
+  assert.deepEqual([...registered.keys()], ["F10"]);
+  assert.deepEqual(manager.getSlotHotkeys("cancel"), ["F10"]);
 });
 
 test("unregisterSlot skips hotkeys a native listener owns", async () => {

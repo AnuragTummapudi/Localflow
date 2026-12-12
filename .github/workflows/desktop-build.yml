@@ -14,6 +14,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,6 +34,8 @@ jobs:
           npm rebuild better-sqlite3
       - run: npm run typecheck
       - run: npm test
+        env:
+          NODE_OPTIONS: --test-shard=${{ matrix.shard }}/4
 
   build-linux:
     runs-on: ubuntu-22.04

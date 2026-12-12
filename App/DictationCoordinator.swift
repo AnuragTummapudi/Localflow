@@ -53,6 +53,7 @@ public final class DictationCoordinator: ObservableObject {
     private let speechCleanup = SpeechCleanup()
     private let formatter = SmartFormatting()
     private var isRewritingSelection = false
+    private var isRestartingForUpdate = false
     private let overlayController: any DictationOverlayPresenting
     private let resultCardController: any ResultCardPresenting
     private var cancellables = Set<AnyCancellable>()
@@ -64,7 +65,7 @@ public final class DictationCoordinator: ObservableObject {
     private var sessionStartTime: Date?
     private var correctionWatchTask: Task<Void, Never>?
     /// Audio from a cancelled hands-free session or a failed transcription, kept only while Undo/Retry is shown.
-    private var cancelledAudio: (audio: CapturedAudio, hadSpeech: Bool)?
+    private var cancelledAudio: (audio: CapturedAudio, hadSpeech: Bool, target: NSRunningApplication?)?
 
     /// The active session mode (push-to-talk vs. locked hands-free).
     @Published public private(set) var sessionMode: DictationSessionMode = .pushToTalk
@@ -262,7 +263,7 @@ public final class DictationCoordinator: ObservableObject {
         dictationTask = nil
 
         let audio = audioCapture.stop()
-        cancelledAudio = (audio, audioCapture.hasMeaningfulAudio)
+        cancelledAudio = (audio, audioCapture.hasMeaningfulAudio, targetApplication)
         state = .idle
 
         // Present the "Transcript cancelled" undo state with 3.5s countdown
@@ -273,8 +274,9 @@ public final class DictationCoordinator: ObservableObject {
 
     /// "Undo" / "Retry" transcribes the held recording and inserts it as if the user had tapped Finish.
     public func undoCancellation() {
-        guard state == .idle, let cancelled = cancelledAudio else { return }
+        guard !isRestartingForUpdate, state == .idle, let cancelled = cancelledAudio else { return }
         cancelledAudio = nil
+        setDictationTarget(cancelled.target)
         transcribe(cancelled.audio, capturedSpeech: cancelled.hadSpeech)
     }
 
@@ -339,18 +341,19 @@ public final class DictationCoordinator: ObservableObject {
                 teardownSession(errorMessage: nil, clearErrorMessage: true)
             }
 
-        case .polishShortcut:
-            // Cancel any in-flight dictation triggered accidentally by Option keydown
+        case .polishShortcut, .promptEngineerShortcut:
             if state == .listening {
+                // A quick Right Option press may have started capture before the rewrite chord arrived.
+                guard sessionMode == .pushToTalk, settings.activeHotkey == .rightOption,
+                      let sessionStartTime, Date().timeIntervalSince(sessionStartTime) < 0.35
+                else { return }
                 teardownSession(errorMessage: nil, clearErrorMessage: true)
             }
-            await polishActiveSelectionOrRecentDictation()
-
-        case .promptEngineerShortcut:
-            if state == .listening {
-                teardownSession(errorMessage: nil, clearErrorMessage: true)
+            if hotkeyEvent == .polishShortcut {
+                await polishActiveSelectionOrRecentDictation()
+            } else {
+                await buildPromptFromActiveSelection()
             }
-            await buildPromptFromActiveSelection()
         }
     }
 
@@ -359,19 +362,17 @@ public final class DictationCoordinator: ObservableObject {
     public func buildPromptFromActiveSelection() async {
         let requestID = UUID()
         Self.promptLog.debug("request \(requestID.uuidString, privacy: .public) shortcut received")
-        guard !isRewritingSelection, state != .processing else {
-            Self.promptLog.notice("request \(requestID.uuidString, privacy: .public) duplicate suppressed")
-            overlayController.showError("Another rewrite is already in progress.")
-            return
-        }
+        guard !isRestartingForUpdate, !isRewritingSelection, state == .idle || state == .error else { return }
         isRewritingSelection = true
         defer { isRewritingSelection = false }
+        setPresentationTarget(NSWorkspace.shared.frontmostApplication?.processIdentifier)
         overlayController.showPolishing(message: "Reading selection…")
         let capture = await textInjection.captureCurrentSelection()
         let selection: SelectedTextSnapshot
         switch capture {
         case .captured(let snapshot):
             selection = snapshot
+            setPresentationTarget(snapshot.processIdentifier)
             Self.promptLog.debug("request \(requestID.uuidString, privacy: .public) capture \(snapshot.method.rawValue, privacy: .public), length \(snapshot.text.count, privacy: .public), target \(snapshot.bundleIdentifier ?? "unknown", privacy: .public)")
         case .permissionDenied:
             overlayController.showError("Allow Accessibility to read selected text.")
@@ -422,12 +423,10 @@ public final class DictationCoordinator: ObservableObject {
     /// Option + 1 Smart Polish. This action is deliberately selection-only: it never
     /// reads dictation history and never inserts into a cursor without the same live selection.
     public func polishActiveSelectionOrRecentDictation() async {
-        guard !isRewritingSelection, state != .processing else {
-            overlayController.showError("Polish already in progress.")
-            return
-        }
+        guard !isRestartingForUpdate, !isRewritingSelection, state == .idle || state == .error else { return }
         isRewritingSelection = true
         defer { isRewritingSelection = false }
+        setPresentationTarget(NSWorkspace.shared.frontmostApplication?.processIdentifier)
         let requestID = UUID()
         overlayController.showPolishing(message: "Reading selection…")
         Self.polishLog.debug("request \(requestID.uuidString, privacy: .public) received")
@@ -436,6 +435,7 @@ public final class DictationCoordinator: ObservableObject {
         switch capture {
         case .captured(let snapshot):
             selection = snapshot
+            setPresentationTarget(snapshot.processIdentifier)
             Self.polishLog.debug("request \(requestID.uuidString, privacy: .public) captured via \(snapshot.method.rawValue, privacy: .public), length \(snapshot.text.count, privacy: .public), target \(snapshot.bundleIdentifier ?? "unknown", privacy: .public)")
         case .permissionDenied:
             overlayController.showError("Allow Accessibility to read selected text.")
@@ -503,7 +503,7 @@ public final class DictationCoordinator: ObservableObject {
             resultCardController.show(text: polished, status: "The original selection changed, so LocalFlow did not replace it.", persistent: true)
         case .unsupported, .failed:
             Self.polishLog.error("request \(requestID.uuidString, privacy: .public) replacement failed")
-            overlayController.showError("Could not replace the selected text.")
+            resultCardController.show(text: polished, status: "Couldn’t replace the selected text. Copy it here.", persistent: true)
         }
     }
 
@@ -553,6 +553,13 @@ public final class DictationCoordinator: ObservableObject {
     }
 
     public func beginDictation(mode: DictationSessionMode = .pushToTalk) async {
+        let front = NSWorkspace.shared.frontmostApplication
+        let target = front?.bundleIdentifier == Bundle.main.bundleIdentifier ? lastExternalApplication : front
+        await beginDictation(mode: mode, target: target ?? lastExternalApplication)
+    }
+
+    func beginDictation(mode: DictationSessionMode, target: NSRunningApplication?) async {
+        guard !isRestartingForUpdate, !isRewritingSelection else { return }
         // A new paste would show up as an "edit" of the previous one.
         correctionWatchTask?.cancel()
         cancelledAudio = nil  // a new recording replaces any pending Undo/Retry
@@ -580,15 +587,7 @@ public final class DictationCoordinator: ObservableObject {
             return
         }
 
-        // Remember where text should land — Settings/LocalFlow must never become the paste target.
-        if let front = NSWorkspace.shared.frontmostApplication,
-           front.bundleIdentifier != Bundle.main.bundleIdentifier {
-            targetApplication = front
-            lastExternalApplication = front
-        } else if let last = lastExternalApplication, !last.isTerminated {
-            targetApplication = last
-        }
-
+        setDictationTarget(target)
 
         do {
             try audioCapture.start()
@@ -638,6 +637,16 @@ public final class DictationCoordinator: ObservableObject {
         transcribe(audio, capturedSpeech: audioCapture.hasMeaningfulAudio)
     }
 
+    func prepareToRestartForUpdate() -> Bool {
+        guard state != .listening, state != .processing, !isRewritingSelection, cancelledAudio == nil else { return false }
+        isRestartingForUpdate = true
+        return true
+    }
+
+    func cancelUpdateRestart() {
+        isRestartingForUpdate = false
+    }
+
     /// Transcribes captured audio, then runs commands or formats and inserts the text.
     private func transcribe(_ audio: CapturedAudio, capturedSpeech: Bool) {
         // Silence detection: if no meaningful audio energy was captured for the hold duration,
@@ -647,6 +656,7 @@ public final class DictationCoordinator: ObservableObject {
             return
         }
 
+        let target = targetApplication
         state = .processing
         // Keep the user oriented while the local speech engine and formatter work,
         // then hide this small HUD only after we inject or show the fallback card.
@@ -683,9 +693,7 @@ public final class DictationCoordinator: ObservableObject {
                 switch settings.voiceCommandsEnabled
                     ? commandMode.resolve(trimmed, transcriptionConfidence: result.confidence) : .notCommand {
                 case .notCommand:
-                    let target = resolvedTargetApplication()
                     let bundleID = target?.bundleIdentifier
-                        ?? NSWorkspace.shared.frontmostApplication?.bundleIdentifier
                     let profile = formatter.profile(for: bundleID, applicationName: target?.localizedName)
                     let cleaned = speechCleanup.clean(
                         trimmed,
@@ -702,6 +710,9 @@ public final class DictationCoordinator: ObservableObject {
                         case .inserted:
                             teardownSession(clearErrorMessage: true)
                             watchForCorrections(of: formatted, in: target)
+                        case .sentUnverified:
+                            teardownSession(clearErrorMessage: true)
+                            overlayController.showPolished(message: "Paste sent. Transcript saved to History.")
                         case .noFocusedTarget:
                             // Fallback UI: show floating result card near cursor
                             resultCardController.show(text: formatted)
@@ -729,7 +740,7 @@ public final class DictationCoordinator: ObservableObject {
                 if Task.isCancelled || error is CancellationError { return }
                 teardownSession(errorMessage: "Transcription failed: \(error.localizedDescription)")
                 // Never lose what the user said to an engine hiccup: hold the audio and offer Retry.
-                cancelledAudio = (audio, capturedSpeech)
+                cancelledAudio = (audio, capturedSpeech, target)
                 overlayController.showCancelled(title: "Transcription failed", actionTitle: "Retry", durationSeconds: 10) { [weak self] in
                     self?.cancelledAudio = nil
                 }
@@ -768,20 +779,14 @@ public final class DictationCoordinator: ObservableObject {
         }
     }
 
-        /// Prefer the app captured at hotkey-down; never paste into LocalFlow itself.
-    private func resolvedTargetApplication() -> NSRunningApplication? {
-        if let target = targetApplication, !target.isTerminated,
-           target.bundleIdentifier != Bundle.main.bundleIdentifier {
-            return target
-        }
-        if let last = lastExternalApplication, !last.isTerminated {
-            return last
-        }
-        if let front = NSWorkspace.shared.frontmostApplication,
-           front.bundleIdentifier != Bundle.main.bundleIdentifier {
-            return front
-        }
-        return nil
+    private func setDictationTarget(_ app: NSRunningApplication?) {
+        targetApplication = app
+        setPresentationTarget(app?.processIdentifier)
+    }
+
+    private func setPresentationTarget(_ pid: pid_t?) {
+        overlayController.targetPID = pid
+        resultCardController.targetPID = pid
     }
 }
 
@@ -815,6 +820,7 @@ extension TextInjection: TextInjecting {}
 
 @MainActor
 protocol DictationOverlayPresenting: AnyObject {
+    var targetPID: pid_t? { get set }
     var onCancel: (() -> Void)? { get set }
     var onFinishAndPaste: (() -> Void)? { get set }
     var onUndo: (() -> Void)? { get set }
@@ -835,6 +841,7 @@ extension OverlayWindowController: DictationOverlayPresenting {}
 
 @MainActor
 protocol ResultCardPresenting: AnyObject {
+    var targetPID: pid_t? { get set }
     func show(text: String, status: String, persistent: Bool)
 }
 

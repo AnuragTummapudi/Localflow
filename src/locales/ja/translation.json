@@ -4865,6 +4865,7 @@
     }
   },
   "sidebar": {
+    "history": "履歴",
     "insights": "統計",
     "home": "ホーム",
     "notes": "ノート",
@@ -6422,6 +6423,8 @@
     }
   },
   "commandSearch": {
+    "dictationDescription": "音声入力の履歴を検索します",
+    "dictationPlaceholder": "音声入力の履歴を検索…",
     "allSpaces": "すべてのスペース",
     "title": "検索",
     "description": "ノートと文字起こしを検索",

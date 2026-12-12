@@ -4865,6 +4865,7 @@
     }
   },
   "sidebar": {
+    "history": "歷史記錄",
     "insights": "統計",
     "home": "首頁",
     "notes": "筆記",
@@ -6422,6 +6423,8 @@
     }
   },
   "commandSearch": {
+    "dictationDescription": "搜尋你的聽寫歷史記錄",
+    "dictationPlaceholder": "搜尋聽寫歷史記錄…",
     "allSpaces": "所有空間",
     "title": "搜尋",
     "description": "搜尋筆記與轉錄",

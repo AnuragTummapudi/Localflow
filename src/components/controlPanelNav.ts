@@ -19,7 +19,7 @@ export interface ControlPanelNavItem {
 export function useControlPanelNavItems(): ControlPanelNavItem[] {
   const { t } = useTranslation();
   return [
-    { id: "home", label: t("sidebar.history", { defaultValue: "History" }), icon: Clock },
+    { id: "home", label: t("sidebar.history"), icon: Clock },
     { id: "insights", label: t("sidebar.insights"), icon: BarChart3 },
     { id: "dictionary", label: t("sidebar.dictionary"), icon: BookOpen },
   ];

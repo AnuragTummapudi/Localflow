@@ -4939,6 +4939,7 @@
     }
   },
   "sidebar": {
+    "history": "Historial",
     "insights": "Estadísticas",
     "home": "Inicio",
     "notes": "Notas",
@@ -6496,6 +6497,8 @@
     }
   },
   "commandSearch": {
+    "dictationDescription": "Busca en tu historial de dictado",
+    "dictationPlaceholder": "Buscar en el historial de dictado…",
     "allSpaces": "Todos los espacios",
     "title": "Buscar",
     "description": "Buscar en notas y transcripciones",

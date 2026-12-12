@@ -12,6 +12,7 @@ import { I18nDirectionProvider } from "./components/I18nDirectionProvider.tsx";
 import { ToastProvider } from "./components/ui/Toast.tsx";
 import { SettingsProvider } from "./hooks/useSettings";
 import { bindDocumentLanguage } from "./utils/i18nDocument";
+import { useSettingsStore } from "./stores/settingsStore";
 
 import i18n from "./i18n";
 // Self-hosted so it works offline and makes no network call — the "opsz" build
@@ -27,6 +28,7 @@ bindDocumentLanguage(i18n, document.documentElement, import.meta.hot);
 
 // Retire the pending setup choice without removing downloaded models or user content.
 forgetPendingLocalModel("assistant");
+useSettingsStore.setState({ useDictationAgent: false, useDictationTranslation: false });
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(

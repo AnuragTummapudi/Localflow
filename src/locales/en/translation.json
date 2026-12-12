@@ -3738,6 +3738,7 @@
     }
   },
   "sidebar": {
+    "history": "History",
     "home": "Home",
     "insights": "Insights",
     "notes": "Notes",
@@ -6740,6 +6741,8 @@
     }
   },
   "commandSearch": {
+    "dictationDescription": "Search your dictation history",
+    "dictationPlaceholder": "Search dictation history…",
     "allSpaces": "All spaces",
     "title": "Search",
     "description": "Search across notes and transcripts",

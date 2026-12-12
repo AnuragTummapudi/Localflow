@@ -4893,6 +4893,7 @@
     }
   },
   "sidebar": {
+    "history": "Histórico",
     "insights": "Estatísticas",
     "home": "Início",
     "notes": "Notas",
@@ -6450,6 +6451,8 @@
     }
   },
   "commandSearch": {
+    "dictationDescription": "Pesquise no seu histórico de ditado",
+    "dictationPlaceholder": "Pesquisar no histórico de ditado…",
     "allSpaces": "Todos os espaços",
     "title": "Pesquisar",
     "description": "Pesquisar notas e transcrições",

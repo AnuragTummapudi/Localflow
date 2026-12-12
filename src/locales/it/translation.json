@@ -4887,6 +4887,7 @@
     }
   },
   "sidebar": {
+    "history": "Cronologia",
     "insights": "Statistiche",
     "home": "Home",
     "notes": "Note",
@@ -6444,6 +6445,8 @@
     }
   },
   "commandSearch": {
+    "dictationDescription": "Cerca nella cronologia delle tue dettature",
+    "dictationPlaceholder": "Cerca nella cronologia delle dettature…",
     "allSpaces": "Tutti gli spazi",
     "title": "Cerca",
     "description": "Cerca tra note e trascrizioni",

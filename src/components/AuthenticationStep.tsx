@@ -422,12 +422,16 @@ export default function AuthenticationStep({
   if (!AUTH_URL || !authClient) {
     return (
       <CompactOnboardingFrame embedded={embedded}>
-        <div className={`${frameInset("pt-48")} text-center`}>
+        <div
+          className={`${frameInset("pt-48")} text-center motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500`}
+        >
           <h1 className={titleClass}>{t("auth.welcomeTitle")}</h1>
           <p className="mt-3 text-base text-muted-foreground">{t("auth.welcomeSubtitle")}</p>
-          <div className="mt-8 rounded-xl border border-warning/20 bg-warning/5 p-3 text-sm text-warning">
-            {t("auth.cloudNotConfigured")}
-          </div>
+          {!onContinueWithoutAccount && (
+            <div className="mt-8 rounded-xl border border-warning/20 bg-warning/5 p-3 text-sm text-warning">
+              {t("auth.cloudNotConfigured")}
+            </div>
+          )}
           {onContinueWithoutAccount && (
             <Button onClick={onContinueWithoutAccount} className="mt-3 h-12 w-full">
               {t("auth.getStarted")}

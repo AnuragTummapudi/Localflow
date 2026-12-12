@@ -116,7 +116,8 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const computerProfile = useComputerProfile();
   const registryVersion = useRegistryVersion();
   const { isSignedIn } = useAuth();
-  const agentAllowed = usePolicyStore(isAgentAllowed);
+  // LocalFlow ships dictation and text cleanup.
+  const agentAllowed = false;
   const screenContextAllowed = usePolicyStore(isScreenContextAllowed);
   const localOnly = usePolicyStore((state) => state.localOnly);
   const requireSignIn = usePolicyStore((state) => state.requireSignIn);
@@ -359,6 +360,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const computedLocalSetupPlan = useMemo(
     () =>
       planLocalSetup({
+        includeAssistant: false,
         profile: computerProfile,
         policy,
         guest: session.authPath === "guest",
@@ -387,6 +389,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const route = useMemo(
     () =>
       getOnboardingRoute({
+        localFlow: true,
         authPath: session.authPath,
         setupMode: session.setupMode,
         agentAllowed,
@@ -825,6 +828,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         return;
       }
       const nextRoute = getOnboardingRoute({
+        localFlow: true,
         authPath: session.authPath,
         setupMode: mode,
         agentAllowed,

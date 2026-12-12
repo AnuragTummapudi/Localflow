@@ -94,6 +94,7 @@ export interface OnboardingRouteContext {
   authPath: OnboardingAuthPath;
   setupMode: OnboardingSetupMode;
   agentAllowed: boolean;
+  localFlow?: boolean;
   /**
    * Org-required local models are missing on disk. Inserts the blocking
    * "required-models" step right after auth — account path only, since guests
@@ -268,7 +269,14 @@ export function getOnboardingRoute(context: OnboardingRouteContext): OnboardingS
     );
   }
 
-  return route;
+  return context.localFlow
+    ? route.filter(
+        (step) =>
+          !["use-cases", "notes", "assistant-hotkey", "assistant-demo", "byok-assistant"].includes(
+            step
+          )
+      )
+    : route;
 }
 
 /**

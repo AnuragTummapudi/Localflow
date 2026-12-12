@@ -1866,7 +1866,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
 
   autoGenerateNoteTitle: readBoolean("autoGenerateNoteTitle", true),
   useCleanupModel: readBoolean("useCleanupModel", true),
-  useDictationAgent: readBoolean("useDictationAgent", true),
+  useDictationAgent: false,
   cleanupModel: readString("cleanupModel", ""),
   cleanupProvider: readString("cleanupProvider", "openai"),
 
@@ -2133,7 +2133,7 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   translationCustomApiKey: readString("translationCustomApiKey", ""),
   translationDisableThinking: readBoolean("translationDisableThinking", true),
   translationReasoningEffort: readString("translationReasoningEffort", ""),
-  useDictationTranslation: readBoolean("useDictationTranslation", false),
+  useDictationTranslation: false,
   translationSourceLanguage: readString("translationSourceLanguage", "auto"),
   translationTargetLanguage: readString("translationTargetLanguage", ""),
   translationTargets: (() => {
@@ -3076,8 +3076,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   updateCleanupSettings: (settings: Partial<CleanupSettings>) => {
     const s = useSettingsStore.getState();
     if (settings.useCleanupModel !== undefined) s.setUseCleanupModel(settings.useCleanupModel);
-    if (settings.useDictationAgent !== undefined)
-      s.setUseDictationAgent(settings.useDictationAgent);
     if (settings.cleanupModel !== undefined) s.setCleanupModel(settings.cleanupModel);
     if (settings.cleanupProvider !== undefined) s.setCleanupProvider(settings.cleanupProvider);
     if (settings.cleanupCloudBaseUrl !== undefined)
@@ -3738,7 +3736,12 @@ export function selectPolicyEffectiveSettings(
 }
 
 export function getSettings(): SettingsState {
-  return selectPolicyEffectiveSettings(useSettingsStore.getState(), usePolicyStore.getState());
+  const settings = selectPolicyEffectiveSettings(
+    useSettingsStore.getState(),
+    usePolicyStore.getState()
+  );
+  if (!settings.useDictationAgent && !settings.useDictationTranslation) return settings;
+  return { ...settings, useDictationAgent: false, useDictationTranslation: false };
 }
 
 /**

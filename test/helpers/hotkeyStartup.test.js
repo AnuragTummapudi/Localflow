@@ -16,6 +16,7 @@ function fixture(
 ) {
   const timers = [];
   const registrations = [];
+  const globalBindings = new Map();
   const register = async (hotkey, push) => {
     registrations.push({ hotkey, push });
     return registrationResult;
@@ -42,8 +43,18 @@ function fixture(
   }
   const mocks = {
     events: require("node:events"),
-    electron: { globalShortcut: { unregisterAll() {} }, BrowserWindow: {} },
-    "./debugLogger": { log() {}, warn() {}, error() {} },
+    electron: {
+      globalShortcut: {
+        register: (key, callback) => {
+          globalBindings.set(key, callback);
+          return true;
+        },
+        unregister: (key) => globalBindings.delete(key),
+        unregisterAll: () => globalBindings.clear(),
+      },
+      BrowserWindow: {},
+    },
+    "./debugLogger": { debug() {}, log() {}, warn() {}, error() {} },
     "./gnomeShortcut": class extends GnomeShortcutManager {
       static isGnome() {
         return backend === "GNOME";
@@ -106,6 +117,7 @@ function fixture(
     cache,
     timers,
     registrations,
+    globalBindings,
     gnome,
     env: context.process.env,
     window: { isDestroyed: () => false, webContents },
@@ -330,6 +342,20 @@ for (const platform of ["darwin", "win32", "linux"]) {
     await f.manager.initializeHotkey(f.window, () => {});
     await f.manager.registrationReady;
     assert.equal(f.manager.currentHotkey, "Control+Space");
+  });
+}
+
+for (const platform of ["win32", "linux"]) {
+  test(`${platform} starts with an F8 binding that fires without the native listener`, async () => {
+    const f = fixture(null, "", true, platform);
+    f.window.webContents.isLoading = () => false;
+    f.manager.nativeListenerProbe = () => ({ available: false, reason: "binary_missing" });
+    const pressed = [];
+    await f.manager.initializeHotkey(f.window, (hotkey) => pressed.push(hotkey));
+    await f.manager.registrationReady;
+    assert.equal(f.manager.getCurrentHotkey(), "F8");
+    f.globalBindings.get("F8")();
+    assert.deepEqual(pressed, ["F8"]);
   });
 }
 

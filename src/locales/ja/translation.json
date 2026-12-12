@@ -654,7 +654,7 @@
       "cloudUnreachable": {
         "title": "LocalFlow Cloud に接続できません",
         "generic": "ネットワーク要求に失敗しました。接続を確認してください。",
-        "dnsBlocked": "DNS が the server を解決できません — 広告ブロッカーやフィルターに遮断されている可能性があります。",
+        "dnsBlocked": "DNS が サーバー名を解決できません — 広告ブロッカーやフィルターに遮断されている可能性があります。",
         "refused": "接続が拒否されました — ファイアウォールまたは VPN の可能性があります。",
         "timeout": "ネットワークがタイムアウトしました — VPN、キャプティブポータル、または不安定な接続。",
         "tls": "TLS ハンドシェイクに失敗しました — システム時計または企業プロキシを確認してください。",
@@ -1306,7 +1306,7 @@
       "continueWithApple": "Apple で続ける",
       "continueWithGoogle": "Google で続ける",
       "continueWithMicrosoft": "Microsoft で続ける",
-      "protocolUnavailable": "ブラウザでのサインインを利用できません — システムの「既定のアプリ」設定で openwhispr:// プロトコルを再登録してください。"
+      "protocolUnavailable": "ブラウザでのサインインを利用できません — システムの「既定のアプリ」設定で localflow:// プロトコルを再登録してください。"
     },
     "welcomeSubtitle": "あなたの声の力を、あなたのやり方で。",
     "welcomeTitle": "LocalFlow へようこそ"
@@ -2131,8 +2131,6 @@
           "detected": "検出済み",
           "manualTitle": "設定に以下を追加してください",
           "manualDesc": "ご自身で設定してからリビルドしてください。",
-          "flakeTitle": "flakeからインストールする場合",
-          "flakeDesc": "flakeからLocalFlowをインストールする場合、programs.openwhispr.enableを有効にするとydotool、uinputモジュール、グループのメンバーシップが自動で設定されます。",
           "rebuildNote": "sudo nixos-rebuild switchを実行し、グループの変更と/dev/uinputのルールを反映させるためにログアウト後に再ログインしてください。<you>はあなたのユーザー名に置き換えてください。"
         },
         "wlCopyDesc": "このデスクトップで Wayland アプリが貼り付けるテキストを読み取るクリップボードツール"

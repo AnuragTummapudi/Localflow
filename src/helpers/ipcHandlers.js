@@ -7563,7 +7563,9 @@ class IPCHandlers {
     });
 
     ipcMain.handle("get-active-dictation-key", async () => {
-      const hotkeys = this.windowManager?.hotkeyManager?.getSlotHotkeys?.("dictation") ?? [];
+      const manager = this.windowManager?.hotkeyManager;
+      await manager?.registrationReady;
+      const hotkeys = manager?.getSlotHotkeys("dictation") ?? [];
       return hotkeys.length > 0 ? hotkeys.join(",") : null;
     });
 

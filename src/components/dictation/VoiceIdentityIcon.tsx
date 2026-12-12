@@ -18,8 +18,8 @@ const setPath = (ref: RefObject<SVGPathElement | null>, path: string, opacity: n
 };
 
 /**
- * A real one-SVG morph: the listening ring becomes a leaf contour, its audio
- * bars bend into the leaf structure, and the left bar emits the Agent spark.
+ * A real one-SVG morph: the LocalFlow waveform mark becomes a leaf contour, its
+ * strokes bend into the leaf structure, and the left stroke emits the Agent spark.
  */
 export function VoiceIdentityIcon({
   size = 24,

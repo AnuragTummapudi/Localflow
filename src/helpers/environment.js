@@ -458,7 +458,8 @@ class EnvironmentManager {
   }
 
   getFloatingIconAutoHide() {
-    return this._getKey("FLOATING_ICON_AUTO_HIDE") === "true";
+    const saved = this._getKey("FLOATING_ICON_AUTO_HIDE");
+    return saved ? saved === "true" : process.platform !== "darwin";
   }
 
   saveFloatingIconAutoHide(enabled) {

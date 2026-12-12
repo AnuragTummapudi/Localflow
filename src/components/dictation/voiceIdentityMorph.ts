@@ -16,16 +16,39 @@ interface MorphPair {
   to: CubicPath;
 }
 
-const LISTENING_RING: CubicPath = {
-  start: [4.929, 19.071],
-  curves: [
-    [1.024, 15.166, 1.024, 8.834, 4.929, 4.929],
-    [8.834, 1.024, 15.166, 1.024, 19.071, 4.929],
-    [22.976, 8.834, 22.976, 15.166, 19.071, 19.071],
-    [15.166, 22.976, 8.834, 22.976, 4.929, 19.071],
-  ],
-  closed: true,
-};
+// LocalFlow's waveform mark (logo.svg polyline, scaled into the 24x24 box).
+// Straight segments are expressed as cubics so they can morph like the rest.
+const LF_MARK = [
+  [2, 11.655],
+  [5.219, 14.184],
+  [8.668, 9.356],
+  [12.116, 14.644],
+  [15.565, 9.356],
+  [18.784, 13.494],
+  [22, 11.655],
+] as const;
+
+const lineCurve = (
+  [ax, ay]: readonly [number, number],
+  [bx, by]: readonly [number, number]
+): CubicCurve => [
+  ax + (bx - ax) / 3,
+  ay + (by - ay) / 3,
+  ax + ((bx - ax) * 2) / 3,
+  ay + ((by - ay) * 2) / 3,
+  bx,
+  by,
+];
+
+const lfSegment = (from: number, to: number): CubicPath => ({
+  start: LF_MARK[from],
+  curves: Array.from({ length: to - from }, (_, i) =>
+    lineCurve(LF_MARK[from + i], LF_MARK[from + i + 1])
+  ),
+});
+
+// The shell carries the first four strokes of the mark; the bars carry the rest.
+const LISTENING_MARK: CubicPath = lfSegment(0, 4);
 
 const AGENT_LEAF_CONTOUR: CubicPath = {
   start: [6.1, 19.8],
@@ -39,21 +62,21 @@ const AGENT_LEAF_CONTOUR: CubicPath = {
 };
 
 const MORPH_PATHS = {
-  shell: { from: LISTENING_RING, to: AGENT_LEAF_CONTOUR },
+  shell: { from: LISTENING_MARK, to: AGENT_LEAF_CONTOUR },
   leftBar: {
-    from: { start: [8.75, 10], curves: [[8.75, 11.2, 8.75, 12.8, 8.75, 14]] },
+    from: lfSegment(0, 1),
     to: { start: [4.7, 7.1], curves: [[5.8, 7.1, 7.1, 7.1, 8.3, 7.1]] },
   },
   centerBar: {
-    from: { start: [12, 8], curves: [[12, 10.2, 12, 13.8, 12, 16]] },
+    from: lfSegment(4, 5),
     to: { start: [6.4, 19], curves: [[9.1, 13.2, 13.6, 8.2, 19.4, 5.5]] },
   },
   rightBar: {
-    from: { start: [15.25, 10], curves: [[15.25, 11.2, 15.25, 12.8, 15.25, 14]] },
+    from: lfSegment(5, 6),
     to: { start: [10.3, 14], curves: [[12.2, 14, 14.8, 12.3, 16.8, 9.7]] },
   },
   sparkCross: {
-    from: { start: [8.75, 10], curves: [[8.75, 11.2, 8.75, 12.8, 8.75, 14]] },
+    from: lfSegment(0, 1),
     to: { start: [6.5, 5.2], curves: [[6.5, 6.3, 6.5, 7.8, 6.5, 8.9]] },
   },
 } satisfies Record<string, MorphPair>;

@@ -587,14 +587,11 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     setStageReady(false);
   }, [currentStepId]);
 
-  // Track main's actual registration: the platform default may be unregistrable
-  // (GNOME gsettings and X11 reject modifier-only combos like Control+Super), in
-  // which case main silently registered FALLBACK_HOTKEYS instead. Recommend and
-  // teach the key that really works, not the one that always errors.
+  // Prefer the key the desktop registered, including any startup fallback.
   useEffect(() => {
     let cancelled = false;
-    void window.electronAPI
-      ?.getEffectiveDefaultHotkey?.()
+    void Promise.resolve(window.electronAPI?.getActiveDictationKey?.())
+      .then((key) => key || window.electronAPI?.getEffectiveDefaultHotkey?.())
       .then((key) => {
         const effective = key && parseHotkeyList(key)[0];
         if (cancelled || !effective) return;
@@ -605,17 +602,10 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         setDictationHotkey((current) => (current === getDefaultHotkey() ? effective : current));
       })
       .catch((error) =>
-        logger.warn("Failed to read effective default hotkey", { error }, "onboarding")
+        logger.warn("Failed to read active dictation hotkey", { error }, "onboarding")
       );
-    const unsubscribe = window.electronAPI?.onHotkeyFallbackUsed?.((data) => {
-      const fallback = parseHotkeyList(data?.fallback)[0];
-      if (!fallback) return;
-      setDictationHotkey(fallback);
-      setRecommendedDictationHotkey(fallback);
-    });
     return () => {
       cancelled = true;
-      unsubscribe?.();
     };
   }, []);
 

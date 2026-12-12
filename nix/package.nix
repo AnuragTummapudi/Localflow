@@ -5,15 +5,14 @@
 }:
 
 let
-  pname = "openwhispr";
-  version = "1.7.4";
+  pname = "localflow";
+  version = "1.12.3";
+  releaseTag = "v0.1.7";
 
   src = fetchurl {
-    url = "https://github.com/OpenWhispr/openwhispr/releases/download/v${version}/OpenWhispr-${version}-linux-x86_64.AppImage";
-    hash = "sha256-hp7FVUi5/K+QiQam8YAOrRsemFkC8MnupT+hhroP+6Y=";
+    url = "https://github.com/AnuragTummapudi/Localflow/releases/download/${releaseTag}/LocalFlow.AppImage";
+    hash = "sha256-x8FkMHpK2gtsX5dDxrb6loOc/9ReWxqnD6AXGQFyiWI=";
   };
-
-  appimageContents = appimageTools.extractType2 { inherit pname version src; };
 in
 appimageTools.wrapType2 {
   inherit pname version src;
@@ -40,19 +39,24 @@ appimageTools.wrapType2 {
   ];
 
   extraInstallCommands = ''
-    install -Dm444 ${appimageContents}/open-whispr.desktop \
-      $out/share/applications/${pname}.desktop
-
-    substituteInPlace $out/share/applications/${pname}.desktop \
-      --replace-fail 'Exec=AppRun --no-sandbox' 'Exec=${pname} --no-sandbox'
-
-    cp -r ${appimageContents}/usr/share/icons $out/share/icons
+    install -Dm444 ${../src/assets/icon.png} "$out/share/icons/hicolor/256x256/apps/localflow.png"
+    mkdir -p "$out/share/applications"
+    cat > "$out/share/applications/localflow.desktop" <<'EOF'
+    [Desktop Entry]
+    Type=Application
+    Name=LocalFlow
+    Exec=localflow --no-sandbox %U
+    Icon=localflow
+    StartupWMClass=LocalFlow
+    Categories=Utility;
+    MimeType=x-scheme-handler/localflow;
+    EOF
   '';
 
   meta = {
-    description = "Privacy-first desktop voice dictation, meeting transcription & notes";
-    homepage = "https://openwhispr.com/";
-    changelog = "https://github.com/OpenWhispr/openwhispr/releases/tag/v${version}";
+    description = "LocalFlow voice dictation";
+    homepage = "https://localflow.in/";
+    changelog = "https://github.com/AnuragTummapudi/Localflow/releases/tag/${releaseTag}";
     license = lib.licenses.mit;
     sourceProvenance = with lib.sourceTypes; [ binaryNativeCode ];
     platforms = [ "x86_64-linux" ];

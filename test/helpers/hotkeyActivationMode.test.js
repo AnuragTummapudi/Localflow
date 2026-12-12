@@ -247,7 +247,7 @@ test("Windows refuses listener-only hotkeys when the key listener is missing", a
 
     manager.nativeListenerProbe = () => ({ available: true });
     assert.equal(manager.supportsPushToTalk("F8"), true);
-    assert.equal(manager.getEffectiveDefaultHotkey(), "Control+Super");
+    assert.equal(manager.getEffectiveDefaultHotkey(), "F8");
     assert.equal(manager.setupShortcuts("Control+Super", callback).success, true);
     assert.equal(manager.setupShortcuts("RightControl", callback).success, true);
   });

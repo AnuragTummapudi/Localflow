@@ -146,8 +146,8 @@
   box-shadow: none;
 }
 
-/* The SVG geometry itself moves between identities: the listening ring opens
-   into the leaf contour, while its bars bend into the leaf spine and spark. */
+/* The SVG geometry itself moves between identities: the LocalFlow waveform opens
+   into the leaf contour, while its strokes bend into the leaf spine and spark. */
 .voice-identity-svg {
   color: inherit;
 }

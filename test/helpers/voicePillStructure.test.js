@@ -278,7 +278,7 @@ test("Agent thinking keeps the purple glow on the same persistent pill root", as
   assert.match(agentThinking, /data-agent-beam-active="true"/);
 });
 
-test("the stable identity box stages the sound-bars into the Agent mark", async () => {
+test("the stable identity box stages the LocalFlow mark into the Agent mark", async () => {
   const idle = await renderPill("idle", false);
   const agentThinking = await renderPill("thinking", false, "right", {
     agentMode: true,
@@ -300,6 +300,8 @@ test("the voice identity performs an actual SVG geometry morph", async () => {
   const midpoint = resolveVoiceIdentityMorphPaths(0.5);
   const agent = resolveVoiceIdentityMorphPaths(1);
 
+  assert.match(listening.shell, /^M2 11\.655C/);
+  assert.doesNotMatch(listening.shell, /Z$/);
   assert.notEqual(listening.shell, midpoint.shell);
   assert.notEqual(midpoint.shell, agent.shell);
   assert.notEqual(listening.centerBar, midpoint.centerBar);

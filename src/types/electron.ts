@@ -3215,7 +3215,7 @@ declare global {
 
       // Dictation key persistence (file-based for reliable startup)
       getDictationKey?: () => Promise<string | null>;
-      getActiveDictationKey?: () => Promise<string>;
+      getActiveDictationKey?: () => Promise<string | null>;
       getEffectiveDefaultHotkey?: () => Promise<string>;
       saveDictationKey?: (key: string) => Promise<void>;
 

@@ -117,7 +117,17 @@ open LocalFlow.xcodeproj    # build and run the app
 ./Scripts/build-dmg.sh      # package dist/LocalFlow.dmg
 ```
 
-For an update-enabled release, configure the Developer ID and notarization secrets in the release workflow. Generate a separate [Sparkle signing key](https://sparkle-project.org/documentation/) and keep a backup. Set the repository variable `SPARKLE_PUBLIC_ED_KEY` to the public key and the Actions secret `SPARKLE_PRIVATE_ED_KEY` to the exported private key. Bump both `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` before tagging. The release workflow attaches the signed appcast beside the DMG. The installer-attach workflow promotes that release to Latest after all installers are attached.
+Mac releases check for updates in the background and prompt before installing. Use the existing [Sparkle signing key](https://sparkle-project.org/documentation/) in the release Mac’s login Keychain under the `dev.localflow.sparkle` account. Keep a secure backup of that private key.
+
+For each release, bump both `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION`. Run `./Scripts/build-dmg.sh` with `SIGN_IDENTITY`, `NOTARY_PROFILE`, and `SPARKLE_PUBLIC_ED_KEY` set. Read the public key with `generate_keys --account dev.localflow.sparkle -p` from Sparkle’s `bin` directory in the Xcode build artifacts. From that same directory, use `generate_appcast` to sign the new DMG and feed:
+
+```sh
+generate_appcast --account dev.localflow.sparkle --maximum-deltas 0 \
+  --download-url-prefix "https://github.com/AnuragTummapudi/Localflow/releases/download/$tag/" \
+  /absolute/path/to/dist
+```
+
+Set `tag` to the release tag, including its leading `v`. Stage the signed `appcast.xml` and notarized `LocalFlow.dmg` together on that GitHub release. The installer-attach workflow promotes the release to Latest after attaching the Windows and Linux packages. Existing Mac builds fetch the signed feed from Latest.
 
 | Folder | What's inside |
 |---|---|

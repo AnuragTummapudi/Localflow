@@ -199,6 +199,13 @@ final class DictationPanel: NSPanel {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.refreshPosition() }
             .store(in: &screenChanges)
+
+        if isPill {
+            NSApplication.shared.publisher(for: \.currentSystemPresentationOptions)
+                .receive(on: RunLoop.main)
+                .sink { [weak self] _ in self?.refreshPosition() }
+                .store(in: &screenChanges)
+        }
     }
 
     func present(targetPID: pid_t?) {
@@ -216,15 +223,18 @@ final class DictationPanel: NSPanel {
         guard isPresented else { return }
         let screens = NSScreen.screens
         let mouse = NSEvent.mouseLocation
-        let screen = targetPID.flatMap { Self.targetScreen(pid: $0, screens: screens) }
+        let target = targetPID.flatMap { Self.targetDisplay(pid: $0, screens: screens, detectFullscreen: isPill) }
+        let screen = target?.screen
             ?? screens.first(where: { $0.frame.contains(mouse) })
             ?? NSScreen.main
             ?? screens.first
         guard let screen else { return }
         let visible = screen.visibleFrame
+        let isFullScreen = target?.isFullScreen
+            ?? NSApplication.shared.currentSystemPresentationOptions.contains(.fullScreen)
         let origin = isPill
             ? Self.pillOrigin(width: frame.width, screen: screen.frame, visible: visible,
-                              isFullScreen: NSApp.currentSystemPresentationOptions.contains(.fullScreen))
+                              isFullScreen: isFullScreen)
             : NSPoint(x: visible.midX - frame.width / 2, y: visible.minY + 4)
         setFrameOrigin(origin)
         orderFrontRegardless()
@@ -232,12 +242,14 @@ final class DictationPanel: NSPanel {
 
     static func pillOrigin(width: CGFloat, screen: NSRect, visible: NSRect, isFullScreen: Bool) -> NSPoint {
         let edge = screen.minY + 14
-        return NSPoint(x: screen.midX - width / 2, y: isFullScreen ? edge : max(edge, visible.minY + 4))
+        let y = isFullScreen ? edge : max(edge, visible.minY + 4)
+        return NSPoint(x: screen.midX - width / 2, y: y)
     }
 
-    private static func targetScreen(pid: pid_t, screens: [NSScreen]) -> NSScreen? {
+    private static func targetDisplay(pid: pid_t, screens: [NSScreen], detectFullscreen: Bool)
+        -> (screen: NSScreen, isFullScreen: Bool?)? {
         guard let primary = screens.first else { return nil }
-        if screens.count == 1 { return primary }
+        if screens.count == 1 && !detectFullscreen { return (primary, nil) }
         let frames = screens.map(\.frame)
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 0.1)
@@ -256,7 +268,14 @@ final class DictationPanel: NSPanel {
                AXValueGetValue(size as! AXValue, .cgSize, &dimensions) {
                 let bounds = CGRect(x: origin.x, y: primary.frame.maxY - origin.y - dimensions.height,
                                     width: dimensions.width, height: dimensions.height)
-                if let index = screenIndex(for: bounds, screenFrames: frames) { return screens[index] }
+                if let index = screenIndex(for: bounds, screenFrames: frames) {
+                    let screen = screens[index]
+                    var fullScreen: CFTypeRef?
+                    if detectFullscreen {
+                        AXUIElementCopyAttributeValue(window as! AXUIElement, "AXFullScreen" as CFString, &fullScreen)
+                    }
+                    return (screen, (fullScreen as? Bool) == true || fillsDisplay(bounds, screen.frame))
+                }
             }
         }
         // When a full-screen window is between Spaces, AX may not have a focused window yet.
@@ -268,11 +287,27 @@ final class DictationPanel: NSPanel {
                 else { continue }
                 let bounds = CGRect(x: rect.minX, y: primary.frame.maxY - rect.maxY,
                                     width: rect.width, height: rect.height)
-                if let index = screenIndex(for: bounds, screenFrames: frames) { return screens[index] }
+                if let index = screenIndex(for: bounds, screenFrames: frames) {
+                    let screen = screens[index]
+                    return (screen, fillsDisplay(bounds, screen.frame))
+                }
             }
         }
-        if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid { return NSScreen.main }
+        if screens.count == 1 { return (primary, nil) }
+        if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid, let screen = NSScreen.main {
+            return (screen, nil)
+        }
         return nil
+    }
+
+    // Chromium can omit AXFullScreen. A desktop window maximized to the work area
+    // still has a menu-bar inset, so require the window to reach all four display edges.
+    static func fillsDisplay(_ window: CGRect, _ display: CGRect) -> Bool {
+        let tolerance: CGFloat = 2
+        return abs(window.minX - display.minX) <= tolerance
+            && abs(window.maxX - display.maxX) <= tolerance
+            && abs(window.minY - display.minY) <= tolerance
+            && abs(window.maxY - display.maxY) <= tolerance
     }
 
     static func screenIndex(for window: CGRect, screenFrames: [CGRect]) -> Int? {

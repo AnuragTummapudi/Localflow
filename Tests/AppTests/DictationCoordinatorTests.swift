@@ -371,6 +371,13 @@ final class DictationCoordinatorTests: XCTestCase {
                                                 isFullScreen: false), CGPoint(x: -672, y: -136))
     }
 
+    func testFullscreenGeometryDistinguishesPhysicalDisplayFromMaximizedWindow() {
+        let display = CGRect(x: -1_200, y: -150, width: 1_200, height: 900)
+        XCTAssertTrue(DictationPanel.fillsDisplay(display.insetBy(dx: 1, dy: 1), display))
+        let maximized = CGRect(x: -1_200, y: -146, width: 1_200, height: 872)
+        XCTAssertFalse(DictationPanel.fillsDisplay(maximized, display))
+    }
+
     func testAudioInterruptionWhileListeningEndsAndTranscribes() async {
         let coordinator = makeCoordinator()
         await coordinator.handle(hotkeyEvent: .pushToTalkDown)

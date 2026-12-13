@@ -33,7 +33,7 @@
     <key>ATSApplicationFontsPath</key>
     <string>Fonts</string>
     <key>SUEnableAutomaticChecks</key>
-    <false/>
+    <true/>
     <key>SUAllowsAutomaticUpdates</key>
     <false/>
     <key>SUFeedURL</key>

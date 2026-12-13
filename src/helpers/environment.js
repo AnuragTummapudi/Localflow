@@ -6,6 +6,7 @@ const debugLogger = require("./debugLogger");
 const { normalizeUiLanguage } = require("./i18nMain");
 const secretCrypto = require("./secretCrypto");
 const { BYOK_API_KEYS } = require("../config/secretKeys");
+const { resolvePanelStartPosition } = require("../config/panelStartPosition");
 
 const SECRET_KEYS = [
   ...BYOK_API_KEYS.map((k) => k.env),
@@ -479,9 +480,7 @@ class EnvironmentManager {
   }
 
   getPanelStartPosition() {
-    const v = this._getKey("PANEL_START_POSITION");
-    if (v === "bottom-right" || v === "center" || v === "bottom-left") return v;
-    return "bottom-right";
+    return resolvePanelStartPosition(this._getKey("PANEL_START_POSITION"), process.platform);
   }
 
   savePanelStartPosition(position) {

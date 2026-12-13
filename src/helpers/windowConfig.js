@@ -1,4 +1,5 @@
 const path = require("path");
+const { resolvePanelStartPosition } = require("../config/panelStartPosition");
 const { getLinuxSessionInfo } = require("./linuxSession");
 const { ASSISTANT_PANEL_SIZE_LIMITS } = require("./voiceSurfaceGeometry");
 
@@ -329,7 +330,11 @@ function fitMeetingNotificationWindow(contentHeight, workArea) {
 }
 
 class WindowPositionUtil {
-  static getMainWindowPosition(display, customSize = null, position = "bottom-right") {
+  static getMainWindowPosition(
+    display,
+    customSize = null,
+    position = resolvePanelStartPosition(undefined, process.platform)
+  ) {
     const { width, height } = customSize || WINDOW_SIZES.BASE;
     const MARGIN = 4;
     const workArea = display.workArea || display.bounds;
@@ -342,7 +347,7 @@ class WindowPositionUtil {
       x = Math.round(workArea.x + (workArea.width - width) / 2);
       y = workArea.y + workArea.height - height - MARGIN;
     } else {
-      // bottom-right (default)
+      // Bottom-right anchor.
       x = workArea.x + workArea.width - width - MARGIN;
       y = workArea.y + workArea.height - height - MARGIN;
     }

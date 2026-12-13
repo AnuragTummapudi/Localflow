@@ -4,6 +4,7 @@ import {
   serializeSelfHostedSttHeaders,
 } from "../helpers/selfHostedSttHeaders.js";
 import { RETIRED_TINFOIL_MODEL_NAMES } from "../config/retiredCloudModelPolicy.js";
+import { resolvePanelStartPosition } from "../config/panelStartPosition.js";
 import { create } from "zustand";
 import { GENERATE_NOTES_KEY } from "../helpers/builtinActions";
 import { ACCOUNT_SERVICE_ENABLED, API_ENDPOINTS } from "../config/constants";
@@ -2022,9 +2023,8 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     readString("whisperVadSamplesOverlap", "0.5")
   ),
   panelStartPosition: (() => {
-    const v = readString("panelStartPosition", "bottom-right");
-    if (v === "bottom-right" || v === "center" || v === "bottom-left") return v;
-    return "bottom-right" as const;
+    const platform = isBrowser ? window.electronAPI?.getPlatform?.() : undefined;
+    return resolvePanelStartPosition(readString("panelStartPosition", ""), platform);
   })(),
   showTranscriptionPreview: readBoolean("showTranscriptionPreview", false),
   autoPasteEnabled: readBoolean("autoPasteEnabled", true),

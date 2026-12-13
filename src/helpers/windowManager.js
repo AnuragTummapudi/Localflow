@@ -1,4 +1,5 @@
 const { app, screen, BrowserWindow, dialog, ipcMain } = require("electron");
+const { resolvePanelStartPosition } = require("../config/panelStartPosition");
 const debugLogger = require("./debugLogger");
 const tokenStore = require("./tokenStore");
 const accountScopeBinding = require("./accountScopeBinding");
@@ -120,7 +121,7 @@ class WindowManager {
     this._nativeKeyListenersReady = false;
     this._cachedActivationMode = "tap";
     this._floatingIconAutoHide = false;
-    this._panelStartPosition = "bottom-right";
+    this._panelStartPosition = resolvePanelStartPosition(undefined, process.platform);
     this._activeHorizontalDirection = null;
     this._isDictatingToggle = false;
     this._dictationLifecycleState = DICTATION_LIFECYCLE.IDLE;
@@ -1258,7 +1259,7 @@ class WindowManager {
   }
 
   setPanelStartPosition(position) {
-    this._panelStartPosition = position || "bottom-right";
+    this._panelStartPosition = resolvePanelStartPosition(position, process.platform);
     this._mainWindowPlacementCoordinator.resetManualPosition();
     this._activeHorizontalDirection = null;
     // Reposition the window immediately

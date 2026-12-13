@@ -146,6 +146,7 @@ test("showing the pill on another monitor anchors it above that monitor's panel"
   plasmaAnswered = true;
   refreshes = 0;
   const { manager, window } = makeManager(anchoredOn(DISPLAYS[0].workArea));
+  manager.setPanelStartPosition("bottom-right");
   cursor = { x: 3000, y: 600 };
 
   await manager._repositionToActiveDisplay();
@@ -173,6 +174,14 @@ test("creating the pill starts watching Plasma, and a change re-anchors it", asy
 
   await manager.createMainWindow();
   assert.equal(bottomOf(manager.mainWindow.bounds), DISPLAYS[1].workArea.height - 4);
+  const workArea = DISPLAYS[1].workArea;
+  const { x, width } = manager.mainWindow.bounds;
+  assert.equal(
+    x,
+    process.platform === "linux" || process.platform === "win32"
+      ? Math.round(workArea.x + (workArea.width - width) / 2)
+      : workArea.x + workArea.width - width - 4
+  );
 
   let agentRefits = 0;
   manager.agentWindow = { refit: () => (agentRefits += 1) };
@@ -186,6 +195,8 @@ test("work areas that arrive after placement re-anchor an auto-placed pill", asy
   plasmaAnswered = false;
   const placed = WindowPositionUtil.getMainWindowPosition(DISPLAYS[1], PILL, "bottom-right");
   const { manager, window } = makeManager(placed);
+  manager.setPanelStartPosition("bottom-right");
+  window.setBoundsCalls = 0;
 
   plasmaAnswered = true;
   await manager._reanchorMainWindow();

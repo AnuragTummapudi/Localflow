@@ -1,5 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { resolvePanelStartPosition } = require("../../src/config/panelStartPosition");
 
 const {
   resolveHorizontalWindowDirection,
@@ -9,6 +10,17 @@ const {
 // A 1512px laptop screen with a wider monitor mounted above it: x beyond 1512
 // is dead space at the laptop's y range, even though the desktop spans further.
 const LAPTOP = { workArea: { x: 0, y: 0, width: 1512, height: 949 } };
+
+test("Windows and Linux center the pill unless the user saved a position", () => {
+  for (const platform of ["win32", "linux"]) {
+    assert.equal(resolvePanelStartPosition(undefined, platform), "center");
+    assert.equal(resolvePanelStartPosition("invalid", platform), "center");
+    assert.equal(resolvePanelStartPosition("bottom-left", platform), "bottom-left");
+    assert.equal(resolvePanelStartPosition("bottom-right", platform), "bottom-right");
+  }
+  assert.equal(resolvePanelStartPosition(undefined, "darwin"), "bottom-right");
+  assert.equal(resolvePanelStartPosition("center", "darwin"), "center");
+});
 
 test("voice direction follows the overlay's actual half of the display", () => {
   assert.equal(

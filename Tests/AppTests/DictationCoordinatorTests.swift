@@ -378,6 +378,21 @@ final class DictationCoordinatorTests: XCTestCase {
         XCTAssertFalse(DictationPanel.fillsDisplay(maximized, display))
     }
 
+    func testPillRecoversIfHiddenAndStaysHiddenAfterDismissal() async throws {
+        let panel = DictationPanel(size: CGSize(width: 104, height: 34), isPill: true)
+        defer { panel.dismiss() }
+
+        panel.present(targetPID: nil)
+        panel.orderOut(nil)
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertTrue(panel.isVisible)
+
+        panel.present(targetPID: nil)
+        panel.dismiss()
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertFalse(panel.isVisible)
+    }
+
     func testAudioInterruptionWhileListeningEndsAndTranscribes() async {
         let coordinator = makeCoordinator()
         await coordinator.handle(hotkeyEvent: .pushToTalkDown)

@@ -2,6 +2,7 @@ import AppKit
 import ApplicationServices
 import SwiftUI
 import Combine
+import OSLog
 import Shared
 
 /// Shows the floating listening pill while dictation is active.
@@ -177,9 +178,11 @@ public final class OverlayWindowController {
 /// Shared by the listening pill and the copy card so they follow the same display and Spaces.
 @MainActor
 final class DictationPanel: NSPanel {
+    private static let log = Logger(subsystem: "dev.localflow.LocalFlow", category: "DictationPill")
     private let isPill: Bool
     private var targetPID: pid_t?
     private var isPresented = false
+    private var visibilityCheck: Task<Void, Never>?
     private var screenChanges = Set<AnyCancellable>()
 
     init(size: CGSize, isPill: Bool = false) {
@@ -212,9 +215,22 @@ final class DictationPanel: NSPanel {
         self.targetPID = targetPID
         isPresented = true
         refreshPosition()
+        guard isPill else { return }
+        visibilityCheck?.cancel()
+        visibilityCheck = Task { @MainActor [weak self] in
+            // Give AppKit time to place the panel in the newly active Space.
+            do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
+            guard let self, self.isPresented, !Task.isCancelled else { return }
+            guard !self.isVisible || !self.isOnActiveSpace || !self.occlusionState.contains(.visible) else { return }
+            Self.log.notice("Dictation pill was hidden after ordering; retrying on the active Space.")
+            self.orderOut(nil)
+            self.refreshPosition()
+        }
     }
 
     func dismiss() {
+        visibilityCheck?.cancel()
+        visibilityCheck = nil
         isPresented = false
         orderOut(nil)
     }
@@ -253,6 +269,7 @@ final class DictationPanel: NSPanel {
         let frames = screens.map(\.frame)
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, 0.1)
+        var focusedScreenIndex: Int?
         var window: CFTypeRef?
         var position: CFTypeRef?
         var size: CFTypeRef?
@@ -270,15 +287,17 @@ final class DictationPanel: NSPanel {
                                     width: dimensions.width, height: dimensions.height)
                 if let index = screenIndex(for: bounds, screenFrames: frames) {
                     let screen = screens[index]
+                    if !detectFullscreen { return (screen, nil) }
                     var fullScreen: CFTypeRef?
-                    if detectFullscreen {
-                        AXUIElementCopyAttributeValue(window as! AXUIElement, "AXFullScreen" as CFString, &fullScreen)
+                    AXUIElementCopyAttributeValue(window as! AXUIElement, "AXFullScreen" as CFString, &fullScreen)
+                    if (fullScreen as? Bool) == true || fillsDisplay(bounds, screen.frame) {
+                        return (screen, true)
                     }
-                    return (screen, (fullScreen as? Bool) == true || fillsDisplay(bounds, screen.frame))
+                    focusedScreenIndex = index
                 }
             }
         }
-        // When a full-screen window is between Spaces, AX may not have a focused window yet.
+        // The focused AX window can report transient bounds during a Space transition.
         if let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] {
             for window in windows where (window[kCGWindowOwnerPID as String] as? Int32) == pid
                 && (window[kCGWindowLayer as String] as? Int) == 0 {
@@ -287,12 +306,14 @@ final class DictationPanel: NSPanel {
                 else { continue }
                 let bounds = CGRect(x: rect.minX, y: primary.frame.maxY - rect.maxY,
                                     width: rect.width, height: rect.height)
-                if let index = screenIndex(for: bounds, screenFrames: frames) {
+                if let index = screenIndex(for: bounds, screenFrames: frames),
+                   focusedScreenIndex == nil || focusedScreenIndex == index {
                     let screen = screens[index]
                     return (screen, fillsDisplay(bounds, screen.frame))
                 }
             }
         }
+        if let focusedScreenIndex { return (screens[focusedScreenIndex], false) }
         if screens.count == 1 { return (primary, nil) }
         if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid, let screen = NSScreen.main {
             return (screen, nil)

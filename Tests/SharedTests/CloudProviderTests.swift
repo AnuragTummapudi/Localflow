@@ -121,6 +121,11 @@ final class CloudProviderTests: XCTestCase {
         }
         let text = try await client().transcribe(CapturedAudio(buffer: nil, samples: [0.5], sampleRate: 16_000), provider: .sarvam)
         XCTAssertEqual(text, "Hello there.")
+        let raw = try await client().transcribe(
+            CapturedAudio(buffer: nil, samples: [0.5], sampleRate: 16_000),
+            provider: .sarvam, preferRawTranscript: true
+        )
+        XCTAssertEqual(raw, "um hello there")
         let tooLong = CapturedAudio(buffer: nil, samples: [Float](repeating: 0.1, count: 31 * 16_000), sampleRate: 16_000)
         do { _ = try await client().transcribe(tooLong, provider: .sarvam); XCTFail("Should reject clips over 30 s") }
         catch { XCTAssertTrue(error.localizedDescription.contains("30 seconds")) }

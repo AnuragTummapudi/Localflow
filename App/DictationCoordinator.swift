@@ -274,7 +274,7 @@ public final class DictationCoordinator: ObservableObject {
 
     /// "Undo" / "Retry" transcribes the held recording and inserts it as if the user had tapped Finish.
     public func undoCancellation() {
-        guard !isRestartingForUpdate, state == .idle, let cancelled = cancelledAudio else { return }
+        guard !meetingIsActive(), !isRestartingForUpdate, state == .idle, let cancelled = cancelledAudio else { return }
         cancelledAudio = nil
         setDictationTarget(cancelled.target)
         transcribe(cancelled.audio, capturedSpeech: cancelled.hadSpeech)
@@ -568,8 +568,14 @@ public final class DictationCoordinator: ObservableObject {
         await beginDictation(mode: mode, target: target ?? lastExternalApplication)
     }
 
+    var meetingIsActive: () -> Bool = { false }
+
+    var canStartMeeting: Bool {
+        state != .listening && state != .processing && !isRestartingForUpdate && !isRewritingSelection
+    }
+
     func beginDictation(mode: DictationSessionMode, target: NSRunningApplication?) async {
-        guard !isRestartingForUpdate, !isRewritingSelection else { return }
+        guard !isRestartingForUpdate, !isRewritingSelection, !meetingIsActive() else { return }
         // A new paste would show up as an "edit" of the previous one.
         correctionWatchTask?.cancel()
         cancelledAudio = nil  // a new recording replaces any pending Undo/Retry
@@ -648,7 +654,7 @@ public final class DictationCoordinator: ObservableObject {
     }
 
     func prepareToRestartForUpdate() -> Bool {
-        guard state != .listening, state != .processing, !isRewritingSelection, cancelledAudio == nil else { return false }
+        guard canStartMeeting, cancelledAudio == nil, !meetingIsActive() else { return false }
         isRestartingForUpdate = true
         return true
     }

@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import Shared
 import ModelManager
@@ -13,6 +14,8 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private var observer: (any NSObjectProtocol)?
     private var settingsWindowController: NSWindowController?
+    private var meetingWindowController: NSWindowController?
+    private var meetingActivity: AnyCancellable?
 
     /// Creates and configures a menu bar item.
     public override init() {
@@ -78,7 +81,13 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         let coordinator = AppServices.shared.coordinator
         let currentState = coordinator.state
 
-        if currentState == .listening || currentState == .processing {
+        if #available(macOS 26, *), AppServices.shared.meeting.phase.isBusy {
+            if case .recording = AppServices.shared.meeting.phase {
+                let stopItem = NSMenuItem(title: "Stop Meeting & Transcribe", action: #selector(stopMeetingAction), keyEquivalent: "")
+                stopItem.target = self
+                menu.addItem(stopItem)
+            }
+        } else if currentState == .listening || currentState == .processing {
             let statusTitle = currentState == .listening ? "● Listening…" : "◌ Transcribing…"
             let statusItem = NSMenuItem(title: statusTitle, action: nil, keyEquivalent: "")
             statusItem.isEnabled = false
@@ -101,6 +110,13 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
             menu.addItem(.separator())
         }
 
+        if #available(macOS 26, *) {
+            let meetingItem = NSMenuItem(title: "Meeting Notes…", action: #selector(openMeetingWindow), keyEquivalent: "")
+            meetingItem.target = self
+            menu.addItem(meetingItem)
+            menu.addItem(.separator())
+        }
+
         // ── Settings ──────────────────────────────────────────────────
         let settingsItem = NSMenuItem(title: "Settings…", action: #selector(showSettings), keyEquivalent: ",")
         settingsItem.target = self   // MUST be explicit — MenuBarController is not in the responder chain
@@ -113,6 +129,52 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit LocalFlow", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+    }
+
+    @objc private func stopMeetingAction() {
+        if #available(macOS 26, *) {
+            openMeetingWindow()
+            Task { await AppServices.shared.meeting.stop() }
+        }
+    }
+
+    @objc func openMeetingWindow() {
+        guard #available(macOS 26, *) else { return }
+        let services = AppServices.shared
+        let meeting = services.meeting
+        if meetingWindowController == nil {
+            let window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 620, height: 460),
+                styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                backing: .buffered,
+                defer: false
+            )
+            window.title = "LocalFlow — Meeting Notes"
+            window.contentViewController = NSHostingController(
+                rootView: MeetingNotetakerView(meeting: meeting, coordinator: services.coordinator)
+            )
+            window.isReleasedWhenClosed = false
+            window.center()
+            meetingWindowController = NSWindowController(window: window)
+            meetingActivity = meeting.$phase.sink { [weak self] phase in
+                guard let self else { return }
+                switch phase {
+                case .ready:
+                    self.update(state: services.coordinator.state)
+                    self.statusItem.button?.toolTip = "LocalFlow"
+                case .recording:
+                    self.statusItem.button?.image = NSImage(systemSymbolName: "record.circle", accessibilityDescription: "Recording meeting")
+                    self.statusItem.button?.toolTip = "Recording meeting"
+                default:
+                    self.update(state: .processing)
+                    self.statusItem.button?.toolTip = "Meeting Notes"
+                }
+            }
+        }
+
+        meetingWindowController?.showWindow(nil)
+        meetingWindowController?.window?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     @objc private func startDictationAction() {

@@ -13,7 +13,7 @@ public struct CloudAPIClient: Sendable {
     /// One session for the app: a URLSession retains its delegate until invalidated, so per-call sessions leak.
     private static let sharedSession = URLSession(configuration: .ephemeral, delegate: NoCloudRedirects(), delegateQueue: nil)
 
-    public func transcribe(_ audio: CapturedAudio, provider: CloudProvider) async throws -> String {
+    public func transcribe(_ audio: CapturedAudio, provider: CloudProvider, preferRawTranscript: Bool = false) async throws -> String {
         guard provider != .claude else {
             throw LocalFlowError.providerFailed("Claude is available for Smart Polish. Choose Groq, OpenAI, Gemini, or Sarvam for cloud dictation.")
         }
@@ -36,6 +36,9 @@ public struct CloudAPIClient: Sendable {
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         request.httpBody = body
         let json = try await send(request, provider: provider)
+        if preferRawTranscript, provider == .sarvam, let raw = json["transcript"] as? String {
+            return raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
         guard let text = json["text"] as? String else { throw invalidResponse(provider) }
         return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }

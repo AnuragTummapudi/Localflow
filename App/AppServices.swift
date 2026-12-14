@@ -23,6 +23,16 @@ public final class AppServices {
     /// The settings view model for the running app.
     public let settingsViewModel: SettingsViewModel
     let updater: AppUpdater
+    private var _meeting: AnyObject?
+
+    @available(macOS 26, *)
+    var meeting: MeetingNotetaker {
+        if let existing = _meeting as? MeetingNotetaker { return existing }
+        let meeting = MeetingNotetaker()
+        _meeting = meeting
+        coordinator.meetingIsActive = { [weak meeting] in meeting?.phase.isBusy == true }
+        return meeting
+    }
 
     private init() {
         let historyStore = DictationHistoryStore()

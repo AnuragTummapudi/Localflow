@@ -35,6 +35,14 @@
 - **Clean text, not a transcript.** Filler words and false starts are removed, and formatting adapts to the app you're in.
 - **Learns your words.** Fix a name once and LocalFlow remembers it.
 
+## Meeting Notes on Mac
+
+On macOS 26 or later, open **Meeting Notes** from the menu bar. Use the microphone for an in-person meeting or include Mac audio for calls. Let participants know before recording. Recordings stop after two hours.
+
+The default uses installed Apple Speech or Whisper models. Choosing **Sarvam Dictate** sends meeting audio to Sarvam in short clips using your key. Provider charges may apply. Apple Intelligence generates the summary and notes on supported Macs. You can still read and export the transcript if notes are unavailable.
+
+Export Markdown before starting another meeting or quitting. LocalFlow removes temporary audio after successful transcription. If transcription fails, you can retry or discard the recording.
+
 ## Install
 
 | Platform | Download | Requirements |

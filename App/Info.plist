@@ -25,7 +25,9 @@
     <key>LSUIElement</key>
     <false/>
     <key>NSMicrophoneUsageDescription</key>
-    <string>LocalFlow records your voice only while you dictate. Audio is transcribed on this Mac unless you choose a cloud provider with your own API key.</string>
+    <string>LocalFlow uses the microphone while you dictate or record a meeting. Meetings are transcribed on this Mac by default. Choosing cloud transcription sends audio to your selected provider.</string>
+    <key>NSScreenCaptureUsageDescription</key>
+    <string>LocalFlow uses this permission to include Mac audio in a meeting recording. No screen video is recorded.</string>
     <key>NSAppleEventsUsageDescription</key>
     <string>LocalFlow controls Spotify only when you use a spoken Spotify command to search, play, pause, resume, skip, or go back.</string>
     <key>NSHumanReadableCopyright</key>

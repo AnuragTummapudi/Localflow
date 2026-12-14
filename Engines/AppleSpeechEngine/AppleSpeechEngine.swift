@@ -26,8 +26,12 @@ public func appleSpeechEngineIsAvailable() -> Bool {
 /// production SpeechAnalyzer helpers). Hard timeout so UI never hangs.
 public final class AppleSpeechEngine: STTEngine, @unchecked Sendable {
 
-    /// Creates an Apple Speech engine.
-    public init() {}
+    private let meetingMode: Bool
+
+    /// Meeting segments can be silent and must use installed assets.
+    public init(meetingMode: Bool = false) {
+        self.meetingMode = meetingMode
+    }
 
     /// Longer recordings get longer, up to 95 s at the 10-minute limit: under the app's own 120 s cutoff.
     static func timeout(forAudioSeconds seconds: Double) -> Double { 20 + seconds / 8 }
@@ -96,7 +100,11 @@ private extension AppleSpeechEngine {
             preset: .transcription
         )
         let modules: [any SpeechModule] = [transcriber]
-        try await ensureAssetsReadyFast(modules: modules, locale: locale)
+        if !meetingMode {
+            try await ensureAssetsReadyFast(modules: modules, locale: locale)
+        } else if await AssetInventory.status(forModules: modules) != .installed {
+            throw LocalFlowError.modelUnavailable("The Apple Speech model must be installed before transcribing offline.")
+        }
 
         let analyzerFormat: AVAudioFormat
         if let cached = Self.cachedAnalyzerFormat {
@@ -148,7 +156,7 @@ private extension AppleSpeechEngine {
                 resultsTask.cancel()
             }
 
-            guard !fullText.isEmpty else {
+            guard meetingMode || !fullText.isEmpty else {
                 throw LocalFlowError.transcriptionFailed(
                     "Apple Speech returned empty text. Try speaking a bit longer."
                 )

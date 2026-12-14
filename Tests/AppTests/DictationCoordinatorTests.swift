@@ -173,6 +173,21 @@ final class DictationCoordinatorTests: XCTestCase {
         XCTFail("Timed out waiting for condition", file: file, line: line)
     }
 
+    func testMeetingBlocksDictationAndUpdateRestartUntilItFinishes() async {
+        let coordinator = makeCoordinator()
+        coordinator.meetingIsActive = { true }
+        await coordinator.handle(hotkeyEvent: .pushToTalkDown)
+        await coordinator.beginDictation(mode: .handsFree)
+        XCTAssertEqual(audio.startCount, 0)
+        XCTAssertFalse(coordinator.prepareToRestartForUpdate())
+
+        coordinator.meetingIsActive = { false }
+        await coordinator.beginDictation(mode: .handsFree)
+        XCTAssertEqual(audio.startCount, 1)
+        XCTAssertFalse(coordinator.canStartMeeting)
+        coordinator.teardownSession()
+    }
+
     func testPushToTalkHoldAndReleaseTranscribesAndInserts() async {
         let coordinator = makeCoordinator()
         await coordinator.handle(hotkeyEvent: .pushToTalkDown)

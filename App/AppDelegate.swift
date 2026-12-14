@@ -37,6 +37,27 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    public func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard #available(macOS 26, *) else { return .terminateNow }
+        let meeting = AppServices.shared.meeting
+        if meeting.phase.isBusy {
+            statusController?.openMeetingWindow()
+            return .terminateCancel
+        }
+        guard meeting.needsExport || meeting.recordingURL != nil else { return .terminateNow }
+        let alert = NSAlert()
+        alert.messageText = "Discard the current meeting and quit?"
+        alert.informativeText = "The recording or unexported meeting notes will be lost."
+        alert.addButton(withTitle: "Return to Meeting")
+        alert.addButton(withTitle: "Discard & Quit")
+        if alert.runModal() == .alertFirstButtonReturn {
+            statusController?.openMeetingWindow()
+            return .terminateCancel
+        }
+        meeting.discardRecording()
+        return .terminateNow
+    }
+
     /// Observes whether macOS is quitting because the last window closed.
     public func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         // Background dictation apps must stay alive when Settings is closed.

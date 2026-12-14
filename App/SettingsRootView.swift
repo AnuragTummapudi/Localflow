@@ -15,7 +15,6 @@ public struct SettingsRootView: View {
     /// The settings view model.
     @ObservedObject public var viewModel: SettingsViewModel
     @EnvironmentObject private var coordinator: DictationCoordinator
-    @State private var selection: SettingsPane = .dictation
 
     /// Creates the settings root view.
     public init(viewModel: SettingsViewModel) {
@@ -27,7 +26,7 @@ public struct SettingsRootView: View {
         // Avoid NavigationSplitView inside a custom NSWindow — it often renders
         // a blank white content area on macOS 26 menu-bar apps.
         HStack(spacing: 0) {
-            SettingsSidebar(selection: $selection)
+            SettingsSidebar(selection: $viewModel.selectedPane)
                 .frame(width: 200)
                 .frame(maxHeight: .infinity, alignment: .top)
 
@@ -46,12 +45,16 @@ public struct SettingsRootView: View {
     @ViewBuilder
     private var detailPane: some View {
         Group {
-            switch selection {
+            switch viewModel.selectedPane {
             case .dictation:
                 DictationPane(
                     store: viewModel.historyStore,
                     hotkeyName: viewModel.settings.activeHotkey.displayName
                 )
+            case .meetingNotes:
+                if #available(macOS 26, *) {
+                    MeetingNotetakerView(meeting: AppServices.shared.meeting, coordinator: coordinator)
+                }
             case .insights:
                 InsightsPane(store: viewModel.historyStore)
             case .dictionary:
@@ -68,7 +71,7 @@ public struct SettingsRootView: View {
                 PrivacySettingsView(model: viewModel.privacyModel, activeEngineName: viewModel.activeEngineName)
             }
         }
-        .id(selection)
+        .id(viewModel.selectedPane)
         .transition(.opacity)
     }
 }
@@ -103,7 +106,7 @@ private struct SettingsSidebar: View {
                             .padding(.horizontal, 10)
                             .padding(.top, group == .activity ? 4 : 14)
                             .padding(.bottom, 4)
-                        ForEach(SettingsPane.allCases.filter { $0.group == group }) { pane in
+                        ForEach(SettingsPane.allCases.filter { $0.group == group && $0.isAvailable }) { pane in
                             SidebarRow(pane: pane, isSelected: selection == pane) {
                                 withAnimation(.easeOut(duration: 0.15)) { selection = pane }
                             }
@@ -151,6 +154,9 @@ private struct SidebarRow: View {
                     .foregroundStyle(isSelected ? LocalFlowDesign.ink : LocalFlowDesign.graphite)
 
                 Spacer()
+                if #available(macOS 26, *), pane == .meetingNotes {
+                    MeetingActivityIndicator(meeting: AppServices.shared.meeting)
+                }
             }
             .frame(height: 34)
             .padding(.horizontal, 10)
@@ -179,6 +185,20 @@ private struct SidebarRow: View {
     }
 }
 
+@available(macOS 26, *)
+private struct MeetingActivityIndicator: View {
+    @ObservedObject var meeting: MeetingNotetaker
+
+    var body: some View {
+        if case .recording = meeting.phase {
+            Circle().fill(LocalFlowDesign.marker).frame(width: 8, height: 8)
+                .accessibilityLabel("Recording")
+        } else if meeting.phase.isBusy {
+            ProgressView().controlSize(.mini).accessibilityLabel("Processing meeting")
+        }
+    }
+}
+
 /// A quiet, consistent symbol container keeps navigation legible without turning the sidebar
 /// into a collection of unrelated glyph weights.
 private struct SidebarSymbol: View {
@@ -197,8 +217,9 @@ private struct SidebarSymbol: View {
 
 // MARK: - Pane enum
 
-private enum SettingsPane: String, CaseIterable, Identifiable {
+enum SettingsPane: String, CaseIterable, Identifiable {
     case dictation
+    case meetingNotes
     case insights
     case dictionary
     case general
@@ -215,9 +236,14 @@ private enum SettingsPane: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    var isAvailable: Bool {
+        if #available(macOS 26, *) { return true }
+        return self != .meetingNotes
+    }
+
     var group: Group {
         switch self {
-        case .dictation, .insights, .dictionary: .activity
+        case .dictation, .meetingNotes, .insights, .dictionary: .activity
         case .general, .speech, .smartFormatting, .commandMode: .preferences
         case .privacyDashboard: .privacy
         }
@@ -226,6 +252,7 @@ private enum SettingsPane: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .dictation: "History"
+        case .meetingNotes: "Meeting Notes"
         case .insights: "Insights"
         case .dictionary: "Dictionary"
         case .general: "General"
@@ -239,6 +266,7 @@ private enum SettingsPane: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .dictation: "clock.arrow.circlepath"
+        case .meetingNotes: "note.text"
         case .insights: "chart.xyaxis.line"
         case .dictionary: "character.book.closed"
         case .general: "gearshape"

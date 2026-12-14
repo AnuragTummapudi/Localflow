@@ -14,7 +14,6 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private var observer: (any NSObjectProtocol)?
     private var settingsWindowController: NSWindowController?
-    private var meetingWindowController: NSWindowController?
     private var meetingActivity: AnyCancellable?
 
     /// Creates and configures a menu bar item.
@@ -65,6 +64,25 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
                 self?.statusItem.button?.toolTip = tip
                 if let menu = self?.statusItem.menu {
                     self?.rebuildMenu(menu)
+                }
+            }
+        }
+
+        if #available(macOS 26, *) {
+            let services = AppServices.shared
+            let meeting = services.meeting
+            meetingActivity = meeting.$phase.sink { [weak self] phase in
+                guard let self else { return }
+                switch phase {
+                case .ready:
+                    self.update(state: services.coordinator.state)
+                    self.statusItem.button?.toolTip = "LocalFlow"
+                case .recording:
+                    self.statusItem.button?.image = NSImage(systemSymbolName: "record.circle", accessibilityDescription: "Recording meeting")
+                    self.statusItem.button?.toolTip = "Recording meeting"
+                default:
+                    self.update(state: .processing)
+                    self.statusItem.button?.toolTip = "Meeting Notes"
                 }
             }
         }
@@ -140,41 +158,8 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
 
     @objc func openMeetingWindow() {
         guard #available(macOS 26, *) else { return }
-        let services = AppServices.shared
-        let meeting = services.meeting
-        if meetingWindowController == nil {
-            let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 620, height: 460),
-                styleMask: [.titled, .closable, .miniaturizable, .resizable],
-                backing: .buffered,
-                defer: false
-            )
-            window.title = "LocalFlow — Meeting Notes"
-            window.contentViewController = NSHostingController(
-                rootView: MeetingNotetakerView(meeting: meeting, coordinator: services.coordinator)
-            )
-            window.isReleasedWhenClosed = false
-            window.center()
-            meetingWindowController = NSWindowController(window: window)
-            meetingActivity = meeting.$phase.sink { [weak self] phase in
-                guard let self else { return }
-                switch phase {
-                case .ready:
-                    self.update(state: services.coordinator.state)
-                    self.statusItem.button?.toolTip = "LocalFlow"
-                case .recording:
-                    self.statusItem.button?.image = NSImage(systemSymbolName: "record.circle", accessibilityDescription: "Recording meeting")
-                    self.statusItem.button?.toolTip = "Recording meeting"
-                default:
-                    self.update(state: .processing)
-                    self.statusItem.button?.toolTip = "Meeting Notes"
-                }
-            }
-        }
-
-        meetingWindowController?.showWindow(nil)
-        meetingWindowController?.window?.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        AppServices.shared.settingsViewModel.selectedPane = .meetingNotes
+        openSettingsWindow()
     }
 
     @objc private func startDictationAction() {
@@ -200,6 +185,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
     }
 
     @objc private func showHistory() {
+        AppServices.shared.settingsViewModel.selectedPane = .dictation
         openSettingsWindow()
     }
 
@@ -207,6 +193,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
     public func openSettingsWindow() {
         // Reuse the open window: rebuilding it on every click made Settings blink and lose its scroll position.
         if let window = settingsWindowController?.window {
+            if window.isMiniaturized { window.deminiaturize(nil) }
             window.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
             return

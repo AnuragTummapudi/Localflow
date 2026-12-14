@@ -37,7 +37,7 @@
 
 ## Meeting Notes on Mac
 
-On macOS 26 or later, open **Meeting Notes** from the menu bar. Use the microphone for an in-person meeting or include Mac audio for calls. Let participants know before recording. Recordings stop after two hours.
+On macOS 26 or later, select **Meeting Notes** under **Activity** in the sidebar. The menu bar shortcut opens the same pane. Use the microphone for an in-person meeting or include Mac audio for calls. Let participants know before recording. Recordings stop after two hours.
 
 The default uses installed Apple Speech or Whisper models. Choosing **Sarvam Dictate** sends meeting audio to Sarvam in short clips using your key. Provider charges may apply. Apple Intelligence generates the summary and notes on supported Macs. You can still read and export the transcript if notes are unavailable.
 

@@ -5,6 +5,8 @@ import PrivacyDashboard
 
 /// View model for LocalFlow settings.
 public final class SettingsViewModel: ObservableObject {
+    @Published var selectedPane: SettingsPane = .dictation
+
     /// The shared settings store.
     public let settings: LocalFlowSettings
 

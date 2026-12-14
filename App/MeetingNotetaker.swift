@@ -24,6 +24,12 @@ final class MeetingNotetaker: ObservableObject {
         var isBusy: Bool { self != .ready }
     }
 
+    // The sidebar recreates detail views on navigation. Keep meeting choices with the session.
+    enum Output { case summary, notes, transcript }
+    @Published var output = Output.summary
+    @Published var includeSystemAudio = false
+    @Published var useSarvam = false
+
     @Published private(set) var phase = Phase.ready
     @Published private(set) var transcript = ""
     @Published private(set) var summary = ""
@@ -165,6 +171,7 @@ final class MeetingNotetaker: ObservableObject {
         message = nil
         do {
             (summary, notes) = try await MeetingNotesGenerator.generate(from: transcript)
+            output = summary.isEmpty ? .notes : .summary
             if summary.isEmpty { message = "Summary unavailable. Notes and transcript are ready." }
         } catch {
             message = error.localizedDescription
@@ -223,14 +230,9 @@ final class MeetingNotetaker: ObservableObject {
 struct MeetingNotetakerView: View {
     @ObservedObject var meeting: MeetingNotetaker
     let coordinator: DictationCoordinator
-    @State private var includeSystemAudio = false
-    private enum Output { case summary, notes, transcript }
-    @State private var output = Output.summary
-    @State private var useSarvam = false
-
     private var displayedText: String {
         if meeting.notes.isEmpty { return meeting.transcript }
-        switch output {
+        switch meeting.output {
         case .summary: return meeting.summary.isEmpty ? meeting.notes : meeting.summary
         case .notes: return meeting.notes
         case .transcript: return meeting.transcript
@@ -243,10 +245,9 @@ struct MeetingNotetakerView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Meeting Notes").font(.title2.bold())
-                    Text(useSarvam ? "Sarvam transcribes the audio. Apple Intelligence writes notes on this Mac." : "Audio and notes stay on this Mac.").foregroundStyle(.secondary)
-                }
+                LFPaneTitle("Meeting Notes", subtitle: meeting.useSarvam
+                    ? "Sarvam transcribes the audio. Apple Intelligence writes notes on this Mac."
+                    : "Audio and notes stay on this Mac.")
                 Spacer()
                 if case .recording(let started) = meeting.phase {
                     Label { Text(started, style: .timer).monospacedDigit() } icon: {
@@ -261,11 +262,18 @@ struct MeetingNotetakerView: View {
             }
 
             if meeting.phase == .ready && meeting.recordingURL == nil {
-                Picker("Transcription", selection: $useSarvam) {
-                    Text("On this Mac").tag(false)
-                    Text("Sarvam Dictate · Cloud").tag(true)
+                VStack(alignment: .leading, spacing: 14) {
+                    Picker("Transcription", selection: $meeting.useSarvam) {
+                        Text("On this Mac").tag(false)
+                        Text("Sarvam Dictate · Cloud").tag(true)
+                    }
+                    Divider()
+                    Toggle("Include Mac audio for online meetings", isOn: $meeting.includeSystemAudio)
+                        .toggleStyle(.switch)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Toggle("Include Mac audio for online meetings", isOn: $includeSystemAudio)
+                .padding(16)
+                .background(LocalFlowDesign.card, in: RoundedRectangle(cornerRadius: 12))
             }
 
             if meeting.transcript.isEmpty {
@@ -276,10 +284,10 @@ struct MeetingNotetakerView: View {
                 if meeting.notes.isEmpty {
                     Text("Transcript").font(.headline)
                 } else {
-                    Picker("Meeting output", selection: $output) {
-                        if !meeting.summary.isEmpty { Text("Summary").tag(Output.summary) }
-                        Text("Notes").tag(Output.notes)
-                        Text("Transcript").tag(Output.transcript)
+                    Picker("Meeting output", selection: $meeting.output) {
+                        if !meeting.summary.isEmpty { Text("Summary").tag(MeetingNotetaker.Output.summary) }
+                        Text("Notes").tag(MeetingNotetaker.Output.notes)
+                        Text("Transcript").tag(MeetingNotetaker.Output.transcript)
                     }
                     .pickerStyle(.segmented)
                 }
@@ -328,16 +336,16 @@ struct MeetingNotetakerView: View {
                 }
             }
         }
-        .padding(24)
-        .frame(minWidth: 540, minHeight: 360)
-        .onChange(of: meeting.notes) { _, _ in output = meeting.summary.isEmpty ? .notes : .summary }
+        .padding(.horizontal, 28)
+        .padding(.vertical, 24)
+        .tint(LocalFlowDesign.signal)
         .confirmationDialog("Start recording this meeting?", isPresented: $confirmRecording, titleVisibility: .visible) {
-            Button(useSarvam ? "Record & Send Audio to Sarvam" : "Start Recording") {
-                Task { await meeting.start(includeSystemAudio: includeSystemAudio, useSarvam: useSarvam, coordinator: coordinator) }
+            Button(meeting.useSarvam ? "Record & Send Audio to Sarvam" : "Start Recording") {
+                Task { await meeting.start(includeSystemAudio: meeting.includeSystemAudio, useSarvam: meeting.useSarvam, coordinator: coordinator) }
             }
         } message: {
             Text("Let everyone know before recording. Recording stops after two hours. "
-                 + (useSarvam ? "Audio will be sent to Sarvam for transcription using your API key. Usage charges may apply. " : "")
+                 + (meeting.useSarvam ? "Audio will be sent to Sarvam for transcription using your API key. Usage charges may apply. " : "")
                  + (meeting.transcript.isEmpty ? "" : "Export the current meeting first to keep it."))
         }
         .confirmationDialog("Discard this recording?", isPresented: $confirmDiscard, titleVisibility: .visible) {
@@ -349,10 +357,23 @@ struct MeetingNotetakerView: View {
         switch meeting.phase {
         case .starting: ProgressView("Preparing audio capture…")
         case .stopping: ProgressView("Finishing recording…")
-        case .transcribing: ProgressView(useSarvam ? "Transcribing with Sarvam…" : "Transcribing on this Mac…", value: meeting.progress)
+        case .transcribing: ProgressView(meeting.useSarvam ? "Transcribing with Sarvam…" : "Transcribing on this Mac…", value: meeting.progress)
         case .makingNotes: ProgressView("Generating notes on this Mac…")
-        case .recording: Text("Recording. You can return here from the menu bar to stop.")
-        case .ready: EmptyView()
+        case .recording: Text("Recording continues when you switch panes or close this window.")
+        case .ready:
+            if meeting.recordingURL == nil && meeting.transcript.isEmpty {
+                VStack(spacing: 10) {
+                    Image(systemName: "waveform")
+                        .font(.system(size: 32))
+                        .foregroundStyle(LocalFlowDesign.signal)
+                    Text("Ready to record").font(LocalFlowDesign.instrumentSerif(size: 23))
+                    Text("After recording, review the transcript and use Apple Intelligence for notes and a summary.")
+                        .foregroundStyle(LocalFlowDesign.graphite)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 380)
+                }
+                .frame(maxWidth: .infinity)
+            }
         }
     }
 }

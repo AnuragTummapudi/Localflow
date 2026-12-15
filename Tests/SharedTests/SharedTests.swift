@@ -1,4 +1,5 @@
 import XCTest
+import Speech
 import Carbon.HIToolbox
 @testable import Shared
 @testable import AudioCapture
@@ -7,6 +8,27 @@ import Carbon.HIToolbox
 @testable import Engines
 
 final class SharedTests: XCTestCase {
+    func testSpeechRecoveryOnlyPreparesOnceForUnconfirmedAssets() async throws {
+        guard #available(macOS 26, *) else { return }
+        let locale = Locale(identifier: "en_US")
+        var attempts = 0
+        try await AppleSpeechEngine.recoverModelIfNeeded(status: .installed, locale: locale) {
+            XCTFail("Installed models should skip recovery")
+        }
+        try await AppleSpeechEngine.recoverModelIfNeeded(status: .supported, locale: locale) {
+            attempts += 1
+        }
+        XCTAssertEqual(attempts, 1)
+        do {
+            try await AppleSpeechEngine.recoverModelIfNeeded(status: .downloading, locale: locale) {
+                throw CocoaError(.fileReadUnknown)
+            }
+            XCTFail("Failed preparation must still allow the local fallback")
+        } catch LocalFlowError.modelUnavailable(let message) {
+            XCTAssertTrue(message.contains("en_US"))
+        }
+    }
+
     func testAudioCaptureSessionResetAndSilenceState() {
         let session = AudioCaptureSession()
         XCTAssertFalse(session.isRecording)

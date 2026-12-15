@@ -2,6 +2,7 @@ import AVFoundation
 import Foundation
 import Shared
 import Speech
+import OSLog
 
 // MARK: - Availability check
 
@@ -44,6 +45,30 @@ public final class AppleSpeechEngine: STTEngine, @unchecked Sendable {
             }
         } else {
             throw LocalFlowError.modelUnavailable("Apple Speech requires macOS 26 or later.")
+        }
+    }
+
+    private static let log = Logger(subsystem: "dev.localflow.LocalFlow", category: "AppleSpeech")
+
+    // A stale inventory result can disagree with the analyzer's ability to load the model.
+    @available(macOS 26, *)
+    static func recoverModelIfNeeded(
+        status: AssetInventory.Status, locale: Locale, prepare: () async throws -> Void
+    ) async throws {
+        guard status != .installed else { return }
+        log.warning("Speech asset status after installation: \(String(describing: status), privacy: .public)")
+        try await Task.sleep(for: .milliseconds(350))
+        do {
+            try await prepare()
+            log.info("Speech model preparation recovered")
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            let failure = error as NSError
+            log.error("Speech model preparation failed: \(failure.domain, privacy: .public) \(failure.code)")
+            throw LocalFlowError.modelUnavailable(
+                "Apple Speech couldn't load its \(locale.identifier) model. Try again in a moment; if it keeps failing, quit and reopen LocalFlow, or choose Local models in Settings → General."
+            )
         }
     }
 
@@ -95,16 +120,17 @@ private extension AppleSpeechEngine {
 
 
         let locale = await preferredLocale()
-        let transcriber = SpeechTranscriber(
-            locale: locale,
-            preset: .transcription
-        )
-        let modules: [any SpeechModule] = [transcriber]
-        if !meetingMode {
-            try await ensureAssetsReadyFast(modules: modules, locale: locale)
-        } else if await AssetInventory.status(forModules: modules) != .installed {
-            throw LocalFlowError.modelUnavailable("The Apple Speech model must be installed before transcribing offline.")
+        let initial = SpeechTranscriber(locale: locale, preset: .transcription)
+        var status = await AssetInventory.status(forModules: [initial])
+        if status != .installed {
+            guard !meetingMode else {
+                throw LocalFlowError.modelUnavailable("The Apple Speech model must be installed before transcribing offline.")
+            }
+            try await installAssetsIfNeeded(modules: [initial], locale: locale)
+            status = await AssetInventory.status(forModules: [initial])
         }
+        let transcriber = status == .installed ? initial : SpeechTranscriber(locale: locale, preset: .transcription)
+        let modules: [any SpeechModule] = [transcriber]
 
         let analyzerFormat: AVAudioFormat
         if let cached = Self.cachedAnalyzerFormat {
@@ -126,6 +152,10 @@ private extension AppleSpeechEngine {
 
         let audioFile = try AVAudioFile(forReading: fileURL)
         let analyzer = SpeechAnalyzer(modules: modules)
+
+        try await Self.recoverModelIfNeeded(status: status, locale: locale) {
+            try await analyzer.prepareToAnalyze(in: analyzerFormat)
+        }
 
         let resultsTask = Task<String, Error> {
             var best = ""
@@ -192,12 +222,6 @@ private extension AppleSpeechEngine {
         return resolved
     }
 
-    func ensureAssetsReadyFast(modules: [any SpeechModule], locale: Locale) async throws {
-        let status = await AssetInventory.status(forModules: modules)
-        if status == .installed { return }
-        try await installAssetsIfNeeded(modules: modules, locale: locale)
-    }
-
     func installAssetsIfNeeded(modules: [any SpeechModule], locale: Locale) async throws {
         let reserved = await AssetInventory.reservedLocales
         if !reserved.contains(where: { $0.identifier == locale.identifier }),
@@ -209,13 +233,6 @@ private extension AppleSpeechEngine {
 
         if let request = try await AssetInventory.assetInstallationRequest(supporting: modules) {
             try await request.downloadAndInstall()
-        }
-
-        let status = await AssetInventory.status(forModules: modules)
-        guard status == .installed else {
-            throw LocalFlowError.modelUnavailable(
-                "Apple Speech couldn't load its \(locale.identifier) model. Try again in a moment; if it keeps failing, quit and reopen LocalFlow, or choose Local models in Settings → General."
-            )
         }
     }
 
